@@ -19,11 +19,11 @@ Last updated: 2026-12-04.
 | 1–16 | Charter, 20 skills (10 CFA + 10 trading), CLAUDE.md orchestration | Done (commits `8546d0e`, `af45c70`) |
 | 17–18 | Six research agents verified (frontmatter, skills, no Agent tool, independent risk manager) | Done |
 | 19–20 | Market data infrastructure: provider interface + yfinance, raw/processed/market Parquet layers, DuckDB view, validation (schema, duplicates, OHLC, missing sessions, flags), CLI `ingest`/`status`; 13 unit tests pass; live SPY 2024 smoke fetch passed validation (252 sessions) | Done |
-| 21 | Quantitative research engine | Pending |
+| 21 | Research engine (`python/cqti/research/`): returns/vol (close-close, EWMA, Parkinson, Garman–Klass), descriptive stats, HAC mean test, PSR/DSR, stationary bootstrap, BH-FDR, sample/Ledoit–Wolf/EWMA covariance, HAC factor regression, PCA, ADF/KPSS/Ljung–Box/ARCH-LM, variance ratio, half-life, Engle–Granger, vol/trend/Markov-switching (filtered, train-only fit) regimes, trailing features, signal framework (NO TRADE + execution lag), R bridge (OLS reconciled with Python to 1e-8), Stata bridge (skips: not installed); 23 tests | Done |
 | 22 | Strategy implementations | Pending |
 | 23 | Backtesting and validation | Pending |
 | 24 | Portfolio optimization and risk engine | Pending |
 
 ## Next task
 
-Stage 21 — quantitative research engine (`python/cqti/research/`).
+Stage 22 — strategy implementations (`strategies/`).
