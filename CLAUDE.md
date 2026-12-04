@@ -96,8 +96,15 @@ CQTI/
 ├── R/                   # R scripts/packages: econometrics, time series, GARCH, validation
 ├── stata/               # Stata 18 do-files: regression, panel, GMM, robustness
 ├── reports/             # generated research reports, tables, figures (outputs only)
-└── tests/               # pytest suite (plus R/Stata validation harnesses as they appear)
+├── docs/                # project documentation; PROJECT_STATUS.md tracks the build roadmap
+├── tests/               # unittest suite, pytest-compatible (plus R/Stata validation harnesses)
+└── run_cqti.py          # CLI entry point (sets import paths; no live trading commands)
 ```
+
+Python import layout: `python/` holds the shared package `cqti` (config, data layer, research
+engine, bridges); `strategies/`, `backtesting/`, `portfolio/`, `risk/` and `execution/` are
+top-level packages. `run_cqti.py` and `tests/__init__.py` put the repo root and `python/` on
+`sys.path`, so no editable install is needed.
 
 Rules:
 - Do not create new top-level directories without updating this section.

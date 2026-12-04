@@ -1,0 +1,29 @@
+# CQTI — Project Status
+
+Living tracker for development stages. Updated after each completed stage.
+Last updated: 2026-12-04.
+
+## Environment (audited)
+
+| Item | State |
+|---|---|
+| Python | 3.12.10 in `.venv` — pandas 3.1.2, numpy 2.5.5, scipy 1.18.1, statsmodels 0.15.0, scikit-learn 1.9.1, duckdb 2.0.1, pyarrow 26.0.1, yfinance 1.8.0, pyyaml 6.0.4 |
+| Test runner | `pytest` **not installed** → suite uses stdlib `unittest` (pytest-compatible) to avoid unapproved installs |
+| R | 4.4.2 at `C:\Program Files\R\R-4.4.2` (roadmap mentions 4.5.x — not installed), base packages only |
+| Stata 18 | not located; Stata steps skip cleanly until a path is set in `config/cqti.yaml` |
+
+## Stage tracker
+
+| Stage | Scope | Status |
+|---|---|---|
+| 1–16 | Charter, 20 skills (10 CFA + 10 trading), CLAUDE.md orchestration | Done (commits `8546d0e`, `af45c70`) |
+| 17–18 | Six research agents verified (frontmatter, skills, no Agent tool, independent risk manager) | Done |
+| 19–20 | Market data infrastructure | Pending |
+| 21 | Quantitative research engine | Pending |
+| 22 | Strategy implementations | Pending |
+| 23 | Backtesting and validation | Pending |
+| 24 | Portfolio optimization and risk engine | Pending |
+
+## Next task
+
+Build the data infrastructure (Stage 19–20).
