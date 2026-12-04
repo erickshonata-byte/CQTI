@@ -123,6 +123,8 @@ class TestPipeline(unittest.TestCase):
             long = st.read_market(["AAA", "BBB"])
             self.assertEqual(set(long["symbol"]), {"AAA", "BBB"})
             self.assertTrue((long["available_at"] > long["ts"]).all())
+            self.assertEqual(str(long["ts"].dt.tz), "UTC")  # tz-aware regardless of locale
+            self.assertTrue((long["ts"].dt.hour == 0).all())
             w = wide_prices(long)
             self.assertEqual(list(w.columns), ["AAA", "BBB"])
             self.assertTrue(Path(tmp, "cqti.duckdb").exists())

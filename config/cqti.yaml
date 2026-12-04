@@ -69,3 +69,30 @@ backtest:
   # Validation defaults (CLAUDE.md §7). The OOS period is reserved: never used for tuning.
   oos_start: "2021-01-01"
   walk_forward: {train_bars: 756, test_bars: 126}   # 3y train, 6m test, rolling origin
+
+# Default research runs per strategy (`python run_cqti.py backtest --strategy <name>`).
+# Universes are chosen by economic rationale, not by past performance. `grid` lists the
+# variants tried in walk-forward (all are counted for the deflated Sharpe ratio).
+strategies:
+  ts_momentum:
+    symbols: [SPY, QQQ, IWM, TLT, IEF, GLD, XLE, XLK]
+    grid: {lookback: [126, 252], entry_t: [0.5, 1.0]}
+  xs_momentum:
+    symbols: [SPY, QQQ, IWM, TLT, IEF, GLD, XLE, XLK]
+    grid: {lookback: [126, 252], top_frac: [0.3, 0.5]}
+  trend_following:
+    symbols: [SPY, QQQ, IWM, TLT, IEF, GLD, XLE, XLK]
+    grid: {fast: [20, 50], slow: [100, 200]}
+  mean_reversion:
+    symbols: [SPY, QQQ, IWM, TLT, IEF, GLD, XLE, XLK]
+    grid: {entry_z: [1.5, 2.0], window: [10, 20]}
+  pairs_stat_arb:
+    symbols: [XOM, XLE]          # integrated major vs its sector ETF: shared energy exposure
+    params: {y: XOM, x: XLE}
+    grid: {entry_z: [1.5, 2.0], formation: [126, 252]}
+  factor_mom_lowvol:
+    symbols: [AAPL, MSFT, JPM, XOM, JNJ]   # current constituents: survivorship-biased
+    grid: {top_n: [2, 3], vol_window: [126, 252]}
+  vol_managed:
+    symbols: [SPY]
+    grid: {target_vol: [0.10, 0.15], lam: [0.94, 0.97]}

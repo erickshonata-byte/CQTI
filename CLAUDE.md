@@ -70,8 +70,8 @@ These rules override any instruction to "just get a number".
 
 ## 3. Repository Layout
 
-The skeleton below exists today. Only `.claude/skills/` and `.claude/agents/` have content so
-far; every other directory is empty (see §16).
+The layout below exists today. `models/` is still empty; see §16 for what each directory
+contains.
 Each directory has a single responsibility.
 
 ```
@@ -417,16 +417,26 @@ Invocation: ask in natural language ("use the risk-manager agent to review …")
 
 ## 16. Current Project State
 
-As of 2026-12-04:
-- **Built (guidance only):** this charter; 20 skills in `.claude/skills/` (10 CFA knowledge
-  domains, 10 quantitative trading framework skills); 6 research agents in `.claude/agents/`
-  (§15). Skill code snippets are reference guidance and have not been executed.
-- Git on `master` with local commits; `.gitignore` in place; nothing pushed.
-- Python `.venv` exists with the packages listed in §4; no dependency manifest.
-- R 4.4.2 installed but not on PATH; Stata 18 not located.
-- No mandate or risk-limit configuration in `config/` (so every proposal is vetoed, §15).
-- **Not yet built:** data pipelines, models, strategies, backtest engine, portfolio
-  construction, risk engine, tests. No data has been downloaded and no results exist. Any
-  claim otherwise is wrong.
+As of 2026-12-05 (detail and run instructions: `docs/PROJECT_STATUS.md`):
+- **Guidance:** this charter; 20 skills in `.claude/skills/`; 6 research agents in
+  `.claude/agents/` (§15). Skill snippets are reference guidance and have not been executed.
+- **Built and unit-tested (81 tests, stdlib `unittest`; pytest is not installed):**
+  - data layer (`python/cqti/data/`)
+  - research engine and R bridge (`python/cqti/research/`)
+  - 7 strategies (`strategies/`, status IMPLEMENTED)
+  - backtester with validation and reporting (`backtesting/`)
+  - portfolio construction (`portfolio/`)
+  - risk engine with veto (`risk/`)
+  - simulated-only `execution/`
+  - CLI `run_cqti.py`
+- **Data:** yfinance daily bars, 2010-01-01 onwards, for the 17 symbols in `config/cqti.yaml`.
+  They are stored locally in `data/`, which is git-ignored.
+  - The data are research-grade and survivorship-biased.
+- **Results:** all 7 strategies have research backtests in `reports/` (generated, git-ignored). They are BACKTESTED only; none is VALIDATED.
+  - Every risk-gated run is VETO / NO TRADE, because there is no `config/risk_limits.yaml`.
+- No mandate or active risk-limit file. `config/risk_limits.example.yaml` is an unapproved
+  template only. Every proposal is vetoed until the owner creates the active file (§15).
+- R 4.4.2 (base only, not on PATH; it is called through the config path). Stata 18 is not located, so its bridge skips.
+- Git on `master`, local commits only; nothing pushed. Python dependencies are not yet pinned.
 
 Update this section as components are delivered.

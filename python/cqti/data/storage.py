@@ -105,9 +105,15 @@ class Storage:
                + " ORDER BY symbol, ts")
         con = duckdb.connect()
         try:
-            return con.execute(sql, params).df()
+            con.execute("SET TimeZone = 'UTC'")  # deterministic regardless of machine locale
+            df = con.execute(sql, params).df()
         finally:
             con.close()
+        for col in ("ts", "available_at"):
+            if col in df.columns:
+                s = pd.to_datetime(df[col])
+                df[col] = s.dt.tz_localize("UTC") if s.dt.tz is None else s.dt.tz_convert("UTC")
+        return df
 
 
 def wide_prices(long: pd.DataFrame, field: str = "close") -> pd.DataFrame:

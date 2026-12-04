@@ -17,6 +17,12 @@ from .engine import BacktestResult, run_backtest
 from .metrics import compute_metrics
 
 
+def utc_ts(x) -> pd.Timestamp:
+    """Timestamp in UTC whether x is naive (interpreted as UTC) or tz-aware."""
+    t = pd.Timestamp(x)
+    return t.tz_localize("UTC") if t.tzinfo is None else t.tz_convert("UTC")
+
+
 @dataclass
 class Universe:
     """Symbol -> asset class, and the annualization factor for the run."""
@@ -68,7 +74,7 @@ def evaluate(strategy: Strategy, data: MarketData, cfg: dict, uni: Universe, *,
     ev = Evaluation(strategy.name, dict(strategy.p), net, gross, stress)
     periods = {"full": (None, None)}
     if oos_start:
-        cut = pd.Timestamp(oos_start, tz="UTC")
+        cut = utc_ts(oos_start)
         periods["in_sample"] = (None, cut - pd.Timedelta(days=1))
         periods["out_of_sample"] = (cut, None)
     for name, (a, b) in periods.items():
@@ -115,7 +121,7 @@ def walk_forward(strategy_cls: type[Strategy], grid: list[dict[str, Any]], data:
     R = pd.concat(runs, axis=1)
     R.columns = range(len(grid))
     if end is not None:
-        R = R.loc[:pd.Timestamp(end, tz="UTC")]
+        R = R.loc[:utc_ts(end)]
     ppy = uni.ppy(cfg)
     folds, oos = [], []
     start = train_bars
