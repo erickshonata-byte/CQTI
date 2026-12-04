@@ -1,0 +1,60 @@
+# CQTI main configuration. Paths are relative to the repository root.
+# Numbers here are research assumptions, documented with their rationale. They are NOT risk
+# limits: risk limits live in config/risk_limits.yaml, which only the project owner creates
+# (see config/risk_limits.example.yaml and CLAUDE.md §8, §15).
+
+paths:
+  data_root: data
+  duckdb: data/cqti.duckdb
+  reports: reports
+  logs: reports/logs
+
+tools:
+  rscript: "C:/Program Files/R/R-4.4.2/bin/Rscript.exe"
+  stata: null            # Stata 18 not located on this machine; Stata steps skip when null
+
+data:
+  provider: yfinance
+  interval: 1d
+  start: "2010-01-01"
+  # Initial research universe: liquid, long-history instruments across the asset classes the
+  # roadmap requires. Chosen for coverage and liquidity, not for past performance.
+  # yfinance only returns currently listed tickers -> survivorship bias (docs/DATA_PROVIDERS.md).
+  universe:
+    equity: [AAPL, MSFT, JPM, XOM, JNJ]
+    etf: [SPY, QQQ, IWM, TLT, IEF, GLD, XLE, XLK]
+    index: ["^GSPC", "^VIX"]
+    crypto: [BTC-USD, ETH-USD]
+
+validation:
+  # Flags (not deletions). A daily move beyond 25% in a large-cap/ETF is rare enough to deserve
+  # review (possible bad print or unadjusted split); crypto uses a wider band because of its
+  # documented higher volatility.
+  extreme_return_threshold: {equity: 0.25, etf: 0.25, index: 0.25, crypto: 0.50}
+  # Five identical closes in a row on a liquid instrument suggests stale/forward-filled data.
+  stale_run_length: 5
+  # Report (do not fill) missing sessions; above this share the dataset is marked degraded.
+  max_missing_session_ratio: 0.01
+
+research:
+  seed: 20261204
+  annualization: {equity: 252, etf: 252, index: 252, crypto: 365}
+
+costs:
+  # Conservative per-side cost assumptions in basis points for liquid instruments, used until a
+  # calibrated cost model exists. Rationale: large-cap US equities/ETFs commonly trade with
+  # spreads of a few bps; crypto spot venues charge taker fees on the order of 10 bps plus spread.
+  # Backtests must also be reported at 2x these values (CLAUDE.md §7).
+  commission_bps: {equity: 1.0, etf: 1.0, index: 1.0, crypto: 10.0}
+  half_spread_bps: {equity: 2.0, etf: 1.0, index: 1.0, crypto: 5.0}
+  slippage_bps: {equity: 2.0, etf: 2.0, index: 2.0, crypto: 5.0}
+  # Square-root impact coefficient (cost = k * daily_vol * sqrt(trade/ADV)); 0.1 is a cautious
+  # starting value in the range used in the market-impact literature; calibrate before relying on it.
+  impact_k: 0.1
+  short_borrow_bps_annual: 50.0
+  cash_rate_annual: 0.0   # conservative: no interest earned on idle cash unless configured
+
+backtest:
+  initial_capital: 1000000
+  execution: next_open     # decisions at close t, fills at open t+1
+  cost_stress_multiplier: 2.0

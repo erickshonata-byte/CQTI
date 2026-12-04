@@ -18,7 +18,7 @@ Last updated: 2026-12-04.
 |---|---|---|
 | 1–16 | Charter, 20 skills (10 CFA + 10 trading), CLAUDE.md orchestration | Done (commits `8546d0e`, `af45c70`) |
 | 17–18 | Six research agents verified (frontmatter, skills, no Agent tool, independent risk manager) | Done |
-| 19–20 | Market data infrastructure | Pending |
+| 19–20 | Market data infrastructure: provider interface + yfinance, raw/processed/market Parquet layers, DuckDB view, validation (schema, duplicates, OHLC, missing sessions, flags), CLI `ingest`/`status`; 13 unit tests pass; live SPY 2024 smoke fetch passed validation (252 sessions) | Done |
 | 21 | Quantitative research engine | Pending |
 | 22 | Strategy implementations | Pending |
 | 23 | Backtesting and validation | Pending |
@@ -26,4 +26,4 @@ Last updated: 2026-12-04.
 
 ## Next task
 
-Build the data infrastructure (Stage 19–20).
+Stage 21 — quantitative research engine (`python/cqti/research/`).

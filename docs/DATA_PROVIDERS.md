@@ -1,0 +1,80 @@
+# Data Providers — limitations and licensing
+
+Status: Stage 19–20 infrastructure. Code: `python/cqti/data/`.
+
+## Pipeline
+
+```
+provider.fetch_ohlcv ─► data/raw/<provider>/<symbol>/<retrieved_utc>.parquet + .json   (immutable)
+        │ normalize (canonical schema, python/cqti/data/schema.py)
+        ▼
+validate_ohlcv ─► data/processed/ohlcv/<asset_class>/<symbol>.parquet + _validation.json
+        │        └► data/processed/quarantine/<symbol>.parquet (rejected rows + reason)
+        ▼
+data/market/ohlcv/asset_class=<ac>/<symbol>.parquet + .lineage.json
+        ▼
+data/cqti.duckdb : VIEW ohlcv  (read from Python, R via duckdb/arrow, Stata via scripted export)
+```
+
+**Validation rules** (`validation.py`):
+
+| Check | Action |
+|---|---|
+| Missing columns or wrong dtypes | fails the report |
+| Byte-identical duplicate rows | collapsed and noted |
+| Conflicting duplicate timestamps | all copies quarantined |
+| Missing OHLC, prices ≤ 0, negative volume | quarantined |
+| Invalid OHLC (high below max(O,C,L), or low above min(O,C)) | quarantined |
+| Missing adj_close, extreme return, stale run | flagged only (kept, not removed) |
+| Missing sessions versus the expected calendar | reported only |
+| Missing-session ratio above `max_missing_session_ratio` | fails the report |
+
+**Nothing is filled, interpolated or forward-filled at ingest.**
+
+**Time keys.**
+- `ts` is the session date at 00:00 UTC.
+- `available_at` is when the bar is final:
+  - US instruments: 16:00 America/New_York, in UTC.
+  - Crypto: the next 00:00 UTC.
+- Research and backtests must only use a bar after `available_at`.
+
+**Calendar.**
+- `calendars.py` approximates the NYSE full-day holiday calendar.
+- It does **not** model ad-hoc closures, such as:
+  - 2001-09-11 to 09-14
+  - Hurricane Sandy, 2012-10-29 and 10-30
+  - national days of mourning, e.g. 2018-12-05 and 2025-01-09
+- It also does not model early closes.
+- These closures therefore appear as reported "missing sessions". Review them; never fill them.
+
+## Adding a provider
+
+1. Subclass `DataProvider` (`providers/base.py`).
+2. Implement `fetch_ohlcv`. It must raise `ProviderError` on empty or failed results; never return placeholder data.
+3. Implement `normalize`.
+4. Set `license_note` and `limitations`.
+5. Register it in `providers/__init__.py:get_provider`.
+6. Add an offline test using a fake or recorded response.
+
+## yfinance (initial provider)
+
+| Aspect | Note |
+|---|---|
+| Access | Unofficial library over Yahoo Finance endpoints. No SLA; may throttle, break or change without notice. Retries with backoff, then `ProviderError`. |
+| Licence | Yahoo terms of service: personal/research use. **Not licensed for redistribution or commercial use.** Raw files stay local (`data/` is git-ignored). |
+| Survivorship | Only currently listed tickers resolve. Delisted securities are generally unavailable. **Every equity-universe result built on this provider is survivorship-biased and must say so.** |
+| Point-in-time | No vintages. History, dividends and adjustment factors can be revised retroactively. The raw layer keeps each retrieval with a timestamp and hash, so revisions are detectable across snapshots. |
+| Adjustments | Requested with `auto_adjust=False`, so raw OHLC and `adj_close` are both stored. Yahoo's adjustment method is not fully documented. `adj_close` adjusts for splits and dividends; raw OHLC are split-adjusted by Yahoo. |
+| Corporate actions | `dividends` and `splits` are stored as reported. |
+| Crypto | 24/7, UTC day bars. Aggregated from venues Yahoo selects; not exchange-specific. |
+| Indices (`^GSPC`, `^VIX`) | Not directly tradable; use them as benchmarks or signals only. Volume may be zero or meaningless. |
+
+## Not available yet (needs a licensed or alternative source)
+
+- Point-in-time fundamentals.
+- Delisted-security histories.
+- Intraday bid/ask quotes, which would allow empirical spread estimates.
+- Borrow rates.
+- Index constituent history.
+
+Until these exist, cost assumptions in `config/cqti.yaml` are documented assumptions, not measurements.
