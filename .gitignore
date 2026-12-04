@@ -52,3 +52,4 @@ desktop.ini
 # --- Generated research outputs (regenerate with run_cqti.py; derived from licensed data) ---
 reports/20*_*/
 reports/logs/
+reports/paper/

@@ -5,6 +5,7 @@ Usage (from the repo root, with .venv active):
     python run_cqti.py status
     python run_cqti.py strategies
     python run_cqti.py backtest --strategy ts_momentum [--symbols ...] [--no-walk-forward]
+    python run_cqti.py paper --strategy ts_momentum --since 2026-12-01   (simulation only)
 """
 from __future__ import annotations
 
@@ -78,17 +79,15 @@ def cmd_strategies(args: argparse.Namespace, cfg: dict) -> int:
     return 0
 
 
-def cmd_backtest(args: argparse.Namespace, cfg: dict) -> int:
-    import pandas as pd
-    from backtesting.report import write_report
-    from backtesting.validation import (Universe, buy_and_hold_returns, evaluate, lookahead_audit,
-                                        param_grid, sensitivity, subperiod_table, walk_forward)
+def _load_run(args: argparse.Namespace, cfg: dict):
+    """Shared loader for backtest/paper: strategy config, market data, benchmark, universe."""
+    from backtesting.validation import Universe, buy_and_hold_returns
     from cqti.data.storage import Storage
-    from risk.engine import RiskEngine
-    from risk.limits import load_limits
     from strategies.base import MarketData
     from strategies.registry import STRATEGIES
 
+    if args.strategy not in STRATEGIES:
+        raise SystemExit(f"unknown strategy {args.strategy!r}; see `python run_cqti.py strategies`")
     scfg = (cfg.get("strategies") or {}).get(args.strategy, {})
     symbols = args.symbols or scfg.get("symbols")
     if not symbols:
@@ -97,22 +96,34 @@ def cmd_backtest(args: argparse.Namespace, cfg: dict) -> int:
     missing = [s for s in symbols if s not in amap]
     if missing:
         raise SystemExit(f"symbols not in config data.universe: {missing}")
+    try:
+        uni = Universe({s: amap[s] for s in symbols})
+    except ValueError as e:
+        raise SystemExit(str(e))
     bench = cfg["backtest"].get("benchmark", "SPY")
     st = Storage(resolve_path(cfg["paths"]["data_root"]))
     long = st.read_market(sorted(set(symbols) | {bench}), args.start, args.end)
     if long.empty:
         raise SystemExit("no market data: run `python run_cqti.py ingest` first")
     full = MarketData.from_long(long)
-    data = full.subset(list(symbols))
-    if data.close.dropna(how="all").empty:
+    data = full.subset(list(symbols)).trim()
+    if data.close.empty:
         raise SystemExit("selected symbols have no data")
-    first = data.close.dropna(how="all").index[0]
-    data = MarketData(*(x.loc[first:] if x is not None else None for x in
-                        (data.close, data.open, data.high, data.low, data.volume)))
-    bret = buy_and_hold_returns(full.close[bench]).reindex(data.close.index) if bench in full.close else None
-    uni = Universe({s: amap[s] for s in symbols})
-    cls = STRATEGIES[args.strategy]
-    params = dict(scfg.get("params") or {})
+    bret = (buy_and_hold_returns(full.close[bench]).reindex(data.close.index)
+            if bench in full.close else None)
+    return STRATEGIES[args.strategy], dict(scfg.get("params") or {}), scfg, data, bret, uni, \
+        list(symbols), bench
+
+
+def cmd_backtest(args: argparse.Namespace, cfg: dict) -> int:
+    import pandas as pd
+    from backtesting.report import write_report
+    from backtesting.validation import (evaluate, lookahead_audit, param_grid, sensitivity,
+                                        subperiod_table, walk_forward)
+    from risk.engine import RiskEngine
+    from risk.limits import load_limits
+
+    cls, params, scfg, data, bret, uni, symbols, bench = _load_run(args, cfg)
     strat = cls(**params)
     oos = cfg["backtest"].get("oos_start")
     is_end = (pd.Timestamp(oos, tz="UTC") - pd.Timedelta(days=1)) if oos else None
@@ -149,6 +160,80 @@ def cmd_backtest(args: argparse.Namespace, cfg: dict) -> int:
     return 0
 
 
+def cmd_paper(args: argparse.Namespace, cfg: dict) -> int:
+    """PAPER TRADING (simulation only). Recomputes the strategy on all data ingested so far,
+    simulates it from the paper start date through the risk engine with next-open fills and
+    costs, and APPENDS today's decision (decided at the latest close, for the next open) to an
+    append-only log. No orders are sent anywhere."""
+    import csv
+    import json
+
+    import pandas as pd
+    from backtesting.metrics import compute_metrics
+    from backtesting.validation import simulate, utc_ts
+    from cqti.data.storage import safe_name
+    from cqti.manifest import utc_now, write_json
+    from risk.engine import RiskEngine
+    from risk.limits import load_limits
+
+    cls, params, _, data, _, uni, symbols, _ = _load_run(args, cfg)
+    pdir = resolve_path(cfg["paths"]["reports"]) / "paper" / args.strategy
+    pdir.mkdir(parents=True, exist_ok=True)
+    meta_p = pdir / "paper_config.json"
+    if meta_p.exists():
+        meta = json.loads(meta_p.read_text(encoding="utf-8"))
+        if args.since and args.since != meta["since"]:
+            print(f"note: paper account started {meta['since']}; --since ignored "
+                  f"(delete {pdir} to restart)")
+    else:
+        if not args.since:
+            raise SystemExit("first paper run needs --since YYYY-MM-DD (paper account start)")
+        meta = {"strategy": args.strategy, "symbols": symbols, "params": params,
+                "since": args.since, "created_utc": utc_now()}
+        write_json(meta_p, meta)
+    since = utc_ts(meta["since"])
+    if since > data.close.index[-1]:
+        raise SystemExit(f"paper start {meta['since']} is after the latest bar")
+
+    w = cls(**meta["params"]).target_weights(data)   # full history for warm-up (causal)
+    w.loc[w.index < since] = 0.0                       # account starts flat at `since`
+    limits, msg = load_limits()
+    eng = RiskEngine(limits, uni.asset_class, msg)
+    res = simulate(w, data, cfg, uni, risk_engine=eng)
+    nav = res.nav.loc[since:]
+    nav = nav / nav.iloc[0] * float(cfg["backtest"]["initial_capital"])
+    last = data.close.index[-1]
+    dec = eng.decisions[-1]
+    snap = {}
+    for s in symbols:
+        lp = (resolve_path(cfg["paths"]["data_root"]) / "market" / "ohlcv" /
+              f"asset_class={uni.asset_class[s]}" / f"{safe_name(s)}.lineage.json")
+        snap[s] = json.loads(lp.read_text(encoding="utf-8"))["sha256"][:16] if lp.exists() else None
+    row = {"decision_bar": str(last.date()), "logged_utc": utc_now(), "action": dec["action"],
+           "reasons": " | ".join(dec["reasons"]),
+           "proposed": json.dumps({k: round(v, 6) for k, v in res.proposed.iloc[-1].items()}),
+           "approved_for_next_open": json.dumps({k: round(v, 6) for k, v in res.targets.iloc[-1].items()}),
+           "held_at_close": json.dumps({k: round(v, 6) for k, v in res.weights.iloc[-1].items()}),
+           "paper_nav": round(float(nav.iloc[-1]), 2), "data_snapshot": json.dumps(snap)}
+    log_p = pdir / "decisions.csv"
+    prev = pd.read_csv(log_p) if log_p.exists() else pd.DataFrame(columns=list(row))
+    if len(prev) and str(prev["decision_bar"].iloc[-1]) == row["decision_bar"]:
+        print(f"decision for bar {row['decision_bar']} already logged; log unchanged (append-only)")
+    else:
+        with open(log_p, "a", newline="", encoding="utf-8") as f:
+            wr = csv.DictWriter(f, fieldnames=list(row))
+            if not len(prev):
+                wr.writeheader()
+            wr.writerow(row)
+        print(f"logged decision for bar {row['decision_bar']} -> {log_p}")
+    m = compute_metrics(res, start=since) if len(nav) > 2 else {}
+    write_json(pdir / "latest.json", {**row, "metrics_since_start": m, "risk_limits": msg})
+    print(f"action={dec['action']}  reasons={row['reasons'] or '-'}")
+    print(f"approved targets for next open: {row['approved_for_next_open']}")
+    print(f"paper NAV since {meta['since']}: {row['paper_nav']:.2f}  (SIMULATED; no orders sent)")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="run_cqti", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -171,6 +256,13 @@ def build_parser() -> argparse.ArgumentParser:
     b.add_argument("--end")
     b.add_argument("--no-walk-forward", action="store_true")
     b.set_defaults(func=cmd_backtest)
+    pp = sub.add_parser("paper", help="paper trading: log today's simulated decision")
+    pp.add_argument("--strategy", required=True)
+    pp.add_argument("--symbols", nargs="*")
+    pp.add_argument("--since", help="paper account start date (first run only)")
+    pp.add_argument("--start", help=argparse.SUPPRESS)
+    pp.add_argument("--end", help=argparse.SUPPRESS)
+    pp.set_defaults(func=cmd_paper)
     return p
 
 

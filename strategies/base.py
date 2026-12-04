@@ -47,6 +47,13 @@ class MarketData:
         f = lambda x: None if x is None else x.reindex(columns=symbols)
         return MarketData(f(self.close), f(self.open), f(self.high), f(self.low), f(self.volume))
 
+    def trim(self) -> "MarketData":
+        """Keep only rows on which at least one symbol has a close (drops rows that exist only
+        because another instrument printed on a holiday). No values are filled."""
+        keep = self.close.notna().any(axis=1)
+        f = lambda x: None if x is None else x.loc[keep]
+        return MarketData(f(self.close), f(self.open), f(self.high), f(self.low), f(self.volume))
+
 
 @dataclass(frozen=True)
 class Param:

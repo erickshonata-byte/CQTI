@@ -420,7 +420,7 @@ Invocation: ask in natural language ("use the risk-manager agent to review …")
 As of 2026-12-05 (detail and run instructions: `docs/PROJECT_STATUS.md`):
 - **Guidance:** this charter; 20 skills in `.claude/skills/`; 6 research agents in
   `.claude/agents/` (§15). Skill snippets are reference guidance and have not been executed.
-- **Built and unit-tested (81 tests, stdlib `unittest`; pytest is not installed):**
+- **Built and unit-tested (86 tests, stdlib `unittest`; pytest is not installed):**
   - data layer (`python/cqti/data/`)
   - research engine and R bridge (`python/cqti/research/`)
   - 7 strategies (`strategies/`, status IMPLEMENTED)
@@ -428,7 +428,7 @@ As of 2026-12-05 (detail and run instructions: `docs/PROJECT_STATUS.md`):
   - portfolio construction (`portfolio/`)
   - risk engine with veto (`risk/`)
   - simulated-only `execution/`
-  - CLI `run_cqti.py`
+  - CLI `run_cqti.py` (`ingest`, `status`, `strategies`, `backtest`, `paper`; paper is simulation only)
 - **Data:** yfinance daily bars, 2010-01-01 onwards, for the 17 symbols in `config/cqti.yaml`.
   They are stored locally in `data/`, which is git-ignored.
   - The data are research-grade and survivorship-biased.
@@ -438,5 +438,8 @@ As of 2026-12-05 (detail and run instructions: `docs/PROJECT_STATUS.md`):
   template only. Every proposal is vetoed until the owner creates the active file (§15).
 - R 4.4.2 (base only, not on PATH; it is called through the config path). Stata 18 is not located, so its bridge skips.
 - Git on `master`, local commits only; nothing pushed. Python dependencies are not yet pinned.
+
+- **Audit (2026-12-05):** research- and paper-simulation-ready, NOT production-ready. See
+  `docs/PROJECT_STATUS.md` and `docs/LIMITATIONS.md`.
 
 Update this section as components are delivered.

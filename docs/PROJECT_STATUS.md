@@ -25,6 +25,7 @@ Last updated: 2026-12-05.
 | 24 | Portfolio (`portfolio/`): inverse-vol, vol targeting, fixed-fractional, fractional Kelly, no-trade bands, mean-variance / min-variance / risk parity (NO TRADE on solver failure or no positive expected return), strategy allocation. Risk (`risk/`): frozen limits loaded only from owner-maintained `config/risk_limits.yaml` (absent ⇒ VETO; example template provided), APPROVE/RESIZE/VETO engine (position/short/liquidity caps, gross/net/asset-class, drawdown resize & halt, vol/VaR/ES, correlation crowding, hypothetical + historical stress), fail-closed, wired into the backtester; simulated-only `execution/`; 18 tests | Done |
 
 | Wrap-up | CLI `backtest` / `strategies`, report writer (§13 sections, manifest, gross/net/stress NAV), real-data ingest of 17 symbols, research backtests for all 7 strategies | Done |
+| Audit | Final system audit and operational readiness (2026-12-05), see below | Done |
 
 ## Last end-to-end run (2026-12-05)
 
@@ -56,36 +57,49 @@ Last updated: 2026-12-05.
 
 Status for every strategy is **BACKTESTED, NOT VALIDATED**.
 
+## System audit (2026-12-05)
+
+**Readiness verdict: research- and paper-simulation-ready. NOT production-ready, NOT validated.**
+No strategy is VALIDATED, no risk limits are approved, data is research-grade, and costs are uncalibrated.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Module integration | Pass after fixes | `tests/test_workflow.py`: CLI ingest → validate → store → signals → backtest + risk gate → report → paper log, on synthetic data |
+| Test suite | 86/86 pass | `python -m unittest discover -s tests -t .` |
+| Data integrity (real data) | Pass | 71,633 rows / 17 symbols. No duplicates, no invalid OHLC and no missing adj_close. All 17 raw sha256 values match their manifests, and the DuckDB view row count equals the Parquet rows. Splits (AAPL 2014/2020, XLE/XLK 2025) give smooth adjustment factors. Only the 4 known ad-hoc closures are reported as missing sessions. |
+| Look-ahead | Pass | Perturbation audit passes for all 7 strategies on real data, plus unit tests |
+| Survivorship | **Not fixable with the current source** | Every universe is current constituents; the factor universe is also hindsight-biased. The engine does exit positions when data ends (tested). Disclosed in every report. |
+| Costs and slippage | Pass | All 7 reports show gross > net > 2× stress CAGR, and hand-checked cost unit tests pass |
+| Portfolio allocation | Pass after fix | Inverse-vol and risk parity gave 76–83% to the idle pairs stream; idle streams are now excluded |
+| Risk veto | Pass | No limits ⇒ VETO on every bar. With example limits held in memory, real-data runs give RESIZE/VETO and approved gross ≤ proposed. Drawdown halt, missing-data, fail-closed and frozen-limit tests pass. |
+| NO TRADE | Pass | Warm-up, missing data, weak evidence, empty proposal (APPROVE), VETO ⇒ flat; `no_trade_share` is reported |
+
+**Defects found and fixed (essential only):**
+1. **Mixed trading calendars.** In a crypto + ETF universe, weekend rows forced equity exits and broke trailing windows: SPY's active share fell from 0.557 to 0.115. Such universes are now rejected, and `MarketData.trim()` drops rows that exist only because another instrument printed on a holiday.
+2. **Allocation favoured near-idle strategies.** Their low volatility attracted capital. Streams active on fewer than 25% of days now get weight 0.
+3. **Slow risk-gated backtests.** The risk engine took 73 ms per review, so a gated run took 199 s. A single NumPy context now gives identical vol, VaR, ES and stress results at 14 ms per review, and a gated run takes 38 s. Equivalence is tested.
+4. **No paper-trading tool.** Added `run_cqti.py paper`: forward simulation through the risk engine with an append-only decision log and data snapshot hashes. It sends no orders.
+
+Documentation: [ARCHITECTURE](ARCHITECTURE.md), [SETUP](SETUP.md), [OPERATIONS](OPERATIONS.md) (daily ops, research/backtesting, paper-trading SOP), [LIMITATIONS](LIMITATIONS.md).
+
 ## How to run
 
 ```powershell
 .venv\Scripts\Activate.ps1
-python -m unittest discover -s tests -t .          # 81 tests
+python -m unittest discover -s tests -t .          # 86 tests
 python run_cqti.py ingest                          # or: ingest --symbols SPY QQQ --start 2015-01-01
 python run_cqti.py status
 python run_cqti.py strategies
 python run_cqti.py backtest --strategy ts_momentum # add --no-walk-forward for a quick run
+python run_cqti.py paper --strategy ts_momentum --since 2026-12-07   # first run; then daily without --since
 ```
 
 ## Unresolved issues / next steps
 
-1. **No active risk limits.** The owner must write `config/risk_limits.yaml`; the example template is unapproved. Until then every proposal is VETO.
-2. **Pre-registration.** Record hypotheses and success criteria in `research/` before any new OOS look, and keep a project-wide trial count for the DSR.
-3. **Data.** The data has three gaps:
-   - No delisted securities and no point-in-time fundamentals or index membership.
-   - Costs are uncalibrated; real bid/ask data is needed.
-   - Exchange closures are modelled only approximately; adding a maintained calendar would need an approved dependency.
-4. **Validation still to do:**
-   - Purged/embargoed CV for overlapping labels.
-   - White's Reality Check / SPA across strategies.
-   - Block-bootstrap confidence intervals in the reports.
-   - Regime-conditional results.
-5. **Tooling:**
-   - Pin dependencies (requirements/lock file). This needs approval.
-   - Stata 18 path is not configured.
-   - R `renv` is not set up.
-   - `models/` is empty: no forecasting/GARCH model module yet.
-   - pytest is not installed; the suite runs under unittest.
-6. **Engineering:**
-   - The risk engine runs daily in Python; it is slow for large universes and should be vectorized or limited to rebalance days.
-   - The walk-forward simulates each variant on the full sample.
+See [LIMITATIONS.md](LIMITATIONS.md) for the full list and priorities. The top items:
+1. **Approve risk limits.** The owner reviews and approves `config/risk_limits.yaml`. Until then every proposal is VETO.
+2. **Pre-register hypotheses.** Add pre-registration and a project-wide trial register (deflated Sharpe, SPA).
+3. **Start paper accounts.** Run them for candidate strategies over an evaluation period defined in advance; this is the first truly unseen test.
+4. **Improve the data.** Get a licensed, survivorship-free, point-in-time source and calibrate costs.
+5. **Build a portfolio backtest.** Multi-strategy, gated by the risk engine. Allocation functions exist but are not wired in.
+6. **Environment.** Pin dependencies (needs approval), configure Stata, add `renv`, and populate `models/`.

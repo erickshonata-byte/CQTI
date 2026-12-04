@@ -25,8 +25,18 @@ def utc_ts(x) -> pd.Timestamp:
 
 @dataclass
 class Universe:
-    """Symbol -> asset class, and the annualization factor for the run."""
+    """Symbol -> asset class, and the annualization factor for the run.
+
+    Crypto (24/7, UTC days) cannot share a run with exchange-traded instruments: on days one
+    calendar trades and the other does not, missing closes would force spurious exits and break
+    trailing windows. Such universes are rejected; run them separately."""
     asset_class: dict[str, str]
+
+    def __post_init__(self) -> None:
+        classes = set(self.asset_class.values()) - {"index"}
+        if "crypto" in classes and len(classes) > 1:
+            raise ValueError("mixed trading calendars: crypto cannot be combined with "
+                             f"{sorted(classes - {'crypto'})} in one run; run them separately")
 
     def ppy(self, cfg: dict) -> int:
         classes = set(self.asset_class.values())

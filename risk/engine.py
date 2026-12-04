@@ -146,34 +146,84 @@ class RiskEngine:
             scale(L.drawdown_resize_factor,
                   f"drawdown {dd:.1%} beyond {-L.drawdown_resize_level:.1%}")
 
+        # Steps 7-9 use one held-asset return matrix (complete rows only), computed once.
+        # Same definitions as risk.measures / risk.stress, in NumPy for speed.
+        hr = _HeldRisk(w, R, self.asset_class, ppy)
+
         # 7. vol / VaR / ES (all homogeneous of degree 1 in w)
-        vol = measures.portfolio_vol_ann(w, R, ppy)
+        vol = hr.vol(w)
         if vol > L.max_portfolio_vol_ann:
             scale(L.max_portfolio_vol_ann / vol, f"ex-ante vol {vol:.1%} > {L.max_portfolio_vol_ann:.1%}")
-        var, _ = measures.historical_var_es(measures.portfolio_returns(w, R))
+        var, _ = hr.var_es(w)
         if np.isfinite(var) and var > L.max_var95_1d:
             scale(L.max_var95_1d / var, f"VaR95 {var:.2%} > {L.max_var95_1d:.2%}")
-        _, es = measures.historical_var_es(measures.portfolio_returns(w, R))
+        _, es = hr.var_es(w)
         if np.isfinite(es) and es > L.max_es975_1d:
             scale(L.max_es975_1d / es, f"ES97.5 {es:.2%} > {L.max_es975_1d:.2%}")
 
         # 8. correlation crowding
-        rho = measures.avg_pairwise_corr(w, R)
+        rho = hr.avg_corr
         if np.isfinite(rho) and rho > L.max_avg_pairwise_corr:
             scale(L.corr_breach_scale, f"avg pairwise corr {rho:.2f} > {L.max_avg_pairwise_corr:.2f}")
 
         # 9. stress
-        worst = _worst(stress.stress_report(w, R, self.asset_class, ppy))
+        worst = hr.stress_worst(w)
         if worst > L.stress_max_loss:
             scale(L.stress_max_loss / worst, f"stress loss {worst:.1%} > {L.stress_max_loss:.1%}")
 
-        fvar, fes = measures.historical_var_es(measures.portfolio_returns(w, R))
+        fvar, fes = hr.var_es(w)
         metrics = {"gross": float(w.abs().sum()), "net": float(w.sum()),
-                   "vol_ann": measures.portfolio_vol_ann(w, R, ppy), "var95": fvar,
-                   "es975": fes, "drawdown": dd,
-                   "stress_worst": _worst(stress.stress_report(w, R, self.asset_class, ppy))}
+                   "vol_ann": hr.vol(w), "var95": fvar, "es975": fes, "drawdown": dd,
+                   "stress_worst": hr.stress_worst(w)}
         if w.abs().sum() <= TOL:
             return RiskDecision("VETO", w * 0.0, reasons + ["VETO: nothing left after limits"],
                                 metrics)
         changed = not np.allclose(w.to_numpy(), orig.to_numpy(), atol=1e-12)
         return RiskDecision("RESIZE" if changed else "APPROVE", w, reasons, metrics)
+
+
+class _HeldRisk:
+    """Pre-computed risk inputs for the assets held in a proposal (rows with any missing
+    held-asset return are excluded, as in risk.measures)."""
+
+    def __init__(self, w: pd.Series, R: pd.DataFrame, asset_class: dict[str, str], ppy: int,
+                 horizon: int = 5) -> None:
+        self.held = list(w.index[w.abs() > TOL])
+        self.ppy = ppy
+        X = R.reindex(columns=self.held).dropna(how="any").to_numpy(dtype=float)
+        self.X = X
+        k = len(self.held)
+        self.cov = np.cov(X, rowvar=False, ddof=1).reshape(k, k) if len(X) > 1 else np.zeros((k, k))
+        if k >= 2 and len(X) > 1:
+            d = np.sqrt(np.diag(self.cov))
+            c = self.cov / np.outer(d, d)
+            self.avg_corr = float(np.nanmean(c[np.triu_indices(k, 1)]))
+        else:
+            self.avg_corr = float("nan")
+        if len(X) >= horizon:
+            cs = np.vstack([np.zeros((1, k)), np.cumsum(np.log1p(X), axis=0)])
+            self.win = np.expm1(cs[horizon:] - cs[:-horizon])     # rolling horizon-day returns
+        else:
+            self.win = None
+        self.shocks = np.array([[sc.get(asset_class.get(s, ""), 0.0) for s in self.held]
+                                for sc in stress.HYPOTHETICAL_SCENARIOS.values()]).reshape(-1, k)
+
+    def _v(self, w: pd.Series) -> np.ndarray:
+        return w.reindex(self.held).to_numpy(dtype=float)
+
+    def vol(self, w: pd.Series) -> float:
+        v = self._v(w)
+        return float(np.sqrt(max(v @ self.cov @ v, 0.0) * self.ppy)) if len(v) else 0.0
+
+    def var_es(self, w: pd.Series) -> tuple[float, float]:
+        if len(self.X) == 0 or not self.held:
+            return float("nan"), float("nan")
+        return measures.historical_var_es(pd.Series(self.X @ self._v(w)))
+
+    def stress_worst(self, w: pd.Series) -> float:
+        v = self._v(w)
+        vals = list(-(self.shocks @ v)) if len(v) else [0.0]
+        if self.win is not None and len(v):
+            vals.append(max(-float((self.win @ v).min()), 0.0))
+        vals = [x for x in vals if np.isfinite(x)]
+        return float(max(vals)) if vals else 0.0

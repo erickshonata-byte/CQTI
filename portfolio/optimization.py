@@ -106,11 +106,15 @@ def risk_contributions(weights: pd.Series, cov: pd.DataFrame) -> pd.Series:
 
 
 def allocate_strategies(strategy_returns: pd.DataFrame, method: str = "inverse_vol",
-                        min_obs: int = 126) -> OptResult:
+                        min_obs: int = 126, min_active_share: float = 0.25) -> OptResult:
     """Risk-adjusted capital allocation across strategy return streams (trailing data only).
-    Streams with < min_obs observations get 0; if none qualify -> NO TRADE."""
+
+    Streams with < min_obs observations, or that are invested (non-zero return) on fewer than
+    `min_active_share` of days, get 0: a mostly-idle stream has artificially low volatility and
+    would otherwise dominate inverse-vol / risk-parity weights. If none qualify -> NO TRADE."""
     r = strategy_returns.dropna(how="all")
-    ok = [c for c in r.columns if r[c].count() >= min_obs and r[c].std() > 0]
+    ok = [c for c in r.columns if r[c].count() >= min_obs and r[c].std() > 0
+          and float((r[c].dropna().abs() > 1e-12).mean()) >= min_active_share]
     if not ok:
         return _no_trade(strategy_returns.columns, "insufficient strategy history")
     sub = r[ok].dropna()
