@@ -70,7 +70,8 @@ These rules override any instruction to "just get a number".
 
 ## 3. Repository Layout
 
-The skeleton below exists today (all directories currently empty; no commits yet on `master`).
+The skeleton below exists today. Only `.claude/skills/` and `.claude/agents/` have content so
+far; every other directory is empty (see §16).
 Each directory has a single responsibility.
 
 ```
@@ -117,7 +118,7 @@ Observed state of this machine at the time of writing (re-check before relying o
 | R | 4.4.2 at `C:\Program Files\R\R-4.4.2` | **Not on PATH**; call `Rscript` by full path or add to PATH |
 | Stata 18 | **Not detected** in standard locations | Path must be configured in `config/` before Stata steps run |
 | DuckDB / Parquet | via Python `duckdb` + `pyarrow` | Shared analytical layer for all three languages |
-| Git | initialized, branch `master`, no commits | `.venv/` is untracked — add a `.gitignore` |
+| Git | branch `master`, local commits only (not pushed) | `.gitignore` excludes `.venv/`, data, secrets |
 
 Environment rules:
 - **Do not install, upgrade or remove packages** (pip, CRAN, ssc) without explicit approval
@@ -356,9 +357,8 @@ Never round, cherry-pick periods, or omit unfavorable results to improve present
 - **Default to caution.** When evidence is weak, data is missing, or validation is incomplete,
   the correct answer is "insufficient evidence" / NO TRADE.
 - **Specialized agents and skills** live in `.claude/agents/` and `.claude/skills/`. Each must
-  respect this charter; none may relax the principles in §2. Suggested roles as they are built:
-  data-engineering, hypothesis-research, econometrics (R/Stata), backtest-validation,
-  risk-review (independent from strategy authorship), and report-writing.
+  respect this charter; none may relax the principles in §2. The research agents and how to
+  orchestrate them are defined in §15.
 - **Separation of duties.** The agent/process that builds a strategy should not be the one
   that signs off on its validation or risk review.
 - **Commits.** Small, descriptive commits; do not commit data, secrets or `.venv/`.
@@ -366,15 +366,60 @@ Never round, cherry-pick periods, or omit unfavorable results to improve present
 
 ---
 
-## 15. Current Project State
+## 15. Multi-Agent Research Workflow
+
+The main Claude session is the **orchestrator**. Subagents in `.claude/agents/` cannot spawn
+other agents; only the orchestrator delegates, passes reports between them, and records outcomes.
+
+| Step | Agent | Contributes | Verdict it returns |
+|---|---|---|---|
+| 1 | `quant-researcher` | Hypotheses, statistical evidence, model robustness | SUPPORTS / CONTRADICTS / INSUFFICIENT EVIDENCE |
+| 2 | `fundamental-analyst` | Financial statements, business quality, valuation ranges | same |
+| 3 | `technical-analyst` | Price structure, indicators, scenarios with invalidation levels | same (or NEUTRAL) |
+| 4 | `macroeconomic-analyst` | Policy, inflation, rates, growth, cycle, cross-asset implications | SUPPORTIVE / ADVERSE / INSUFFICIENT EVIDENCE |
+| 5 | `portfolio-manager` | Synthesis, mandate fit, construction → proposal | PROPOSE / NO TRADE |
+| 6 | `risk-manager` | Independent challenge and limit check | APPROVE / RESIZE / VETO (NO TRADE) |
+
+**Orchestration rules**
+1. **Select agents by objective.** Run only the analysts (steps 1–4) the question needs. For
+   example: a backtest review needs `quant-researcher` + `risk-manager`; an FX or rates idea
+   usually skips `fundamental-analyst`; a single-company valuation question may need only
+   `fundamental-analyst`. Say which agents were selected and why.
+2. **Order.** Selected analysts run before the portfolio manager; independent analysts (1–4) may
+   run in parallel. Give each analyst the objective and data scope, not other analysts'
+   conclusions (avoid anchoring), unless a step genuinely depends on them.
+3. **Proposals always end with the risk manager.** Any output that proposes positions, weights or
+   a strategy as tradable must go to `risk-manager` last. Analysis-only questions that propose
+   nothing do not need it.
+4. **Veto is final.** VETO ends the evaluation. A revised proposal starts a fresh risk review;
+   no agent, including the orchestrator, may override a veto or edit risk limits. Only the human
+   owner changes limits in `config/`.
+5. **No limits configured ⇒ VETO.** Until a mandate/risk-limit file exists in `config/`, the risk
+   manager returns VETO / NO TRADE for every proposal.
+6. **Reports.** Each agent writes `research/reviews/<YYYY-MM-DD>_<topic>/<agent>.md` using its
+   template (facts with sources or code paths, assumptions, hypotheses, uncertainty, verdict).
+   The orchestrator summarizes all verdicts — including dissent — without upgrading them.
+7. **Separation of duties** (§14): the risk manager never reviews its own work and has no edit
+   access to strategies, models or portfolios.
+8. **No agent executes trades**; APPROVE means acceptable for simulated research only.
+
+Invocation: ask in natural language ("use the risk-manager agent to review …"), @-mention
+(`@agent-quant-researcher`), or rely on automatic delegation from each agent's description.
+
+---
+
+## 16. Current Project State
 
 As of 2026-12-04:
-- Directory skeleton created; all directories are empty.
-- Git repository initialized on `master` with no commits; no `.gitignore` yet.
+- **Built (guidance only):** this charter; 20 skills in `.claude/skills/` (10 CFA knowledge
+  domains, 10 quantitative trading framework skills); 6 research agents in `.claude/agents/`
+  (§15). Skill code snippets are reference guidance and have not been executed.
+- Git on `master` with local commits; `.gitignore` in place; nothing pushed.
 - Python `.venv` exists with the packages listed in §4; no dependency manifest.
 - R 4.4.2 installed but not on PATH; Stata 18 not located.
+- No mandate or risk-limit configuration in `config/` (so every proposal is vetoed, §15).
 - **Not yet built:** data pipelines, models, strategies, backtest engine, portfolio
-  construction, risk engine, tests, agents, skills. No data has been downloaded and no
-  results exist. Any claim otherwise is wrong.
+  construction, risk engine, tests. No data has been downloaded and no results exist. Any
+  claim otherwise is wrong.
 
 Update this section as components are delivered.
