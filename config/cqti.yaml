@@ -58,3 +58,14 @@ backtest:
   initial_capital: 1000000
   execution: next_open     # decisions at close t, fills at open t+1
   cost_stress_multiplier: 2.0
+  # Indices (^GSPC, ^VIX) are not directly tradable: benchmarks/signals only.
+  non_tradable_asset_classes: [index]
+  # Capacity: a single day's trade may not exceed this fraction of trailing 20-day ADV
+  # (dollar volume); the excess is not filled (partial fill, logged). 5% is a common
+  # conservative participation ceiling for daily rebalancing.
+  max_adv_participation: 0.05
+  adv_window: 20
+  benchmark: SPY
+  # Validation defaults (CLAUDE.md §7). The OOS period is reserved: never used for tuning.
+  oos_start: "2021-01-01"
+  walk_forward: {train_bars: 756, test_bars: 126}   # 3y train, 6m test, rolling origin
