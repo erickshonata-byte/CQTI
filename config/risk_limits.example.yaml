@@ -1,0 +1,28 @@
+# CQTI risk limits — EXAMPLE TEMPLATE ONLY. NOT ACTIVE.
+#
+# The risk engine reads config/risk_limits.yaml. That file does not exist, so every non-empty
+# proposal is VETOed (CLAUDE.md §8, §15 rule 5). Only the human owner may create or change
+# it, after review. Claude and the strategies must never edit the active file.
+#
+# Every value below is a placeholder showing format and units. None has been calibrated or
+# approved. Weights and losses are fractions of NAV. VaR and ES are 1-day historical figures
+# over the risk lookback window.
+limits:
+  max_gross: 1.0                 # no leverage
+  max_net: 1.0
+  max_position_weight: 0.25
+  max_short_weight: 0.0          # 0 => long-only
+  max_portfolio_vol_ann: 0.15
+  max_var95_1d: 0.02
+  max_es975_1d: 0.03
+  drawdown_resize_level: 0.10    # scale exposure once NAV is 10% below peak
+  drawdown_resize_factor: 0.5
+  drawdown_halt_level: 0.20      # VETO / safe state once NAV is 20% below peak
+  max_avg_pairwise_corr: 0.80
+  corr_breach_scale: 0.7
+  max_days_adv: 0.05             # position notional <= 5% of 20-day ADV notional
+  stress_max_loss: 0.15          # worst hypothetical/historical scenario loss
+  min_history_bars: 60
+  max_missing_frac: 0.05
+  asset_class_max_gross: {crypto: 0.20}
+  veto_action: flatten           # flatten | hold
