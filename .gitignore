@@ -1,0 +1,50 @@
+# --- Python environment & caches ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.egg-info/
+
+# --- R ---
+.Rhistory
+.RData
+.Rproj.user/
+renv/library/
+renv/staging/
+
+# --- Stata ---
+*.smcl
+*.log
+*.dta~
+
+# --- Data (CLAUDE.md §4–5: never commit raw or large data) ---
+# Keep the directory skeleton via .gitkeep files; ignore contents.
+data/raw/*
+data/processed/*
+data/market/*
+!data/**/.gitkeep
+*.duckdb
+*.duckdb.wal
+*.parquet
+
+# --- Secrets & credentials (CLAUDE.md §2.9) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
+secrets*.yaml
+secrets*.yml
+.claude/settings.local.json
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
