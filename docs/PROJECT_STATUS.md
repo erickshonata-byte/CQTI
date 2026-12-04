@@ -20,10 +20,10 @@ Last updated: 2026-12-04.
 | 17–18 | Six research agents verified (frontmatter, skills, no Agent tool, independent risk manager) | Done |
 | 19–20 | Market data infrastructure: provider interface + yfinance, raw/processed/market Parquet layers, DuckDB view, validation (schema, duplicates, OHLC, missing sessions, flags), CLI `ingest`/`status`; 13 unit tests pass; live SPY 2024 smoke fetch passed validation (252 sessions) | Done |
 | 21 | Research engine (`python/cqti/research/`): returns/vol (close-close, EWMA, Parkinson, Garman–Klass), descriptive stats, HAC mean test, PSR/DSR, stationary bootstrap, BH-FDR, sample/Ledoit–Wolf/EWMA covariance, HAC factor regression, PCA, ADF/KPSS/Ljung–Box/ARCH-LM, variance ratio, half-life, Engle–Granger, vol/trend/Markov-switching (filtered, train-only fit) regimes, trailing features, signal framework (NO TRADE + execution lag), R bridge (OLS reconciled with Python to 1e-8), Stata bridge (skips: not installed); 23 tests | Done |
-| 22 | Strategy implementations | Pending |
+| 22 | Strategies (`strategies/`, status IMPLEMENTED — not backtested): ts_momentum, xs_momentum, trend_following, mean_reversion, pairs_stat_arb, factor_mom_lowvol, vol_managed. Each has a full spec (hypothesis, data, entry/exit, sizing, stop/take-profit, costs, risk constraints, NO TRADE conditions, per-parameter rationale); shared stop overlay, caps, rebalance holding; 13 tests (spec completeness, warm-up/missing-data NO TRADE, look-ahead perturbation, behaviour) | Done |
 | 23 | Backtesting and validation | Pending |
 | 24 | Portfolio optimization and risk engine | Pending |
 
 ## Next task
 
-Stage 22 — strategy implementations (`strategies/`).
+Stage 23 — backtesting engine and validation (`backtesting/`).
