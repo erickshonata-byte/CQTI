@@ -8,7 +8,7 @@ from cqti.research.features import momentum
 from cqti.research.signals import cross_sectional_rank
 
 from .base import (COSTS_NOTE, MarketData, Param, Strategy, StrategySpec, common_params,
-                   hold_between_rebalances, vol_scale)
+                   hold_between_rebalances, periods_per_year, vol_scale)
 
 
 class TimeSeriesMomentum(Strategy):
@@ -67,7 +67,8 @@ class TimeSeriesMomentum(Strategy):
         sig = np.sign(tstat).where(tstat.abs() > p["entry_t"], 0.0)
         if not p["allow_short"]:
             sig = sig.clip(lower=0.0)
-        scale = vol_scale(r, p["vol_window"], p["target_vol"], 252, p["max_leverage"])
+        scale = vol_scale(r, p["vol_window"], p["target_vol"], periods_per_year(px.index),
+                          p["max_leverage"])
         n = px.notna().sum(axis=1).replace(0, np.nan)
         w = (sig * scale).div(n, axis=0)
         return hold_between_rebalances(w.fillna(0.0), p["rebalance_every"])

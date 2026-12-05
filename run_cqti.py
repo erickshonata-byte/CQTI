@@ -5,6 +5,7 @@ Usage (from the repo root, with .venv active):
     python run_cqti.py status
     python run_cqti.py strategies
     python run_cqti.py backtest --strategy ts_momentum [--symbols ...] [--no-walk-forward]
+    python run_cqti.py diagnose --strategy vol_managed --symbols BTC-USD [--original <report dir>]
     python run_cqti.py paper --strategy ts_momentum --since 2026-12-01   (simulation only)
 """
 from __future__ import annotations
@@ -81,7 +82,7 @@ def cmd_strategies(args: argparse.Namespace, cfg: dict) -> int:
 
 def _load_run(args: argparse.Namespace, cfg: dict):
     """Shared loader for backtest/paper: strategy config, market data, benchmark, universe."""
-    from backtesting.validation import Universe, buy_and_hold_returns
+    from backtesting.validation import Universe, align_benchmark_returns, drop_incomplete_bars
     from cqti.data.storage import Storage
     from strategies.base import MarketData
     from strategies.registry import STRATEGIES
@@ -105,11 +106,15 @@ def _load_run(args: argparse.Namespace, cfg: dict):
     long = st.read_market(sorted(set(symbols) | {bench}), args.start, args.end)
     if long.empty:
         raise SystemExit("no market data: run `python run_cqti.py ingest` first")
+    n0 = len(long)
+    long = drop_incomplete_bars(long)   # in-progress bars (available_at in the future) are unusable
+    if len(long) < n0:
+        log.warning("dropped %d in-progress bar(s) not final as of now", n0 - len(long))
     full = MarketData.from_long(long)
     data = full.subset(list(symbols)).trim()
     if data.close.empty:
         raise SystemExit("selected symbols have no data")
-    bret = (buy_and_hold_returns(full.close[bench]).reindex(data.close.index)
+    bret = (align_benchmark_returns(full.close[bench], data.close.index)
             if bench in full.close else None)
     return STRATEGIES[args.strategy], dict(scfg.get("params") or {}), scfg, data, bret, uni, \
         list(symbols), bench
@@ -157,6 +162,48 @@ def cmd_backtest(args: argparse.Namespace, cfg: dict) -> int:
                   f"MaxDD={m[k]['max_drawdown']:+.4f} NO-TRADE share={m[k]['no_trade_share']:.3f}")
     print(risk_message)
     print(f"look-ahead audit: {'PASS' if la else 'FAIL'}; report: {path}")
+    return 0
+
+
+def cmd_diagnose(args: argparse.Namespace, cfg: dict) -> int:
+    """Diagnostic and validation report for vol_managed (single asset). Writes a NEW folder
+    under reports/; never overwrites an existing backtest report."""
+    import json
+
+    import pandas as pd
+    from backtesting.diagnostics import legacy_benchmark_returns, write_vol_managed_diagnostic
+    from cqti.data.storage import Storage
+    from strategies.base import MarketData
+
+    if args.strategy != "vol_managed":
+        raise SystemExit("diagnose currently supports --strategy vol_managed only")
+    cls, params, scfg, data, bret, uni, symbols, bench = _load_run(args, cfg)
+    if len(symbols) != 1:
+        raise SystemExit("diagnose expects exactly one symbol")
+    st = Storage(resolve_path(cfg["paths"]["data_root"]))
+    long_all = st.read_market(sorted(set(symbols) | {bench}), args.start, args.end)
+    n_incomplete = int((long_all["available_at"] > pd.Timestamp.now(tz="UTC")).sum())
+    full = MarketData.from_long(long_all[long_all["available_at"] <= pd.Timestamp.now(tz="UTC")])
+    legacy = (legacy_benchmark_returns(full.close[bench], full.close.index, data.close.index)
+              if bench in full.close else None)
+    root = resolve_path(cfg["paths"]["reports"])
+    orig_path = Path(args.original) if args.original else None
+    orig = (json.loads((orig_path / "metrics.json").read_text(encoding="utf-8"))
+            if orig_path and (orig_path / "metrics.json").exists() else None)
+    out = root / f"{pd.Timestamp.now(tz='UTC'):%Y-%m-%d}_{args.strategy}_{symbols[0]}_diagnostic"
+    if out.exists():
+        raise SystemExit(f"{out} already exists; refusing to overwrite a report")
+    note = (f"yfinance daily bars from the local market layer; {n_incomplete} in-progress bar(s) "
+            f"(available_at later than the run time) excluded; data read "
+            f"{pd.Timestamp.now(tz='UTC'):%Y-%m-%d %H:%M} UTC")
+    sens_grid = dict(scfg.get("sensitivity") or {})
+    path = write_vol_managed_diagnostic(
+        out, cls, params, data, cfg, uni, secondary_symbol=bench, secondary_returns=bret,
+        legacy_secondary_returns=legacy,
+        secondary_own_close=full.close[bench] if bench in full.close else None,
+        original_metrics=orig, original_path=str(orig_path) if orig_path else None,
+        data_note=note, sens_grid=sens_grid, seed=int(cfg["research"].get("seed", 0)))
+    print(f"diagnostic report: {path}")
     return 0
 
 
@@ -256,6 +303,13 @@ def build_parser() -> argparse.ArgumentParser:
     b.add_argument("--end")
     b.add_argument("--no-walk-forward", action="store_true")
     b.set_defaults(func=cmd_backtest)
+    d = sub.add_parser("diagnose", help="diagnostic/validation report (vol_managed, one asset)")
+    d.add_argument("--strategy", required=True)
+    d.add_argument("--symbols", nargs="*")
+    d.add_argument("--start")
+    d.add_argument("--end")
+    d.add_argument("--original", help="folder of the original backtest report to compare with")
+    d.set_defaults(func=cmd_diagnose)
     pp = sub.add_parser("paper", help="paper trading: log today's simulated decision")
     pp.add_argument("--strategy", required=True)
     pp.add_argument("--symbols", nargs="*")

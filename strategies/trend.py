@@ -7,7 +7,7 @@ import pandas as pd
 from cqti.research.features import donchian_position
 
 from .base import (COSTS_NOTE, MarketData, Param, Strategy, StrategySpec, common_params,
-                   vol_scale)
+                   periods_per_year, vol_scale)
 
 
 class TrendFollowing(Strategy):
@@ -67,6 +67,7 @@ class TrendFollowing(Strategy):
                 cur[(cur == 0) & es[t]] = -1
             pos[t] = cur
         sig = pd.DataFrame(pos, index=px.index, columns=px.columns)
-        scale = vol_scale(r, p["vol_window"], p["target_vol"], 252, p["max_leverage"])
+        scale = vol_scale(r, p["vol_window"], p["target_vol"], periods_per_year(px.index),
+                          p["max_leverage"])
         n = px.notna().sum(axis=1).replace(0, np.nan)
         return (sig * scale).div(n, axis=0).fillna(0.0)

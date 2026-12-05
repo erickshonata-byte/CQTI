@@ -125,6 +125,22 @@ class Strategy(ABC):
 
 # ---- shared helpers ---------------------------------------------------------------------
 
+def periods_per_year(index: pd.Index) -> int:
+    """Annualization factor implied by the bar calendar: 365 if the series has weekend bars
+    (crypto trades every UTC day), else 252 (exchange trading days). The calendar type is known
+    ex ante, so this uses no price information."""
+    idx = pd.DatetimeIndex(index)
+    return 365 if len(idx) and bool((idx.day_of_week >= 5).any()) else 252
+
+
+def periods_per_year(index: pd.Index) -> int:
+    """Annualization factor implied by the bar calendar: 365 if the series has weekend bars
+    (crypto trades every UTC day), else 252 (exchange trading days). The calendar type is known
+    ex ante, so this uses no price information."""
+    idx = pd.DatetimeIndex(index)
+    return 365 if len(idx) and bool((idx.day_of_week >= 5).any()) else 252
+
+
 def vol_scale(r: pd.DataFrame, window: int, target_vol: float, ppy: int,
               max_leverage: float) -> pd.DataFrame:
     """Per-asset scale = target_vol / trailing annualized vol, capped. NaN during warm-up."""

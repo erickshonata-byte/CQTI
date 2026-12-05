@@ -96,3 +96,8 @@ strategies:
   vol_managed:
     symbols: [SPY]
     grid: {target_vol: [0.10, 0.15], lam: [0.94, 0.97]}
+    # One-at-a-time sensitivity for `diagnose` (in-sample only; descriptive, never used to pick
+    # parameters). crash_filter -10.0 = filter effectively off.
+    sensitivity: {target_vol: [0.08, 0.12, 0.16, 0.20], lam: [0.90, 0.94, 0.97],
+                  trend_window: [63, 126, 252], crash_filter: [-0.10, -0.20, -0.30, -10.0],
+                  band: [0.05, 0.10, 0.20]}

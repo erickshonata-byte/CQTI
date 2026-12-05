@@ -6,7 +6,8 @@ import pandas as pd
 
 from cqti.research.returns import ewma_volatility
 
-from .base import COSTS_NOTE, MarketData, Param, Strategy, StrategySpec, common_params
+from .base import (COSTS_NOTE, MarketData, Param, Strategy, StrategySpec, common_params,
+                   periods_per_year)
 
 
 class VolatilityManaged(Strategy):
@@ -40,6 +41,11 @@ class VolatilityManaged(Strategy):
             "crash_filter": Param(-0.20, "Exit when the asset is down >20% over 6 months: deep "
                                   "drawdowns are where vol-scaling alone reacts too slowly."),
             "band": Param(0.10, "No-trade band: skip exposure changes < 10 points to save costs."),
+            "ppy": Param(None, "Periods per year used to annualize the EWMA forecast. None = "
+                         "inferred from the bar calendar (365 for 24/7 crypto, 252 otherwise). "
+                         "Before 2026-12-05 this was hard-coded to 252, which understated crypto "
+                         "vol by sqrt(252/365) and over-sized exposure ~1.20x; pass ppy=252 to "
+                         "reproduce those original results."),
             **common_params(max_weight=1.0, max_gross=1.0, stop_loss=None, take_profit=None),
         })
 
@@ -47,7 +53,8 @@ class VolatilityManaged(Strategy):
         p = self.p
         px = data.close
         r = px.pct_change(fill_method=None)
-        vol = ewma_volatility(r, p["lam"], 252, min_periods=60)
+        ppy = p["ppy"] or periods_per_year(px.index)
+        vol = ewma_volatility(r, p["lam"], ppy, min_periods=60)
         expo = (p["target_vol"] / vol.where(vol > 0)).clip(upper=p["max_leverage"])
         trend = px / px.shift(p["trend_window"]) - 1.0
         expo = expo.where(trend >= p["crash_filter"], 0.0).where(trend.notna())

@@ -41,6 +41,32 @@ def df_md(df: pd.DataFrame) -> str:
     return "\n".join(rows)
 
 
+def _wf_text(wf: dict[str, Any] | None) -> str:
+    if not wf:
+        return ("**Not run** (`--no-walk-forward`, or no `grid` in config). No variants were "
+                "evaluated, so the deflated Sharpe probability is undefined (n/a) and the "
+                "pre-set success rule cannot pass. Parameter sensitivity is computed in the same "
+                "step and is therefore also unavailable.")
+    return (f"Variants tried: **{wf.get('n_variants', 0)}** (grid from config). Stitched "
+            f"test-fold net Sharpe: {_fmt(wf.get('oos_sharpe_ann', float('nan')))}; deflated "
+            f"Sharpe probability: {_fmt(wf.get('deflated_sharpe_prob', float('nan')))}. "
+            "Approximation: no transition cost when switching variants between folds.")
+
+
+def _bench_section(ev: Evaluation) -> str:
+    if not any("primary_benchmark" in v for v in ev.metrics.values()):
+        return "Primary benchmark: not computed."
+    keys = ["cagr", "ann_vol", "sharpe", "stress_sharpe", "sortino", "max_drawdown",
+            "max_drawdown_days", "calmar"]
+    pb = {k: v["primary_benchmark"] for k, v in ev.metrics.items() if "primary_benchmark" in v}
+    rel = {k: v.get("vs_primary", {}) for k, v in ev.metrics.items() if "primary_benchmark" in v}
+    nl2 = "\n\n"
+    return ("### Primary benchmark: buy-and-hold, same engine and costs (net)" + nl2
+            + _table(pb, keys) + nl2 + "Strategy versus primary benchmark:" + nl2
+            + _table(rel, ["alpha_ann", "beta", "tracking_error", "information_ratio",
+                           "correlation"]))
+
+
 def conclusion(ev: Evaluation, gated: Evaluation | None, wf: dict[str, Any] | None) -> str:
     lines = []
     if gated is not None:
@@ -101,7 +127,10 @@ deflated-Sharpe probability > 0.95. Otherwise the conclusion is "no evidence of 
 - Provider: {data_info.get('provider')} (research-grade; see docs/DATA_PROVIDERS.md)
 - Universe: {', '.join(data_info.get('symbols', []))}
 - Sample: {data_info.get('start')} → {data_info.get('end')} ({data_info.get('n_bars')} bars)
-- Benchmark: {data_info.get('benchmark')} buy-and-hold, gross, close-to-close
+- Primary benchmark: buy-and-hold of {', '.join(data_info.get('symbols', []))} simulated
+  through the same engine (next-open fill, same cost model, same windows)
+- Secondary benchmark: {data_info.get('benchmark')} buy-and-hold, gross close-to-close, on the
+  strategy's calendar (0 return on days it does not trade)
 - **Limitations:** current-constituent universe from yfinance ⇒ **survivorship bias**; no
   point-in-time vintages (history may have been revised); adjusted prices use Yahoo's method;
   ad-hoc market closures appear as missing sessions; costs are assumptions, not measurements.
@@ -128,17 +157,18 @@ In-sample / out-of-sample split at {cfg['backtest'].get('oos_start')} (OOS not u
 
 {_table(ev.metrics, keys)}
 
-Benchmark (same windows): {json.dumps({k: {kk: round(vv, 4) for kk, vv in v.items()} for k, v in bench_rows.items()})}
+{_bench_section(ev)}
+
+Secondary benchmark (same windows): {json.dumps({k: {kk: round(vv, 4) for kk, vv in v.items()} for k, v in bench_rows.items()})}.
+`alpha_ann`, `beta`, `tracking_error` and `information_ratio` in the table above are versus this
+secondary benchmark.
 
 Data-handling counters: stale marks {ev.net.meta['stale_marks']}, partial fills
 {ev.net.meta['partial_fills']}, forced exits {ev.net.meta['forced_exits']}, blocked trades
 (no open) {ev.net.meta['blocked_trades_no_open']}.
 
 ## Walk-forward (rolling origin, in-sample period only)
-Variants tried: **{(wf or {}).get('n_variants', 0)}** (grid from config). Stitched OOS-fold net
-Sharpe: {_fmt((wf or {}).get('oos_sharpe_ann', float('nan')))}; deflated Sharpe probability:
-{_fmt((wf or {}).get('deflated_sharpe_prob', float('nan')))}. Approximation: no transition cost
-when switching variants between folds.
+{_wf_text(wf)}
 
 | test start | test end | chosen | train Sharpe | test Sharpe |
 |---|---|---|---|---|
@@ -148,7 +178,7 @@ when switching variants between folds.
 ### Parameter sensitivity (in-sample period only, net)
 {df_md(sens) if sens is not None and len(sens) else 'n/a'}
 
-### Sub-periods (calendar years, net)
+### Sub-periods (calendar years, net; partial years labelled, returns not annualized)
 {df_md(sub) if len(sub) else 'n/a'}
 
 ## Risk engine
