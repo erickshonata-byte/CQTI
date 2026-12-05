@@ -101,3 +101,21 @@ strategies:
     sensitivity: {target_vol: [0.08, 0.12, 0.16, 0.20], lam: [0.90, 0.94, 0.97],
                   trend_window: [63, 126, 252], crash_filter: [-0.10, -0.20, -0.30, -10.0],
                   band: [0.05, 0.10, 0.20]}
+
+# Multi-strategy comparison (`python run_cqti.py compare`). Universes are chosen by the
+# economic scope of each hypothesis, fixed before running. Single-asset time-series strategies
+# also get a crypto run; cross-sectional, pairs and factor strategies do not (2 crypto assets are
+# not a cross-section). `secondary` is the cross-asset benchmark (gross, calendar-aligned).
+comparison:
+  runs:
+    - {strategy: ts_momentum,       label: ETF8,    secondary: SPY}
+    - {strategy: ts_momentum,       label: BTC,     symbols: [BTC-USD], secondary: SPY}
+    - {strategy: xs_momentum,       label: ETF8,    secondary: SPY}
+    - {strategy: trend_following,   label: ETF8,    secondary: SPY}
+    - {strategy: trend_following,   label: BTC,     symbols: [BTC-USD], secondary: SPY}
+    - {strategy: mean_reversion,    label: ETF8,    secondary: SPY}
+    - {strategy: pairs_stat_arb,    label: XOM-XLE, secondary: SPY}
+    - {strategy: factor_mom_lowvol, label: STOCK5,  secondary: SPY, hindsight_universe: true}
+    - {strategy: vol_managed,       label: SPY,     secondary: SPY}
+    - {strategy: vol_managed,       label: BTC,     symbols: [BTC-USD], secondary: SPY}
+  bootstrap: {n_boot: 2000, mean_block: 20}

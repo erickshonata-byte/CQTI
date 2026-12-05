@@ -7,7 +7,8 @@ import pandas as pd
 from cqti.research.features import sma_ratio, zscore
 from cqti.research.regime import volatility_regime
 
-from .base import COSTS_NOTE, MarketData, Param, Strategy, StrategySpec, common_params
+from .base import (COSTS_NOTE, MarketData, Param, Strategy, StrategySpec, common_params,
+                   periods_per_year)
 
 
 class ZScoreMeanReversion(Strategy):
@@ -54,7 +55,8 @@ class ZScoreMeanReversion(Strategy):
         r = px.pct_change(fill_method=None)
         z = zscore(px, p["window"]).to_numpy()
         trend_ok = (sma_ratio(px, p["trend_window"]).abs() <= p["trend_cap"]).to_numpy()
-        regs = [volatility_regime(r[c], p["window"], 252, 252) for c in px.columns]
+        ppy = periods_per_year(px.index)   # 1-year percentile window in bars of this calendar
+        regs = [volatility_regime(r[c], p["window"], ppy, ppy) for c in px.columns]
         # regime as of t-1: judge the environment *before* the move being faded
         vol_ok = (np.column_stack([(g.shift(1).notna() & (g.shift(1) != "high")).to_numpy()
                                    for g in regs])

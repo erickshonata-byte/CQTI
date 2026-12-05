@@ -28,10 +28,9 @@ python run_cqti.py ingest
 ```
 - This downloads all 17 symbols in `config/cqti.yaml` from 2010-01-01 and validates them.
 - For a subset: `python run_cqti.py ingest --symbols BTC-USD`.
-- **Do not use `--start` with a recent date for now.** A known bug overwrites a symbol's whole
-  history with only the new window.
-- **Run it after the day's bars are final** (after 21:00 UTC for US symbols, after 00:00 UTC for
-  crypto). A known bug stores in-progress bars as if they were final.
+- `--start <recent date>` is safe: the new window is spliced onto stored history.
+- Bars that are still in progress when you run it are skipped; run again after the close
+  (21:00 UTC for US symbols, 00:00 UTC for crypto) to pick them up.
 
 ## 4. Look at the data and the strategies
 
@@ -52,6 +51,17 @@ python run_cqti.py backtest --strategy vol_managed --no-walk-forward
 - Drop `--no-walk-forward` for the full run with walk-forward and deflated Sharpe (slower).
 - Optional: `--symbols ...`, `--start YYYY-MM-DD`, `--end YYYY-MM-DD`.
 - The report goes to `reports/<UTC date>_<strategy>/report.md`.
+
+### Diagnostics and strategy comparison
+
+```powershell
+python run_cqti.py diagnose --strategy vol_managed --symbols BTC-USD
+```
+```powershell
+python run_cqti.py compare
+```
+`compare` runs every strategy/universe in `config/cqti.yaml` `comparison.runs` and writes
+`reports/strategy_comparison/<date>/report.md`. Neither command overwrites an existing report.
 
 ## 6. Paper trading (simulation only)
 

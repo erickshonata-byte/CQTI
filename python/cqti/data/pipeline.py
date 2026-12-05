@@ -4,6 +4,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+import pandas as pd
+
 from ..logging_utils import get_logger
 from ..manifest import build_manifest, write_json
 from .providers.base import DataProvider, ProviderError
@@ -38,6 +40,11 @@ def ingest(cfg: dict[str, Any], provider: DataProvider, storage: Storage,
                 raw = provider.fetch_ohlcv(sym, start, end, interval)
                 raw_path = storage.write_raw(raw, provider.license_note, provider.limitations)
                 canon = provider.normalize(raw, asset_class)
+                # in-progress bars (not final at retrieval time) are never stored as final
+                partial = canon["available_at"] > pd.Timestamp.now(tz="UTC")
+                if partial.any():
+                    log.info("%s: %d in-progress bar(s) not stored", sym, int(partial.sum()))
+                    canon = canon.loc[~partial]
                 res = validate_ohlcv(canon, asset_class, **_vcfg(cfg, asset_class))
                 rep = res.report.to_dict()
                 storage.write_processed(res.valid, res.quarantine, sym, asset_class, rep)

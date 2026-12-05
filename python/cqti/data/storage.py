@@ -24,6 +24,57 @@ def safe_name(symbol: str) -> str:
     return re.sub(r"[^A-Za-z0-9._-]", "_", symbol)
 
 
+def merge_history(old: pd.DataFrame, new: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, Any]]:
+    """Splice a newly fetched window onto stored history instead of replacing it.
+
+    Rows of `new` win on overlapping dates. Stored rows dated before the new window are kept;
+    their `adj_close` is rescaled by the back-adjustment ratio new/old at the first common
+    date (back-adjustment multiplies all earlier history by one factor), so adjusted series
+    stay continuous. Raw OHLC are never changed. If the windows share no date the splice is
+    refused (ValueError) and the caller keeps the stored file untouched."""
+    info: dict[str, Any] = {"kept_rows": 0, "adj_rescale": 1.0}
+    if old is None or old.empty or new.empty:
+        return new, info
+    end = new["ts"].max()
+    later = old[old["ts"] > end]
+    if not later.empty:
+        # A window ending before stored history ends: splice the front first, then put it on
+        # the stored (more recent) adjustment basis and keep the later stored rows.
+        front, info = merge_history(old[old["ts"] <= end], new)
+        common = front.merge(old[["ts", "adj_close"]], on="ts", suffixes=("", "_old"))
+        common = common[common["adj_close"].notna() & (common["adj_close"] != 0)
+                        & common["adj_close_old"].notna()]
+        if common.empty:
+            raise ValueError("new window shares no date with stored history; refusing to "
+                             "overwrite")
+        last = common.sort_values("ts").iloc[-1]
+        k2 = float(last["adj_close_old"] / last["adj_close"])
+        front = front.copy()
+        front["adj_close"] = front["adj_close"] * k2
+        cols = [c for c in front.columns if c in later.columns]
+        out = pd.concat([front[cols], later[cols]], ignore_index=True).sort_values("ts")
+        info.update(kept_later_rows=int(len(later)), later_basis_rescale=k2)
+        return out.reset_index(drop=True), info
+    start = new["ts"].min()
+    keep = old[old["ts"] < start]
+    if keep.empty:
+        return new, info
+    common = new.merge(old[["ts", "adj_close"]], on="ts", suffixes=("", "_old"))
+    common = common[common["adj_close_old"].notna() & (common["adj_close_old"] != 0)
+                    & common["adj_close"].notna()]
+    if common.empty:
+        raise ValueError(f"new window starting {start} shares no date with stored history; "
+                         "refusing to overwrite (re-run without --start)")
+    first = common.sort_values("ts").iloc[0]
+    k = float(first["adj_close"] / first["adj_close_old"])
+    keep = keep.copy()
+    keep["adj_close"] = keep["adj_close"] * k
+    cols = [c for c in new.columns if c in keep.columns]
+    out = pd.concat([keep[cols], new[cols]], ignore_index=True).sort_values("ts")
+    info.update(kept_rows=int(len(keep)), adj_rescale=k, rescale_date=str(first["ts"]))
+    return out.reset_index(drop=True), info
+
+
 class Storage:
     def __init__(self, data_root: str | Path, duckdb_path: str | Path | None = None) -> None:
         self.root = Path(data_root)
@@ -51,8 +102,10 @@ class Storage:
         d = self.root / "processed" / "ohlcv" / asset_class
         d.mkdir(parents=True, exist_ok=True)
         path = d / f"{safe_name(symbol)}.parquet"
+        old = pd.read_parquet(path) if path.exists() else None
+        valid, info = merge_history(old, valid)
         valid.to_parquet(path, index=False)
-        write_json(d / f"{safe_name(symbol)}_validation.json", report)
+        write_json(d / f"{safe_name(symbol)}_validation.json", {**report, "merge": info})
         if len(quarantine):
             q = self.root / "processed" / "quarantine"
             q.mkdir(parents=True, exist_ok=True)
@@ -65,10 +118,14 @@ class Storage:
         d = self.root / "market" / "ohlcv" / f"asset_class={asset_class}"
         d.mkdir(parents=True, exist_ok=True)
         path = d / f"{safe_name(symbol)}.parquet"
-        df.drop(columns=["asset_class"]).to_parquet(path, index=False)
+        new = df.drop(columns=["asset_class"])
+        old = pd.read_parquet(path) if path.exists() else None
+        out, info = merge_history(old, new)
+        out.to_parquet(path, index=False)
         write_json(path.with_suffix(".lineage.json"),
                    build_manifest("market_table", symbol=symbol, asset_class=asset_class,
-                                  rows=len(df), sha256=sha256_file(path), **lineage))
+                                  rows=len(out), sha256=sha256_file(path), merge=info,
+                                  **lineage))
         return path
 
     def refresh_catalog(self) -> None:

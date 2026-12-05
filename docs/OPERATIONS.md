@@ -8,6 +8,10 @@ Run these steps after the US close, once data for the day is final (after 21:00 
 
 1. **Ingest:** `python run_cqti.py ingest --start <today minus ~10 days>`
    - Every ingest writes a new immutable raw snapshot.
+   - A partial window is spliced onto stored history (`merge_history`); earlier rows are kept and
+     their adjusted closes are rescaled to the new adjustment basis. A window that shares no date
+     with stored history is refused for that symbol, and the stored file is left unchanged.
+   - Bars that are still in progress at run time (`available_at` in the future) are not stored.
    - Validation reports go to `data/processed/ohlcv/<class>/<symbol>_validation.json`.
 2. **Check data health.**
    - The CLI prints valid, quarantined, missing-sessions and passed counts for each symbol.

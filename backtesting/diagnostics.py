@@ -29,8 +29,9 @@ from .validation import (Evaluation, Universe, buy_and_hold_weights, evaluate, p
 # ---- statistical tests ------------------------------------------------------------------
 
 def sharpe_difference_ci(a: pd.Series, b: pd.Series, ppy: int, n_boot: int = 2000,
-                         mean_block: float = 20.0, seed: int = 0) -> tuple[float, float, float]:
-    """Annualized Sharpe(a) - Sharpe(b) with a paired stationary-bootstrap 95% CI (rows are
+                         mean_block: float = 20.0, seed: int = 0, alpha: float = 0.05
+                         ) -> tuple[float, float, float]:
+    """Annualized Sharpe(a) - Sharpe(b) with a paired stationary-bootstrap (1-alpha) CI (rows are
     resampled jointly, preserving cross-correlation and short-range serial dependence)."""
     d = pd.concat([a, b], axis=1).dropna()
 
@@ -40,7 +41,8 @@ def sharpe_difference_ci(a: pd.Series, b: pd.Series, ppy: int, n_boot: int = 200
             return float("nan")
         return float((x[:, 0].mean() / sa - x[:, 1].mean() / sb) * np.sqrt(ppy))
 
-    return stationary_bootstrap_ci(d, stat, n_boot=n_boot, mean_block=mean_block, seed=seed)
+    return stationary_bootstrap_ci(d, stat, n_boot=n_boot, mean_block=mean_block, seed=seed,
+                                   alpha=alpha)
 
 
 def hac_alpha(r: pd.Series, b: pd.Series, ppy: int, lags: int | None = None) -> dict[str, float]:
