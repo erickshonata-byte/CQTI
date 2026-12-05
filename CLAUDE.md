@@ -420,7 +420,7 @@ Invocation: ask in natural language ("use the risk-manager agent to review …")
 As of 2026-12-05 (detail and run instructions: `docs/PROJECT_STATUS.md`):
 - **Guidance:** this charter; 20 skills in `.claude/skills/`; 6 research agents in
   `.claude/agents/` (§15). Skill snippets are reference guidance and have not been executed.
-- **Built and unit-tested (86 tests, stdlib `unittest`; pytest is not installed):**
+- **Built and unit-tested (107 tests, stdlib `unittest`; pytest is not installed):**
   - data layer (`python/cqti/data/`)
   - research engine and R bridge (`python/cqti/research/`)
   - 7 strategies (`strategies/`, status IMPLEMENTED)
@@ -432,7 +432,8 @@ As of 2026-12-05 (detail and run instructions: `docs/PROJECT_STATUS.md`):
 - **Data:** yfinance daily bars, 2010-01-01 onwards, for the 17 symbols in `config/cqti.yaml`.
   They are stored locally in `data/`, which is git-ignored.
   - The data are research-grade and survivorship-biased.
-- **Results:** all 7 strategies have research backtests in `reports/` (generated, git-ignored). They are BACKTESTED only; none is VALIDATED.
+- **Results:** all 7 strategies have research backtests in `reports/` (generated, git-ignored). None is VALIDATED.
+  - The 2026-12-05 multi-strategy comparison (`run_cqti.py compare`; see `docs/PROJECT_STATUS.md`) REJECTED 8 of 10 strategy/universe runs: 7 failed their own falsification tests, and pairs_stat_arb had a negative OOS Sharpe at 2x costs. Two (xs_momentum/ETF8 and ts_momentum/BTC) passed the screen; they are BACKTESTED, not validated, and not approved for paper trading.
   - Every risk-gated run is VETO / NO TRADE, because there is no `config/risk_limits.yaml`.
 - No mandate or active risk-limit file. `config/risk_limits.example.yaml` is an unapproved
   template only. Every proposal is vetoed until the owner creates the active file (§15).

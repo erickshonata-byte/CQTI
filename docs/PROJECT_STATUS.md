@@ -26,6 +26,46 @@ Last updated: 2026-12-05.
 
 | Wrap-up | CLI `backtest` / `strategies`, report writer (§13 sections, manifest, gross/net/stress NAV), real-data ingest of 17 symbols, research backtests for all 7 strategies | Done |
 | Audit | Final system audit and operational readiness (2026-12-05), see below | Done |
+| Diagnostics | vol_managed BTC-USD diagnostic (`run_cqti.py diagnose`), annualization and benchmark fixes (commit `954c1c9`) | Done |
+| Comparison | Multi-strategy evaluation (`run_cqti.py compare`), ingest overwrite / in-progress-bar fixes (commit `04bf2cd`), see below | Done |
+
+## Multi-strategy comparison (2026-12-05)
+
+Report: `reports/strategy_comparison/2026-12-05/report.md` (generated, git-ignored), produced by
+`python run_cqti.py compare`. Rules were fixed in `backtesting/comparison.py` before the run.
+- Every run uses the same boundary: IS to 2020-12-31, OOS from 2021-01-01.
+- Primary benchmark is buy-and-hold of the run's own universe (BTC for crypto runs) through the
+  same engine and costs; SPY is secondary.
+- Walk-forward and sensitivity use IS data only; defaults were not changed.
+- Each run is tested against the falsification rule written in its strategy's hypothesis.
+
+| rank | run | label | own test | OOS net / 2x Sharpe | B&H OOS Sharpe | WF DSR |
+|---|---|---|---|---|---|---|
+| 1 | xs_momentum / ETF8 | BACKTESTED (screen passed) | pass (IC t 2.57) | 0.956 / 0.941 | 0.865 | 0.981 |
+| 2 | ts_momentum / BTC | BACKTESTED (screen passed) | pass (t 2.11) | 0.480 / 0.448 | 0.417 | 1.000 |
+| 3 | factor_mom_lowvol / STOCK5 | REJECTED | falsified (alpha −3.8%, p 0.33) | 0.930 / 0.912 | 1.333 | 0.996 |
+| 4 | trend_following / ETF8 | REJECTED | falsified | 0.742 / 0.702 | 0.865 | 0.892 |
+| 5 | mean_reversion / ETF8 | REJECTED | falsified (p 0.22) | 0.484 / 0.395 | 0.865 | 0.885 |
+| 6 | vol_managed / SPY | REJECTED | falsified | 0.817 / 0.810 | 0.831 | 0.990 |
+| 7 | ts_momentum / ETF8 | REJECTED | falsified (t 1.34) | 0.809 / 0.795 | 0.865 | 0.973 |
+| 8 | trend_following / BTC | REJECTED | falsified | 0.432 / 0.379 | 0.417 | 1.000 |
+| 9 | vol_managed / BTC | REJECTED | falsified | 0.388 / 0.323 | 0.417 | 0.988 |
+| 10 | pairs_stat_arb / XOM-XLE | REJECTED | untestable (4 trade days) | −0.345 / −0.425 | 1.107 | 0.000 |
+
+**VALIDATED: none.** That label needs criteria registered before the OOS data were seen, plus an
+independent risk review, and the 2021+ OOS was known to the designer. No strategy is approved for
+paper trading.
+
+Caveats on the two BACKTESTED runs:
+- **Multiple testing.** Neither own-test p-value survives a Benjamini–Hochberg 5% correction
+  across the 7 runs that have one. In total, 116 variants were evaluated across the comparison.
+- **ts_momentum / BTC** holds BTC only about 7% of the time on average (NO TRADE 62% OOS).
+  Its lookbacks are counted in bars, so on BTC's 7-day calendar "12 months" is about 8.3 months.
+  This crypto run is a new universe for the strategy.
+- **xs_momentum / ETF8** has OOS beta 1.2 to the equal-weight ETF basket and turnover of about
+  6.5x a year.
+
+Labels here (REJECTED / BACKTESTED) apply to the evaluated runs, under the rules above.
 
 ## Last end-to-end run (2026-12-05)
 
@@ -65,7 +105,7 @@ No strategy is VALIDATED, no risk limits are approved, data is research-grade, a
 | Check | Result | Evidence |
 |---|---|---|
 | Module integration | Pass after fixes | `tests/test_workflow.py`: CLI ingest → validate → store → signals → backtest + risk gate → report → paper log, on synthetic data |
-| Test suite | 86/86 pass | `python -m unittest discover -s tests -t .` |
+| Test suite | 86/86 pass at audit; **107/107** after the diagnostic and comparison work | `python -m unittest discover -s tests -t .` |
 | Data integrity (real data) | Pass | 71,633 rows / 17 symbols. No duplicates, no invalid OHLC and no missing adj_close. All 17 raw sha256 values match their manifests, and the DuckDB view row count equals the Parquet rows. Splits (AAPL 2014/2020, XLE/XLK 2025) give smooth adjustment factors. Only the 4 known ad-hoc closures are reported as missing sessions. |
 | Look-ahead | Pass | Perturbation audit passes for all 7 strategies on real data, plus unit tests |
 | Survivorship | **Not fixable with the current source** | Every universe is current constituents; the factor universe is also hindsight-biased. The engine does exit positions when data ends (tested). Disclosed in every report. |
@@ -86,13 +126,29 @@ Documentation: [ARCHITECTURE](ARCHITECTURE.md), [SETUP](SETUP.md), [OPERATIONS](
 
 ```powershell
 .venv\Scripts\Activate.ps1
-python -m unittest discover -s tests -t .          # 86 tests
+python -m unittest discover -s tests -t .          # 107 tests
 python run_cqti.py ingest                          # or: ingest --symbols SPY QQQ --start 2015-01-01
 python run_cqti.py status
 python run_cqti.py strategies
 python run_cqti.py backtest --strategy ts_momentum # add --no-walk-forward for a quick run
 python run_cqti.py paper --strategy ts_momentum --since 2026-12-07   # first run; then daily without --since
 ```
+
+## Fixed after the audit (2026-12-05)
+1. **Crypto annualization.** Strategies sized crypto positions with 252 instead of 365 days a
+   year (about 1.2x oversized). They now infer the year length from the calendar; vol_managed
+   accepts `ppy=252` to reproduce the old behaviour.
+2. **Secondary benchmark on crypto calendars.** It dropped Monday returns and annualized with
+   365. It is now aligned to the run calendar.
+3. **Partial calendar years** were shown as full years; they are now labelled.
+4. **"Variants tried: 0"** was printed when walk-forward did not run; the report now says it was
+   not run.
+5. **Ingest overwrote stored history** with a partial window. New windows are now spliced on,
+   with adjusted closes rescaled, and a window that shares no date with stored history is
+   refused.
+6. **In-progress bars.** Ingest no longer stores them, and backtests and paper runs skip any that
+   were stored earlier. One BTC bar for 2026-12-05 is still stored from before the fix; it is
+   excluded at read time and will be replaced by the final bar on the next ingest.
 
 ## Unresolved issues / next steps
 

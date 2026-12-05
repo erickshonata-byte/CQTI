@@ -198,7 +198,7 @@ def classify(lookahead_ok: bool, oos: dict[str, Any], dsr: float, own: dict[str,
     if not oos["stress_sharpe"] > 0:
         reasons.append(f"OOS 2x-cost Sharpe {oos['stress_sharpe']:.3f} <= 0")
     if own["falsified"]:
-        reasons.append("own falsification test met: " + own["test"])
+        reasons.append("own test FAILED (hypothesis falsified); pass condition was: " + own["test"])
     if reasons:
         return "REJECTED", reasons
     if not oos["sharpe"] > 0:
@@ -324,7 +324,17 @@ def render_report(results: list[dict[str, Any]], cfg: dict, data_checks: list[di
                      f"{_f(o['stress_sharpe'])} | {_f(pb.get('sharpe', np.nan))} | "
                      f"{_f(o['max_drawdown'])} | {_f(pb.get('max_drawdown', np.nan))} |")
     counts = pd.Series([r["classification"] for r in results]).value_counts().to_dict()
+    # Cross-run multiple-testing check (descriptive; does not change any label)
+    from cqti.research.stats import benjamini_hochberg
+    pv = {rid(r): r["own_test"]["detail"].get("p", r["own_test"]["detail"].get("alpha_p"))
+          for r in results}
+    pv = {k: v for k, v in pv.items() if v is not None and np.isfinite(v)}
+    bh = dict(zip(pv, benjamini_hochberg(list(pv.values()), q=0.05))) if pv else {}
     lines += ["", f"Counts: {counts}. VALIDATED: 0 (by design, see Method).", "",
+              "Cross-run check of own-test p-values (Benjamini-Hochberg FDR 5% over the "
+              f"{len(pv)} runs whose own test has a p-value; descriptive, labels unchanged): "
+              + ", ".join(f"{k} p={_f(pv[k], 4)} → {'survives' if bh[k] else 'does not survive'}"
+                          for k in pv) + ".", "",
               "## Performance (net unless stated; IS and OOS)", "",
               "| run | window | CAGR | gross CAGR | 2x-cost CAGR | vol | Sharpe | Sortino | "
               "2x Sharpe | MaxDD | turnover/yr | avg gross exp. | NO TRADE share | B&H CAGR | "
