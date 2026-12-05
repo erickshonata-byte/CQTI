@@ -1,0 +1,77 @@
+# CQTI — Quickstart
+
+Research and simulation only. No command sends an order or connects to a broker.
+Smoke-tested on 2026-12-05: the unit suite, `ingest --symbols BTC-USD`, `status`, `strategies`
+and `backtest --no-walk-forward`. `paper` is covered by the unit suite only, because a real run
+creates a paper account.
+
+## 1. Open a terminal at the repo root and activate the environment
+
+```powershell
+cd C:\Users\erick\Documents\CQTI
+```
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+## 2. Check that everything works
+
+```powershell
+python -m unittest discover -s tests -t .
+```
+Expect `Ran 86 tests ... OK` (about 1 minute).
+
+## 3. Get or refresh market data
+
+```powershell
+python run_cqti.py ingest
+```
+- This downloads all 17 symbols in `config/cqti.yaml` from 2010-01-01 and validates them.
+- For a subset: `python run_cqti.py ingest --symbols BTC-USD`.
+- **Do not use `--start` with a recent date for now.** A known bug overwrites a symbol's whole
+  history with only the new window.
+- **Run it after the day's bars are final** (after 21:00 UTC for US symbols, after 00:00 UTC for
+  crypto). A known bug stores in-progress bars as if they were final.
+
+## 4. Look at the data and the strategies
+
+```powershell
+python run_cqti.py status
+```
+```powershell
+python run_cqti.py strategies
+```
+
+## 5. Run a research backtest
+
+```powershell
+python run_cqti.py backtest --strategy vol_managed --no-walk-forward
+```
+- Strategies: `ts_momentum`, `xs_momentum`, `trend_following`, `mean_reversion`,
+  `pairs_stat_arb`, `factor_mom_lowvol`, `vol_managed`.
+- Drop `--no-walk-forward` for the full run with walk-forward and deflated Sharpe (slower).
+- Optional: `--symbols ...`, `--start YYYY-MM-DD`, `--end YYYY-MM-DD`.
+- The report goes to `reports/<UTC date>_<strategy>/report.md`.
+
+## 6. Paper trading (simulation only)
+
+First run, once per strategy:
+```powershell
+python run_cqti.py paper --strategy ts_momentum --since 2026-12-07
+```
+Then once a day, after ingest:
+```powershell
+python run_cqti.py paper --strategy ts_momentum
+```
+Decisions are appended to `reports/paper/<strategy>/decisions.csv`. See `docs/OPERATIONS.md` §3.
+
+## What to expect
+
+- **Every risk-gated result is VETO / NO TRADE** until the owner creates
+  `config/risk_limits.yaml`. This is by design.
+- All strategies are **BACKTESTED, not VALIDATED**. Data is research-grade (yfinance,
+  survivorship-biased).
+- Global options: `--config <path>` (default `config/cqti.yaml`) and `--log-level ERROR` for
+  quieter output.
+
+More detail: [SETUP](SETUP.md), [OPERATIONS](OPERATIONS.md), [LIMITATIONS](LIMITATIONS.md).
