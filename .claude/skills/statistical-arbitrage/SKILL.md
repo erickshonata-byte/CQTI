@@ -264,8 +264,8 @@ neutrality) · `portfolio-optimization` (neutral book construction) · `quantita
 
 ## 10. Tool Availability (checked 2026-12-04)
 
-Python: statsmodels (`coint`, `coint_johansen`, VECM, state space), numpy, pandas. R base only
-(`urca`, `tseries`, `egcm`, `copula` need approval; base R lacks correct EG critical values).
+Python: statsmodels (`coint`, `coint_johansen`, VECM, state space), numpy, pandas. R 4.4.2 (165 packages; inventory in `docs/SETUP.md`)
+(`urca`, `tseries`, `egcm`, `copula` not installed, need approval; without them R lacks correct EG critical values).
 Stata 18 not located (`vecrank`, `vec`, `sspace` built in; `egranger` user-written). No
 borrow-fee dataset ingested — borrow costs must be modelled conservatively and disclosed.
 

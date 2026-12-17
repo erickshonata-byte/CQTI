@@ -433,7 +433,7 @@ provenance/licence records versioned; reviewer identities and dates recorded.
 ## 16. Tool Availability (checked 2026-12-04)
 
 - Python: `hashlib`, pandas, scipy, scikit-learn (permutation importance) available.
-- R base: `tools::md5sum`, `chisq.test`; SHA-256 requires `digest` (approval).
+- R 4.4.2 (165 packages; inventory in `docs/SETUP.md`): `tools::md5sum`, `chisq.test`; `digest` (SHA-256) is installed.
 - Stata 18 (not located): `datasignature`, `assert`, `permute`, `etable` are built in.
 
 ## 17. Escalation

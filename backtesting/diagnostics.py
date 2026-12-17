@@ -16,6 +16,7 @@ import numpy as np
 import pandas as pd
 
 from cqti.manifest import build_manifest, write_json
+from cqti.research.factors import factor_regression
 from cqti.research.returns import annualized_return, ewma_volatility
 from cqti.research.stats import stationary_bootstrap_ci
 from strategies.base import MarketData, Strategy, periods_per_year
@@ -46,17 +47,12 @@ def sharpe_difference_ci(a: pd.Series, b: pd.Series, ppy: int, n_boot: int = 200
 
 
 def hac_alpha(r: pd.Series, b: pd.Series, ppy: int, lags: int | None = None) -> dict[str, float]:
-    """OLS r_t = a + beta*b_t + e_t with Newey-West (HAC) standard errors.
-    alpha is annualized arithmetically (a * ppy)."""
-    import statsmodels.api as sm
-    d = pd.concat([r, b], axis=1).dropna()
-    n = len(d)
-    L = lags if lags is not None else int(np.floor(4 * (n / 100) ** (2 / 9)))
-    fit = sm.OLS(d.iloc[:, 0].to_numpy(), sm.add_constant(d.iloc[:, 1].to_numpy())).fit(
-        cov_type="HAC", cov_kwds={"maxlags": L})
-    return {"alpha_ann": float(fit.params[0] * ppy), "alpha_t": float(fit.tvalues[0]),
-            "alpha_p": float(fit.pvalues[0]), "beta": float(fit.params[1]), "hac_lags": L,
-            "n": n}
+    """OLS r_t = a + beta*b_t + e_t with Newey-West (HAC) standard errors; alpha is annualized
+    arithmetically (a * ppy). Thin wrapper over `cqti.research.factors.factor_regression` (the
+    one-factor case), so it shares the project HAC policy (`cqti.research.stats.hac_ols`)."""
+    fr = factor_regression(r.rename("_r"), b.rename("_bench").to_frame(), lags=lags)
+    return {"alpha_ann": float(fr.alpha * ppy), "alpha_t": fr.alpha_t, "alpha_p": fr.alpha_p,
+            "beta": fr.betas["_bench"], "hac_lags": fr.lags, "n": fr.n}
 
 
 def drawdown_episode(nav: pd.Series) -> dict[str, Any]:

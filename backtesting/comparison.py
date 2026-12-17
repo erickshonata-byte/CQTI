@@ -33,7 +33,8 @@ import numpy as np
 import pandas as pd
 
 from cqti.research.features import momentum, zscore
-from cqti.research.signals import cross_sectional_rank
+from cqti.research.signals import (cross_sectional_rank, forward_returns,
+                                   information_coefficient)
 from cqti.research.stats import hac_mean_test, stationary_bootstrap_ci
 from strategies.base import MarketData, Strategy
 
@@ -47,26 +48,12 @@ TIERS = {"BACKTESTED": 0, "INSUFFICIENT EVIDENCE": 1, "REJECTED": 2}
 
 # ---- helpers for the own tests ------------------------------------------------------------
 
-def _fwd(px: pd.DataFrame, h: int) -> pd.DataFrame:
-    """Forward h-bar simple return, used ONLY as an evaluation label (never as a feature)."""
-    return px.shift(-h) / px - 1.0
-
-
 def _rebalance_dates(index: pd.Index, start: pd.Timestamp, step: int) -> pd.Index:
     """Non-overlapping evaluation dates from `start`, every `step` bars, with a full forward
     window inside the sample."""
     pos = np.flatnonzero(index >= start)
     pos = pos[pos + step < len(index)][::step]
     return index[pos]
-
-
-def _rank_ic(score: pd.DataFrame, fwd: pd.DataFrame, dates: pd.Index, min_names: int) -> pd.Series:
-    out = {}
-    for t in dates:
-        d = pd.concat([score.loc[t], fwd.loc[t]], axis=1).dropna()
-        if len(d) >= min_names and d.iloc[:, 0].nunique() > 1:
-            out[t] = d.iloc[:, 0].rank().corr(d.iloc[:, 1].rank())
-    return pd.Series(out, dtype=float)
 
 
 def _round_trip_cost(cfg: dict, asset_class: str) -> float:
@@ -92,7 +79,7 @@ def own_test(strategy: Strategy, data: MarketData, ev: Evaluation, cfg: dict, un
         h = int(p["rebalance_every"])
         dates = _rebalance_dates(px.index, oos, h)
         sig = np.sign(momentum(px, p["lookback"], p["skip"]))
-        s = (sig * _fwd(px, h)).loc[dates].mean(axis=1).dropna()
+        s = (sig * forward_returns(px, h)).loc[dates].mean(axis=1).dropna()
         t = hac_mean_test(s)
         passed = bool(m_oos["sharpe"] > 0 and t.t_stat >= 2)
         return {"test": "OOS net Sharpe > 0 and HAC t-stat of sign-momentum predictive return "
@@ -104,8 +91,9 @@ def own_test(strategy: Strategy, data: MarketData, ev: Evaluation, cfg: dict, un
     if name == "xs_momentum":
         h = int(p["rebalance_every"])
         dates = _rebalance_dates(px.index, oos, h)
-        ic = _rank_ic(momentum(px, p["lookback"], p["skip"]), _fwd(px, h), dates,
-                      int(p["min_names"]))
+        ic = information_coefficient(momentum(px, p["lookback"], p["skip"]),
+                                     forward_returns(px, h), int(p["min_names"]), dates=dates,
+                                     skip_constant=True)
         t = hac_mean_test(ic)
         bh = ev.metrics["out_of_sample"]["primary_benchmark"]["cagr"]
         spread = m_oos["cagr"] - bh
@@ -129,7 +117,7 @@ def own_test(strategy: Strategy, data: MarketData, ev: Evaluation, cfg: dict, un
     if name == "mean_reversion":
         z = zscore(px, p["window"])
         h = 5
-        fwd = _fwd(px, h)
+        fwd = forward_returns(px, h)
         cost = pd.Series({c: _round_trip_cost(cfg, uni.asset_class[c]) for c in px.columns})
         ev_mask = (z.abs() > p["entry_z"])
         y = (-np.sign(z) * fwd).sub(cost, axis=1).where(ev_mask)
@@ -167,7 +155,8 @@ def own_test(strategy: Strategy, data: MarketData, ev: Evaluation, cfg: dict, un
         score = (p["w_mom"] * cross_sectional_rank(mom.where(both))
                  + p["w_lowvol"] * cross_sectional_rank((-vol).where(both)))
         dates = _rebalance_dates(px.index, oos, h)
-        ic = _rank_ic(score, _fwd(px, h), dates, int(p["min_names"]))
+        ic = information_coefficient(score, forward_returns(px, h), int(p["min_names"]),
+                                     dates=dates, skip_constant=True)
         a = hac_alpha(o_net, ev.primary.returns.loc[oos:], ppy)
         passed = bool(ic.mean() > 0 and a["alpha_ann"] > 0 and a["alpha_p"] < 0.05)
         return {"test": "OOS composite rank IC > 0 and net alpha vs equal-weight universe > 0 "
@@ -218,7 +207,12 @@ def classify(lookahead_ok: bool, oos: dict[str, Any], dsr: float, own: dict[str,
 
 def evaluate_run(strategy_cls: type[Strategy], params: dict[str, Any], scfg: dict[str, Any],
                  data: MarketData, cfg: dict, uni: Universe, secondary: pd.Series | None,
-                 run: dict[str, Any], seed: int) -> dict[str, Any]:
+                 run: dict[str, Any], seed: int, register=None) -> dict[str, Any]:
+    """Evaluate one strategy/universe run under the pre-specified rules. If `register` (a
+    `cqti.research.trials.TrialRegister`) is given, every evaluated variant — walk-forward grid,
+    sensitivity rows and the default run with its classification — is appended to it, and a
+    register-aware DSR is added as `register_dsr` (descriptive; classification is unchanged and
+    still uses the local-grid DSR fixed in the pre-specified rules)."""
     oos_s = cfg["backtest"]["oos_start"]
     oos = utc_ts(oos_s)
     is_end = oos - pd.Timedelta(days=1)
@@ -241,7 +235,7 @@ def evaluate_run(strategy_cls: type[Strategy], params: dict[str, Any], scfg: dic
     sens_pos = float((sens["stress_sharpe"] > 0).mean()) if len(sens) else float("nan")
     yrs_pos = float((sub_oos["return"] > 0).mean()) if len(sub_oos) else float("nan")
     parts = [x for x in (dsr, sens_pos, yrs_pos) if np.isfinite(x)]
-    return {"strategy": strat.name, "label": run["label"], "symbols": list(data.close.columns),
+    out = {"strategy": strat.name, "label": run["label"], "symbols": list(data.close.columns),
             "params": {k: v for k, v in strat.p.items()}, "ppy": ev.net.meta["ppy"],
             "sample": [str(data.close.index[0].date()), str(data.close.index[-1].date())],
             "metrics": ev.metrics, "walk_forward": {k: v for k, v in (wf or {}).items()
@@ -254,6 +248,28 @@ def evaluate_run(strategy_cls: type[Strategy], params: dict[str, Any], scfg: dic
             "subperiods": sub.to_dict(orient="records"),
             "n_variants": 1 + (wf["n_variants"] if wf else 0) + len(sens),
             "hindsight_universe": bool(run.get("hindsight_universe"))}
+    out["register_dsr"] = None
+    if register is not None:
+        from . import trial_log as tl
+        uni_syms = list(data.close.columns)
+        ppy = int(ev.net.meta["ppy"])
+        common = dict(strategy=strat.name, universe=uni_syms, hypothesis=strategy_cls.spec.hypothesis,
+                      benchmark=f"buy-and-hold of the run universe ({run.get('label')})",
+                      cfg=cfg, data_hash=tl.data_hash(data.close))
+        recs = []
+        if wf:
+            recs += tl.walk_forward_records(wf, base_params=dict(strat.p), ppy=ppy, **common)
+        first = str(data.close.index[0].date())
+        recs += tl.sensitivity_records(sens.to_dict(orient="records"), base_params=dict(strat.p),
+                                       ppy=ppy, window=[first, str(is_end.date())], **common)
+        recs.append(tl.main_run_record(
+            source="compare", params=dict(strat.p), metrics=ev.metrics, ppy=ppy,
+            oos_start=oos_s, sample=out["sample"], test_results=own, classification=label,
+            **common))
+        out["register_dsr"] = tl.record_and_deflate(register, recs,
+                                                    wf["oos_returns"] if wf else None,
+                                                    strat.name, uni_syms)
+    return out
 
 
 def rank_runs(results: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -367,7 +383,8 @@ def render_report(results: list[dict[str, Any]], cfg: dict, data_checks: list[di
                   f"- Walk-forward (IS): {wf.get('n_variants', 0)} variants, stitched test Sharpe "
                   f"{_f(wf.get('oos_sharpe_ann', np.nan))}, DSR {_f(wf.get('deflated_sharpe_prob', np.nan))}",
                   f"- Look-ahead audit: {'PASS' if r['lookahead_ok'] else 'FAIL'}; variants "
-                  f"evaluated for this run: {r['n_variants']}", "",
+                  f"evaluated for this run: {r['n_variants']}",
+                  _register_line(r.get("register_dsr")), "",
                   "IS sensitivity (one at a time; descriptive, nothing selected):", "",
                   "| param | value | default | IS Sharpe | IS 2x Sharpe | IS MaxDD | turnover/yr |",
                   "|---|---|---|---|---|---|---|"]
@@ -380,6 +397,13 @@ def render_report(results: list[dict[str, Any]], cfg: dict, data_checks: list[di
               f"Runs: {len(results)}. Variants evaluated in total (defaults + walk-forward grids "
               f"+ sensitivity): {total}. Each walk-forward DSR deflates only its own grid; the "
               "project-wide count above is larger, so every DSR here is optimistic.", "",
+              "Trial register (`research.trial_register`): every variant above, including the "
+              "rejected ones, is appended to the project-wide append-only register. The "
+              "register-aware DSR per run (family = same strategy and universe; project = all "
+              "recorded trials) is shown for information only. It is NOT a full multiple-testing "
+              "correction (trials are correlated, Sharpe variance mixes universes and segments, "
+              "trials before 2026-12-08 are missing, method not validated), and the pre-specified "
+              "classification above does not use it.", "",
               "## Limitations", "",
               "- yfinance research-grade data; current-constituent universes (survivorship bias); "
               "STOCK5 is hindsight-selected.",
@@ -394,6 +418,15 @@ def render_report(results: list[dict[str, Any]], cfg: dict, data_checks: list[di
               "evaluation plan, `quant-researcher` then independent `risk-manager` review "
               "(CLAUDE.md §15), and owner-approved risk limits.", "", "---", DISCLAIMER]
     return "\n".join(lines)
+
+
+def _register_line(rd: dict[str, Any] | None) -> str:
+    if not rd:
+        return "- Trial register: not recorded for this run."
+    f, p = rd["family"], rd["project"]
+    return (f"- Register-aware DSR (descriptive, not a full correction): family "
+            f"{_f(f['dsr_prob'])} over {f['n_distinct_trials']} distinct trials; project-wide "
+            f"{_f(p['dsr_prob'])} over {p['n_distinct_trials']} distinct trials.")
 
 
 def json_compact(d: dict[str, Any]) -> str:

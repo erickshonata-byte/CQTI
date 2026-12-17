@@ -284,8 +284,8 @@ from `market-regime-analysis`; outputs to `quantitative-risk-management` (veto) 
 ## 12. Tool Availability (checked 2026-12-04)
 
 Python: numpy, scipy.optimize, scikit-learn (Ledoit–Wolf), scipy.cluster (HRP clustering). Not
-installed (approval): `cvxpy`, `PyPortfolioOpt`, `riskfolio-lib`. R base only (`quadprog` needs
-approval). Stata 18 not located (Mata for cross-checks).
+installed (approval): `cvxpy`, `PyPortfolioOpt`, `riskfolio-lib`. R 4.4.2 (165 packages; inventory in `docs/SETUP.md`): `quadprog`
+installed. Stata 18 not located (Mata for cross-checks).
 
 ## 13. Checklist
 

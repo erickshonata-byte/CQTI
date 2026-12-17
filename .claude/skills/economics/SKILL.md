@@ -591,7 +591,7 @@ manifest per CLAUDE.md §11.
   are not installed — approval required; any API key for public data services must be supplied by
   the owner via environment configuration, never committed.
 - No macro, vintage, consensus or FX forward dataset ingested yet.
-- R base only (`MSwM`, `vars`, `urca`, `sandwich` need approval). Stata 18 not located;
+- R 4.4.2 (165 packages; inventory in `docs/SETUP.md`); `MSwM`, `vars`, `urca`, `sandwich` not installed (need approval). Stata 18 not located;
   `mswitch`, `dfactor`, `xtdidregress`, `probit` are built in.
 
 ## 17. Analyst Checklist

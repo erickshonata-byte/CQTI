@@ -476,7 +476,7 @@ CLAUDE.md §11.
 
 - Python: numpy, scipy, pandas, scikit-learn (Ledoit–Wolf), statsmodels available; `cvxpy`,
   `PyPortfolioOpt`, `riskfolio-lib` not installed (approval required).
-- R base only (`quadprog`, `PortfolioAnalytics`, `PerformanceAnalytics` need approval).
+- R 4.4.2 (165 packages; inventory in `docs/SETUP.md`): `quadprog` installed; `PortfolioAnalytics`, `PerformanceAnalytics` not installed (need approval).
 - Stata 18 not located.
 - No benchmark constituent/weight dataset ingested.
 

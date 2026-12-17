@@ -266,7 +266,7 @@ definitions) · `quantitative-backtesting` (walk-forward, costs) · `portfolio-o
 ## 9. Tool Availability (checked 2026-12-04)
 
 Python: pandas, numpy, statsmodels, vectorbt (vectorized prototyping only — final results via
-CQTI's tested engine). R base only. Stata 18 not located. No futures or survivorship-free equity
+CQTI's tested engine). R 4.4.2 (165 packages; inventory in `docs/SETUP.md`). Stata 18 not located. No futures or survivorship-free equity
 dataset ingested yet.
 
 ## 10. Checklist

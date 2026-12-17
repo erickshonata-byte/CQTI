@@ -122,7 +122,7 @@ Observed state of this machine at the time of writing (re-check before relying o
 |---|---|---|
 | Python | 3.12.10 in `.venv/` | Activate: `.venv\Scripts\Activate.ps1` (PowerShell) |
 | Python packages (already in `.venv`) | numpy, pandas, scipy, statsmodels, scikit-learn, numba, pyarrow, duckdb, vectorbt, formulaic/patsy, matplotlib, seaborn, plotly, yfinance, jupyter, pyyaml, tqdm | No `requirements`/lock file exists yet |
-| R | 4.4.2 at `C:\Program Files\R\R-4.4.2` | **Not on PATH**; call `Rscript` by full path or add to PATH |
+| R | 4.4.2 at `C:\Program Files\R\R-4.4.2`, 165 packages (not base-only; see `docs/SETUP.md`) | **Not on PATH**; call `Rscript` by full path or add to PATH. sandwich, rugarch, urca, tseries, plm, fixest, vars, MSwM, arrow, duckdb are not installed |
 | Stata 18 | **Not detected** in standard locations | Path must be configured in `config/` before Stata steps run |
 | DuckDB / Parquet | via Python `duckdb` + `pyarrow` | Shared analytical layer for all three languages |
 | Git | branch `master`, local commits only (not pushed) | `.gitignore` excludes `.venv/`, data, secrets |
@@ -420,7 +420,7 @@ Invocation: ask in natural language ("use the risk-manager agent to review …")
 As of 2026-12-05 (detail and run instructions: `docs/PROJECT_STATUS.md`):
 - **Guidance:** this charter; 20 skills in `.claude/skills/`; 6 research agents in
   `.claude/agents/` (§15). Skill snippets are reference guidance and have not been executed.
-- **Built and unit-tested (107 tests, stdlib `unittest`; pytest is not installed):**
+- **Built and unit-tested (143 tests, stdlib `unittest`; pytest is not installed):**
   - data layer (`python/cqti/data/`)
   - research engine and R bridge (`python/cqti/research/`)
   - 7 strategies (`strategies/`, status IMPLEMENTED)
@@ -437,7 +437,7 @@ As of 2026-12-05 (detail and run instructions: `docs/PROJECT_STATUS.md`):
   - Every risk-gated run is VETO / NO TRADE, because there is no `config/risk_limits.yaml`.
 - No mandate or active risk-limit file. `config/risk_limits.example.yaml` is an unapproved
   template only. Every proposal is vetoed until the owner creates the active file (§15).
-- R 4.4.2 (base only, not on PATH; it is called through the config path). Stata 18 is not located, so its bridge skips.
+- R 4.4.2 with 165 packages (30 in the system library, including MASS, Matrix, nlme, boot; 135 in the user library, including lmtest, zoo, quadprog, data.table, digest). The econometrics packages sandwich, rugarch, urca, tseries, plm, fixest, strucchange, vars, MSwM, arrow and duckdb are NOT installed; installing them needs owner approval. R is not on PATH; it is called through the config path. Stata 18 is not located, so its bridge skips.
 - Git on `master`, local commits only; nothing pushed. Python dependencies are not yet pinned.
 
 - **Audit (2026-12-05):** research- and paper-simulation-ready, NOT production-ready. See

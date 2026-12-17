@@ -56,7 +56,10 @@ def variance_ratio(r: pd.Series, q: int) -> dict[str, float]:
     for j in range(1, q):
         delta = T * np.sum(d[j:] ** 2 * d[:-j] ** 2) / denom
         theta += (2.0 * (q - j) / q) ** 2 * delta
-    z = (vr - 1.0) / np.sqrt(theta)
+    # Lo–MacKinlay z*(q) = sqrt(T) (VR - 1) / sqrt(theta). Fixed 2026-12-08: the sqrt(T) factor
+    # was missing, which shrank z* by ~sqrt(T) so the test could essentially never reject
+    # (found by the Phase 1 synthetic size/power tests; no strategy or report used it).
+    z = np.sqrt(T) * (vr - 1.0) / np.sqrt(theta)
     return {"vr": float(vr), "z_robust": float(z), "p_value": float(2 * st.norm.sf(abs(z))),
             "q": q, "n": T}
 

@@ -221,7 +221,13 @@ def walk_forward(strategy_cls: type[Strategy], grid: list[dict[str, Any]], data:
     per_variant_sr = (R.mean() / R.std(ddof=1)).replace([np.inf, -np.inf], np.nan).dropna()
     dsr = (deflated_sharpe_ratio(oos_r, n_trials=len(grid), var_sr_trials=float(per_variant_sr.var()))
            if len(oos_r) > 10 and len(per_variant_sr) > 1 else float("nan"))
+    # Per-period net Sharpe of every grid variant over the walk-forward window, aligned with
+    # `grid` (NaN where undefined), so callers can record each variant in the trial register.
+    all_sr = (R.mean() / R.std(ddof=1)).replace([np.inf, -np.inf], np.nan)
     return {"folds": folds, "oos_returns": oos_r, "n_variants": len(grid),
+            "variant_params": [dict(g) for g in grid],
+            "variant_sharpes": [float(all_sr[i]) for i in range(len(grid))],
+            "window": [str(R.index[0].date()), str(R.index[-1].date())] if len(R) else None,
             "oos_sharpe_ann": float(oos_r.mean() / oos_r.std(ddof=1) * np.sqrt(ppy))
             if len(oos_r) > 1 and oos_r.std(ddof=1) > 0 else float("nan"),
             "deflated_sharpe_prob": dsr}

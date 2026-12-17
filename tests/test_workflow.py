@@ -81,6 +81,7 @@ class TestEndToEndWorkflow(unittest.TestCase):
             cfg["strategies"] = {"ts_momentum": {"symbols": ["AAA", "BBB"],
                                                  "grid": {"entry_t": [0.5, 1.0]}}}
             cfg["backtest"]["walk_forward"] = {"train_bars": 300, "test_bars": 100}
+            cfg["research"]["trial_register"] = f"{tmp}/trials/register.jsonl"   # never the real one
             cfg_path = Path(tmp) / "cfg.yaml"
             cfg_path.write_text(yaml.safe_dump(cfg), encoding="utf-8")
 
@@ -107,6 +108,13 @@ class TestEndToEndWorkflow(unittest.TestCase):
             self.assertGreaterEqual(full["cagr_gross"], full["cagr"])
             gated = m["risk_gated"]["full"]
             self.assertEqual(gated["no_trade_share"], 1.0)   # vetoed -> NO TRADE throughout
+            from cqti.research.trials import TrialRegister
+            reg = TrialRegister(Path(tmp) / "trials" / "register.jsonl")
+            recs = reg.read()
+            self.assertEqual(reg.verify(), (True, []))
+            self.assertEqual({r["source"] for r in recs},
+                             {"walk_forward_variant", "sensitivity", "backtest"})
+            self.assertIn("register_dsr", m["walk_forward"])
 
             for _ in range(2):  # second run must not duplicate the decision
                 with redirect_stdout(io.StringIO()):

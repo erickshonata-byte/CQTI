@@ -274,8 +274,8 @@ oscillators) · `market-regime-analysis` (sideways/low-vol activation) · `volat
 
 ## 10. Tool Availability (checked 2026-12-04)
 
-Python: statsmodels (adfuller, kpss, OLS), numpy, pandas. R base only (`tseries`, `urca`, `zoo`
-need approval). Stata 18 not located (`dfuller`, `pperron` built in; `rangestat` user-written).
+Python: statsmodels (adfuller, kpss, OLS), numpy, pandas. R 4.4.2 (165 packages; inventory in `docs/SETUP.md`): `zoo` installed;
+`tseries`, `urca` not installed (need approval). Stata 18 not located (`dfuller`, `pperron` built in; `rangestat` user-written).
 
 ## 11. Checklist
 

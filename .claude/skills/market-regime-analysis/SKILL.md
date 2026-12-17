@@ -283,7 +283,7 @@ simulated `execution/`.
 
 Python: statsmodels (`MarkovRegression`, `MarkovAutoregression`), scikit-learn (GaussianMixture,
 KMeans — note clustering ignores time ordering), numpy/pandas. Not installed (approval):
-`hmmlearn`, `ruptures` (change points). R base only. Stata 18 (not located): `mswitch` built in.
+`hmmlearn`, `ruptures` (change points). R 4.4.2 (165 packages; inventory in `docs/SETUP.md`); `MSwM` not installed. Stata 18 (not located): `mswitch` built in.
 
 ## 10. Checklist
 

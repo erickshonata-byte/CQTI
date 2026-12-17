@@ -394,7 +394,7 @@ estimation windows recorded; seeds for pacing simulations; run manifest per CLAU
 - Python stack available (pandas, numpy, scipy, statsmodels, scikit-learn).
 - No private-market, hedge-fund database, commodity futures chain or crypto venue dataset
   ingested; `yfinance` covers some listed proxies only (survivorship-biased).
-- R base only; Stata 18 not located.
+- R 4.4.2 (165 packages; inventory in `docs/SETUP.md`); Stata 18 not located.
 
 ## 15. Analyst Checklist
 

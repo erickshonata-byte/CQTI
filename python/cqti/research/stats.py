@@ -46,16 +46,51 @@ class MeanTest:
     n: int
 
 
-def hac_mean_test(r: pd.Series, lags: int | None = None) -> MeanTest:
-    """t-test of H0: E[r]=0 with Newey–West (HAC) standard errors.
+# ---- HAC (Newey–West) inference: the single project-wide implementation ---------------------
+#
+# POLICY (CQTI econometrics Phase 1, 2026-12-08). Every HAC standard error in CQTI is produced by
+# `hac_ols` below, with:
+#   * kernel: Bartlett (Newey–West 1987), weights w_j = 1 - j/(L+1), j = 1..L;
+#   * default lag L = floor(4 * (n/100)^(2/9))  (Newey–West 1994 rule of thumb), n = number of
+#     complete observations used in the regression;
+#   * no small-sample degrees-of-freedom scaling (statsmodels `use_correction=False`, its
+#     default for cov_type="HAC"; this is what every existing CQTI HAC result used);
+#   * inference from the normal distribution (statsmodels default for cov_type="HAC").
+# An explicit `lags` overrides the rule, e.g. lags >= h-1 for overlapping h-period returns.
+# This is the behaviour `hac_mean_test` and `backtesting.diagnostics.hac_alpha` already had;
+# `factor_regression` previously defaulted to a fixed L=5 and now follows the rule.
 
-    Default lag = floor(4 (n/100)^(2/9)) (Newey–West 1994 rule of thumb)."""
+HAC_LAG_RULE = "newey_west_1994: floor(4 * (n/100)^(2/9)), Bartlett kernel"
+
+
+def hac_lags(n: int, lags: int | None = None) -> int:
+    """HAC truncation lag under the CQTI policy: `lags` if given, else floor(4 (n/100)^(2/9))."""
+    if lags is not None:
+        if int(lags) != lags or lags < 0:
+            raise ValueError(f"HAC lags must be a non-negative integer, got {lags!r}")
+        return int(lags)
+    if n < 1:
+        raise ValueError("HAC lag rule needs n >= 1 observations")
+    return int(np.floor(4.0 * (n / 100.0) ** (2.0 / 9.0)))
+
+
+def hac_ols(y, X, lags: int | None = None):
+    """OLS with Newey–West (HAC) covariance under the CQTI policy. `X` must already contain a
+    constant if one is wanted. Returns (statsmodels results, lag used)."""
+    n = len(y)
+    L = hac_lags(n, lags)
+    res = sm.OLS(y, X).fit(cov_type="HAC", cov_kwds={"maxlags": L, "kernel": "bartlett",
+                                                    "use_correction": False})
+    return res, L
+
+
+def hac_mean_test(r: pd.Series, lags: int | None = None) -> MeanTest:
+    """t-test of H0: E[r]=0 with Newey–West (HAC) standard errors (CQTI HAC policy above).
+    NaNs are excluded, not filled."""
     x = r.dropna().to_numpy()
     n = len(x)
-    if lags is None:
-        lags = int(np.floor(4 * (n / 100.0) ** (2.0 / 9.0)))
-    res = sm.OLS(x, np.ones(n)).fit(cov_type="HAC", cov_kwds={"maxlags": lags})
-    return MeanTest(float(res.params[0]), float(res.tvalues[0]), float(res.pvalues[0]), lags, n)
+    res, L = hac_ols(x, np.ones(n), lags)
+    return MeanTest(float(res.params[0]), float(res.tvalues[0]), float(res.pvalues[0]), L, n)
 
 
 def probabilistic_sharpe_ratio(r: pd.Series, sr_benchmark: float = 0.0) -> float:

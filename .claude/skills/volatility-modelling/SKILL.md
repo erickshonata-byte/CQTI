@@ -265,7 +265,7 @@ risk parity) · `quantitative-risk-management` (VaR/ES, stress) · `quantitative
 ## 10. Tool Availability (checked 2026-12-04)
 
 Python: numpy, scipy, pandas, statsmodels (no GARCH). `arch` not installed (approval) — minimal
-MLE above is a research fallback, not a substitute for a validated library. R base only. Stata 18
+MLE above is a research fallback, not a substitute for a validated library. R 4.4.2 (165 packages; inventory in `docs/SETUP.md`); `rugarch` not installed. Stata 18
 not located (`arch`, `mgarch` built in). No intraday or option-chain data ingested.
 
 ## 11. Checklist

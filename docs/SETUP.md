@@ -7,7 +7,7 @@
 | Windows 11 + PowerShell | — | commands below (Git Bash also works) |
 | Python | 3.12.10 | everything |
 | Python packages | numpy 2.5.5, pandas 3.1.2, scipy 1.18.1, statsmodels 0.15.0, scikit-learn 1.9.1, duckdb 2.0.1, pyarrow 26.0.1, yfinance 1.8.0, PyYAML 6.0.4 | core |
-| R | 4.4.2, base packages only | optional cross-checks (`R/`) |
+| R | 4.4.2 with 165 packages (incl. lmtest, zoo, boot, MASS, nlme, Matrix, quadprog, data.table, digest); sandwich, rugarch, urca, tseries, plm, fixest, strucchange, vars, MSwM, arrow, duckdb are NOT installed (approval needed) | optional cross-checks (`R/`) |
 | Stata | 18 | optional; bridge skips when not configured |
 | Git | any recent | version control |
 

@@ -515,7 +515,7 @@ Fundamental signals feed the risk engine like any other signal; they never bypas
   research-grade for factor tests.
 - A point-in-time source (e.g. SEC EDGAR XBRL filings with acceptance timestamps, or a licensed
   vendor) must be approved and ingested before any FSA strategy research.
-- R: base only (panel tools like `plm`, `fixest` need approval). Stata 18: not located.
+- R 4.4.2 (165 packages; inventory in `docs/SETUP.md`); panel tools `plm`, `fixest` not installed (need approval). Stata 18: not located.
 
 ## 14. Analyst Checklist
 

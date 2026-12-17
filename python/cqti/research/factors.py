@@ -7,6 +7,8 @@ import numpy as np
 import pandas as pd
 import statsmodels.api as sm
 
+from .stats import hac_ols
+
 
 @dataclass
 class FactorRegression:
@@ -20,16 +22,20 @@ class FactorRegression:
     lags: int
 
 
-def factor_regression(y: pd.Series, X: pd.DataFrame, lags: int = 5) -> FactorRegression:
-    """OLS of y on factors X with Newey–West SEs. Rows with any NaN are excluded (not filled)."""
+def factor_regression(y: pd.Series, X: pd.DataFrame, lags: int | None = None) -> FactorRegression:
+    """OLS of y on factors X (plus a constant) with Newey–West SEs under the CQTI HAC policy
+    (`cqti.research.stats.hac_ols`: Bartlett kernel, default lag floor(4 (n/100)^(2/9))).
+    Rows with any NaN are excluded (not filled).
+
+    Changed 2026-12-08 (Phase 1): the default was a fixed lags=5; it now follows the project
+    rule. Pass lags=5 explicitly to reproduce results computed before that date."""
     d = pd.concat([y.rename("_y"), X], axis=1).dropna()
-    res = sm.OLS(d["_y"], sm.add_constant(d[X.columns])).fit(
-        cov_type="HAC", cov_kwds={"maxlags": lags})
+    res, L = hac_ols(d["_y"], sm.add_constant(d[X.columns], has_constant="add"), lags)
     return FactorRegression(float(res.params["const"]), float(res.tvalues["const"]),
                             float(res.pvalues["const"]),
                             {c: float(res.params[c]) for c in X.columns},
                             {c: float(res.tvalues[c]) for c in X.columns},
-                            float(res.rsquared), int(res.nobs), lags)
+                            float(res.rsquared), int(res.nobs), L)
 
 
 def pca_factors(r: pd.DataFrame, k: int = 3) -> tuple[pd.DataFrame, pd.DataFrame, np.ndarray]:

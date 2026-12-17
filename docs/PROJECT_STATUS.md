@@ -9,7 +9,7 @@ Last updated: 2026-12-05.
 |---|---|
 | Python | 3.12.10 in `.venv` — pandas 3.1.2, numpy 2.5.5, scipy 1.18.1, statsmodels 0.15.0, scikit-learn 1.9.1, duckdb 2.0.1, pyarrow 26.0.1, yfinance 1.8.0, pyyaml 6.0.4 |
 | Test runner | `pytest` **not installed** → suite uses stdlib `unittest` (pytest-compatible) to avoid unapproved installs |
-| R | 4.4.2 at `C:\Program Files\R\R-4.4.2` (roadmap mentions 4.5.x — not installed), base packages only |
+| R | 4.4.2 at `C:\Program Files\R\R-4.4.2` (roadmap mentions 4.5.x — not installed), 165 packages incl. lmtest, zoo, boot, MASS, nlme, quadprog; sandwich, rugarch, urca, tseries, plm, fixest, strucchange, vars, MSwM, arrow, duckdb NOT installed (need approval) |
 | Stata 18 | not located; Stata steps skip cleanly until a path is set in `config/cqti.yaml` |
 
 ## Stage tracker
@@ -28,6 +28,78 @@ Last updated: 2026-12-05.
 | Audit | Final system audit and operational readiness (2026-12-05), see below | Done |
 | Diagnostics | vol_managed BTC-USD diagnostic (`run_cqti.py diagnose`), annualization and benchmark fixes (commit `954c1c9`) | Done |
 | Comparison | Multi-strategy evaluation (`run_cqti.py compare`), ingest overwrite / in-progress-bar fixes (commit `04bf2cd`), see below | Done |
+| Econometrics Phase 1 | Foundation standardization (2026-12-08): one HAC policy, consolidated IC / forward returns / HAC alpha, append-only trial register, known-answer / size / power / reproducibility tests, doc corrections; see below | Done (uncommitted) |
+
+## Econometrics Phase 1 — foundation standardization (2026-12-08)
+
+Scope fixed by `docs/ECONOMETRICS_ARCHITECTURE.md` (Phase 0/1). No new econometric models; no
+strategy parameter, success criterion or status changed; paper trading not enabled.
+
+- **HAC policy.** `cqti.research.stats.hac_ols` / `hac_lags` is the single Newey–West
+  implementation: Bartlett kernel, lag = floor(4 (n/100)^(2/9)) unless a test passes an explicit
+  lag, no small-sample scaling (the statsmodels default every earlier result used).
+  `hac_mean_test`, `factors.factor_regression` and `backtesting.diagnostics.hac_alpha` use it.
+  Behaviour change: `factor_regression` defaulted to a fixed lag of 5; it now follows the rule
+  (pass `lags=5` to reproduce older numbers). No report used that default.
+- **Consolidated duplicates.** `comparison._fwd` → `signals.forward_returns`;
+  `comparison._rank_ic` → `signals.information_coefficient(..., dates=, skip_constant=True)`;
+  `hac_alpha` → one-factor `factor_regression`. Equivalence with the old code is tested exactly.
+- **Trial register.** `cqti.research.trials` + `backtesting.trial_log`: append-only JSONL
+  (`research/trials/register.jsonl`, path in `research.trial_register`). Each line carries a
+  SHA-256 chain, so edits and deletions are detected, and appends are refused if the chain is
+  broken. The fields are trial id, trial key, strategy, universe, parameters, segment, date
+  range, benchmark, hypothesis, test results, classification, metrics and provenance. `backtest`
+  and `compare` record every walk-forward variant, sensitivity row and default run, including
+  rejected ones. Reports add a register-aware DSR (strategy/universe family and project-wide) as
+  **descriptive information only — not a full multiple-testing correction**. The pre-specified
+  classification still uses the local-grid DSR.
+- **Bug found by the new tests.** `timeseries.variance_ratio` omitted the √T factor in the
+  Lo–MacKinlay z*. It could essentially never reject: 0% under the null and 0% under a clear
+  alternative. Fixed; size is now 6.6% and power 100% in the tests. It was not used by any
+  strategy, comparison or report.
+- **Regression check on real data** (`compare`, `reports/strategy_comparison/2026-12-08/`):
+  - All 10 runs have the same classification as 2026-12-05.
+  - For the 7 equity/ETF runs, every own-test statistic and the walk-forward DSR are identical
+    (to 1e-12).
+  - The 3 BTC runs differ slightly only because the 2026-12-05 BTC bar is now final (n +1).
+- **Register after that run** (`research/trials/register.jsonl`):
+  - 116 records (40 walk-forward variants, 66 sensitivity rows, 10 default runs). That equals
+    the 116 variants counted on 2026-12-05.
+  - 88 distinct trials; 8 REJECTED default runs; the chain verifies.
+  - Register-aware DSR for the two BACKTESTED runs (local-grid DSR in brackets):
+    - xs_momentum/ETF8: family 0.974 [0.981], project-wide 0.906 at 21 trials recorded so far.
+    - ts_momentum/BTC: family 0.997 [1.000], project-wide 0.995 at 14 trials.
+  - The project-wide value depends on run order, because earlier runs in a batch see fewer
+    trials. It is descriptive only; labels are unchanged.
+- **Incident (fixed).** The first comparison run shared the register with a concurrent unit-test
+  run, and `tests/test_workflow.py` appended 10 SYNTHETIC records to it. That register is kept
+  under `research/trials/quarantine/` (see its README); the affected report is kept under
+  `reports/strategy_comparison/_superseded/`. The test now uses a temporary register and asserts
+  the CLI `backtest` recording. The live register was regenerated by a clean run.
+
+Synthetic size/power (seeded; acceptance bands fixed before the first run;
+`tests/test_econometrics_foundation.py`):
+
+| test (replications) | band | observed |
+|---|---|---|
+| size HAC mean, iid n=500 (1000) | [0.03, 0.08] | 0.049 |
+| size HAC mean, AR(1) φ=0.5 n=500 (1000) | [0.02, 0.12] | 0.088 |
+| size HAC alpha, AR(0.3) errors (500) | [0.02, 0.10] | 0.084 |
+| size mean rank IC (100) | ≤ 0.12 | 0.010 |
+| size ADF, random walk (300) | [0.02, 0.09] | 0.040 |
+| size Engle–Granger, independent walks (200) | [0.01, 0.10] | 0.020 |
+| size variance ratio q=5, iid (500) | [0.02, 0.09] | 0.066 |
+| BH q=0.10, m=20, any discovery under global null (2000) | [0.07, 0.13] | 0.104 |
+| power HAC mean, iid μ=0.15σ (300) | ≥ 0.80 | 0.937 |
+| power HAC mean, AR(1) (300) | ≥ 0.75 | 0.940 |
+| power HAC alpha (300) | ≥ 0.60 | 0.853 |
+| power rank IC (100) | ≥ 0.90 | 1.000 |
+| power ADF, AR(0.9) (200) | ≥ 0.80 | 1.000 |
+| power Engle–Granger, cointegrated (100) | ≥ 0.90 | 1.000 |
+| power variance ratio, AR(0.2) (200) | ≥ 0.80 | 1.000 |
+
+Reading: HAC is close to nominal for iid data but over-rejects (≈8–9% at nominal 5%) under
+moderate autocorrelation at n=500. Borderline HAC p-values should be read as weaker.
 
 ## Multi-strategy comparison (2026-12-05)
 
@@ -105,7 +177,7 @@ No strategy is VALIDATED, no risk limits are approved, data is research-grade, a
 | Check | Result | Evidence |
 |---|---|---|
 | Module integration | Pass after fixes | `tests/test_workflow.py`: CLI ingest → validate → store → signals → backtest + risk gate → report → paper log, on synthetic data |
-| Test suite | 86/86 pass at audit; **107/107** after the diagnostic and comparison work | `python -m unittest discover -s tests -t .` |
+| Test suite | 86/86 pass at audit; 107/107 after the diagnostic and comparison work; **143/143** after econometrics Phase 1 (0 skipped) | `python -m unittest discover -s tests -t .` |
 | Data integrity (real data) | Pass | 71,633 rows / 17 symbols. No duplicates, no invalid OHLC and no missing adj_close. All 17 raw sha256 values match their manifests, and the DuckDB view row count equals the Parquet rows. Splits (AAPL 2014/2020, XLE/XLK 2025) give smooth adjustment factors. Only the 4 known ad-hoc closures are reported as missing sessions. |
 | Look-ahead | Pass | Perturbation audit passes for all 7 strategies on real data, plus unit tests |
 | Survivorship | **Not fixable with the current source** | Every universe is current constituents; the factor universe is also hindsight-biased. The engine does exit positions when data ends (tested). Disclosed in every report. |
@@ -126,7 +198,7 @@ Documentation: [ARCHITECTURE](ARCHITECTURE.md), [SETUP](SETUP.md), [OPERATIONS](
 
 ```powershell
 .venv\Scripts\Activate.ps1
-python -m unittest discover -s tests -t .          # 107 tests
+python -m unittest discover -s tests -t .          # 143 tests
 python run_cqti.py ingest                          # or: ingest --symbols SPY QQQ --start 2015-01-01
 python run_cqti.py status
 python run_cqti.py strategies
@@ -154,7 +226,7 @@ python run_cqti.py paper --strategy ts_momentum --since 2026-12-07   # first run
 
 See [LIMITATIONS.md](LIMITATIONS.md) for the full list and priorities. The top items:
 1. **Approve risk limits.** The owner reviews and approves `config/risk_limits.yaml`. Until then every proposal is VETO.
-2. **Pre-register hypotheses.** Add pre-registration and a project-wide trial register (deflated Sharpe, SPA).
+2. **Pre-register hypotheses.** Add pre-registration. A project-wide trial register now exists (Phase 1); still missing: effective-number-of-trials estimation, White's Reality Check / SPA, and recording `diagnose` runs.
 3. **Start paper accounts.** Run them for candidate strategies over an evaluation period defined in advance; this is the first truly unseen test.
 4. **Improve the data.** Get a licensed, survivorship-free, point-in-time source and calibrate costs.
 5. **Build a portfolio backtest.** Multi-strategy, gated by the risk engine. Allocation functions exist but are not wired in.

@@ -315,7 +315,7 @@ gap risk) · `ethics-professional-standards` (data-snooping controls).
 
 Python: pandas, numpy, vectorbt (for quick prototyping; final results from CQTI's tested engine).
 `TA-Lib`, `pandas-ta` not installed (approval required) — CQTI implements indicators itself with
-tests. R base only (`TTR`, `quantmod` need approval). Stata 18 not located.
+tests. R 4.4.2 (165 packages; inventory in `docs/SETUP.md`); `TTR`, `quantmod` not installed (need approval). Stata 18 not located.
 
 ## 13. Checklist
 

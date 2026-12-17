@@ -31,21 +31,35 @@ def cross_sectional_rank(scores: pd.DataFrame) -> pd.DataFrame:
 
 
 def forward_returns(prices, horizon: int):
-    """RESEARCH LABEL ONLY: return from t to t+horizon. Never use as a feature."""
+    """RESEARCH LABEL ONLY: simple return from t to t+horizon bars, (P[t+h] / P[t]) - 1.
+    Never use as a feature. The last `horizon` rows are NaN (no future data)."""
+    if horizon < 1:
+        raise ValueError("horizon must be >= 1 bar")
     return prices.shift(-horizon) / prices - 1.0
 
 
-def information_coefficient(scores: pd.DataFrame, fwd: pd.DataFrame,
-                            min_names: int = 3) -> pd.Series:
-    """Per-date Spearman rank IC between scores and forward returns."""
+def information_coefficient(scores: pd.DataFrame, fwd: pd.DataFrame, min_names: int = 3,
+                            dates=None, skip_constant: bool = False) -> pd.Series:
+    """Per-date Spearman rank IC between scores and forward returns (the project's single IC
+    implementation).
+
+    Per date t: names where both score and forward return are non-NaN; IC = Pearson
+    correlation of their average ranks. Dates with fewer than `min_names` names are omitted.
+    `dates` restricts evaluation to those dates (e.g. non-overlapping rebalance dates); dates
+    absent from `scores` or `fwd` are omitted. With `skip_constant=True`, dates whose scores
+    are all equal (IC undefined) are omitted; otherwise they appear as NaN."""
+    idx = scores.index if dates is None else dates
     out = {}
-    for t in scores.index:
-        a, b = scores.loc[t], fwd.loc[t] if t in fwd.index else None
-        if b is None:
+    for t in idx:
+        if t not in scores.index or t not in fwd.index:
             continue
+        a, b = scores.loc[t], fwd.loc[t]
         m = a.notna() & b.notna()
-        if m.sum() >= min_names:
-            out[t] = a[m].rank().corr(b[m].rank())
+        if m.sum() < min_names:
+            continue
+        if skip_constant and a[m].nunique() <= 1:
+            continue
+        out[t] = a[m].rank().corr(b[m].rank())
     return pd.Series(out, dtype=float)
 
 

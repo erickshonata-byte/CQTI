@@ -19,7 +19,7 @@ cd C:\Users\erick\Documents\CQTI
 ```powershell
 python -m unittest discover -s tests -t .
 ```
-Expect `Ran 86 tests ... OK` (about 1 minute).
+Expect `Ran 143 tests ... OK` (about 6 minutes).
 
 ## 3. Get or refresh market data
 

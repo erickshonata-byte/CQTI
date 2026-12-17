@@ -120,6 +120,40 @@ def _load_run(args: argparse.Namespace, cfg: dict):
         list(symbols), bench
 
 
+def _trial_register(cfg: dict):
+    from cqti.research.trials import TrialRegister
+    return TrialRegister(resolve_path(cfg["research"]["trial_register"]))
+
+
+def _record_backtest_trials(cfg, cls, strat, params, data, ev, wf, sens, scfg, bench, oos,
+                            is_end):
+    """Append every variant evaluated by `backtest` to the trial register; return the
+    register-aware DSR (descriptive) or None."""
+    from backtesting import trial_log as tl
+    reg = _trial_register(cfg)
+    syms = list(data.close.columns)
+    ppy = int(ev.net.meta["ppy"])
+    common = dict(strategy=strat.name, universe=syms, hypothesis=cls.spec.hypothesis,
+                  benchmark=f"secondary: {bench}", cfg=cfg, data_hash=tl.data_hash(data.close))
+    recs = []
+    if wf is not None:
+        recs += tl.walk_forward_records(wf, base_params=dict(strat.p), ppy=ppy, **common)
+    if sens is not None and is_end is not None:
+        p0 = next(iter(scfg["grid"]))
+        recs += tl.sensitivity_records(sens.to_dict(orient="records"), base_params=dict(strat.p),
+                                       ppy=ppy, window=[str(data.close.index[0].date()),
+                                                        str(is_end.date())],
+                                       param_key=p0, **common)
+    sample = [str(data.close.index[0].date()), str(data.close.index[-1].date())]
+    if oos and "out_of_sample" in ev.metrics:
+        recs.append(tl.main_run_record(source="backtest", params=dict(strat.p),
+                                       metrics=ev.metrics, ppy=ppy, oos_start=oos, sample=sample,
+                                       **common))
+    out = tl.record_and_deflate(reg, recs, wf["oos_returns"] if wf else None, strat.name, syms)
+    print(f"trial register: {len(recs)} record(s) appended to {reg.path}")
+    return out
+
+
 def cmd_backtest(args: argparse.Namespace, cfg: dict) -> int:
     import pandas as pd
     from backtesting.report import write_report
@@ -149,6 +183,10 @@ def cmd_backtest(args: argparse.Namespace, cfg: dict) -> int:
         sens = sensitivity(cls, params, p0, list(vals), data, cfg, uni, end=is_end)
     cut = int(len(data.close) * 0.8)
     la = lookahead_audit(cls(**params), data, cut)
+    reg_dsr = _record_backtest_trials(cfg, cls, strat, params, data, ev, wf, sens,
+                                      scfg, bench, oos, is_end)
+    if wf is not None:
+        wf["register_dsr"] = reg_dsr
     info = {"provider": cfg["data"]["provider"], "symbols": list(symbols), "benchmark": bench,
             "start": str(data.close.index[0].date()), "end": str(data.close.index[-1].date()),
             "n_bars": len(data.close)}
@@ -228,6 +266,10 @@ def cmd_compare(args: argparse.Namespace, cfg: dict) -> int:
     if args.only:
         runs = [r for r in runs if r["strategy"] in args.only]
     seed = int(cfg["research"].get("seed", 0))
+    register = _trial_register(cfg)
+    ok, problems = register.verify()
+    if not ok:
+        raise SystemExit(f"trial register failed verification, not running: {problems[:3]}")
     results, used = [], {}
     for run in runs:
         ns = argparse.Namespace(strategy=run["strategy"], symbols=run.get("symbols"),
@@ -235,7 +277,8 @@ def cmd_compare(args: argparse.Namespace, cfg: dict) -> int:
         cls, params, scfg, data, bret, uni, symbols, bench = _load_run(ns, cfg)
         print(f"running {run['strategy']} / {run['label']} ({len(symbols)} symbols)...",
               flush=True)
-        res = evaluate_run(cls, params, scfg, data, cfg, uni, bret, run, seed)
+        res = evaluate_run(cls, params, scfg, data, cfg, uni, bret, run, seed,
+                           register=register)
         results.append(res)
         print(f"  -> {res['classification']}: {'; '.join(res['reasons'])}", flush=True)
         for s in symbols:

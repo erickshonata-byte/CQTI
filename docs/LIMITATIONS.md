@@ -16,7 +16,9 @@ CQTI is **not production-ready**. It is a tested research and simulation platfor
 - **Weights drift intraday.** Limits are enforced on targets at decision and execution time, so held weights can drift slightly above caps within a day. The audit observed 0.262 against a 0.25 cap.
 
 ## Validation
-- **Multiple testing is counted per strategy.** The deflated Sharpe counts walk-forward variants within one strategy only; there is no project-wide trial register or White's Reality Check / SPA across strategies.
+- **Multiple testing is only partly addressed.** Since 2026-12-08 `backtest` and `compare` append every evaluated variant to an append-only trial register (`research/trials/register.jsonl`), and reports show a register-aware deflated Sharpe next to the pre-specified local-grid one. This is NOT a full correction: trials are correlated, Sharpe variance mixes universes and segments, trials before 2026-12-08 and `diagnose` runs are not recorded, the method is not validated, and there is no White's Reality Check / SPA or effective-number-of-trials estimate.
+- **HAC over-rejects under autocorrelation in small samples.** With the Newey–West 1994 lag rule (Bartlett), seeded simulations at n=500 reject a true null 8.8% of the time for AR(1) φ=0.5 data and 8.4% for a regression alpha with AR(0.3) errors (nominal 5%; `tests/test_econometrics_foundation.py`). Borderline HAC p-values (≈0.02–0.05) should be read as weaker than stated.
+- **Walk-forward windows are in bars.** `train_bars: 756` / `test_bars: 126` are ≈3 years / 6 months on the 252-day equity calendar but ≈2.07 years / 4.1 months on the 7-day crypto calendar.
 - **The OOS period (2021+) was known to the designer.** It is not a genuinely blind holdout. Paper trading forward from today is the first truly unseen test.
 - **Walk-forward ignores variant-switching costs**, and simulates each variant on the full sample.
 - **Missing validation methods:** no purged/embargoed cross-validation and no block-bootstrap confidence intervals in reports.
@@ -30,7 +32,7 @@ CQTI is **not production-ready**. It is a tested research and simulation platfor
 - **No forecasting module.** `models/` is empty: there is no GARCH or forecasting module beyond EWMA.
 
 ## Environment
-- **Dependencies are not pinned.** `pytest` is absent; the suite uses `unittest`. R has base packages only and is not on PATH. Stata 18 is not configured.
+- **Dependencies are not pinned.** `pytest` is absent; the suite uses `unittest`. R 4.4.2 has 165 packages but not the econometrics ones (sandwich, rugarch, urca, tseries, plm, fixest, vars, MSwM, arrow, duckdb), and is not on PATH. Stata 18 is not configured.
 
 ## Recommended improvements (priority order)
 1. **Owner tasks.** The owner reviews and approves `config/risk_limits.yaml` and pins the dependencies.

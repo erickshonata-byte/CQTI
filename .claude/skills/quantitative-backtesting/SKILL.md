@@ -310,7 +310,7 @@ and `ethics-professional-standards` govern inference and reporting.
 ## 14. Tool Availability (checked 2026-12-04)
 
 Python: pandas, numpy, numba, scipy, statsmodels, vectorbt (prototyping), duckdb/pyarrow (data).
-No CQTI engine exists yet (`backtesting/` is empty) — building it is future work. R base (`boot`)
+No CQTI engine exists yet (`backtesting/` is empty) — building it is future work. R 4.4.2 (165 packages; inventory in `docs/SETUP.md`), e.g. `boot`,
 and Stata 18 (not located) for statistical cross-checks only.
 
 ## 15. Checklist

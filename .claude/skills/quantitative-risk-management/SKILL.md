@@ -338,7 +338,7 @@ regimes from `market-regime-analysis`, exposures from `factor-investing`; suppli
 
 ## 15. Tool Availability (checked 2026-12-04)
 
-Python: numpy, scipy, pandas, statsmodels, scikit-learn. R base (`quantile`, `eigen`, `boot`).
+Python: numpy, scipy, pandas, statsmodels, scikit-learn. R 4.4.2 (165 packages; inventory in `docs/SETUP.md`): `quantile`, `eigen`, `boot`.
 Stata 18 not located. `risk/` is empty — the engine is future work.
 
 ## 16. Checklist

@@ -39,6 +39,11 @@ validation:
 research:
   seed: 20261204
   annualization: {equity: 252, etf: 252, index: 252, crypto: 365}
+  # Append-only, hash-chained register of every evaluated variant (cqti.research.trials).
+  # Written by `backtest` and `compare`; never edit or truncate it by hand.
+  trial_register: research/trials/register.jsonl
+  # HAC (Newey-West) policy is fixed in code: cqti.research.stats.hac_ols (Bartlett kernel,
+  # lag = floor(4*(n/100)^(2/9)) unless a test passes an explicit lag).
 
 costs:
   # Conservative per-side cost assumptions in basis points for liquid instruments, used until a
@@ -68,7 +73,10 @@ backtest:
   benchmark: SPY
   # Validation defaults (CLAUDE.md §7). The OOS period is reserved: never used for tuning.
   oos_start: "2021-01-01"
-  walk_forward: {train_bars: 756, test_bars: 126}   # 3y train, 6m test, rolling origin
+  # Windows are in BARS, not calendar time: on the 252-bar equity/ETF calendar 756/126 bars are
+  # ~3 years / ~6 months; on the 7-day crypto calendar (365 bars/yr) they are ~2.07 years /
+  # ~4.1 months. Rolling origin.
+  walk_forward: {train_bars: 756, test_bars: 126}
 
 # Default research runs per strategy (`python run_cqti.py backtest --strategy <name>`).
 # Universes are chosen by economic rationale, not by past performance. `grid` lists the

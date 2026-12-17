@@ -426,7 +426,7 @@ in config; chain snapshots hashed; run manifest per CLAUDE.md §11.
   required).
 - No futures-chain or option-chain dataset ingested. `yfinance` option chains are current
   snapshots only (no history) — unsuitable for backtests.
-- R base only (`RQuantLib`, `fOptions`, `derivmkts` need approval); Stata 18 not located.
+- R 4.4.2 (165 packages; inventory in `docs/SETUP.md`); `RQuantLib`, `fOptions`, `derivmkts` not installed (need approval); Stata 18 not located.
 
 ## 14. Analyst Checklist
 

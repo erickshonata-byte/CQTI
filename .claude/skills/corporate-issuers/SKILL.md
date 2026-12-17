@@ -453,7 +453,7 @@ and benchmark choices recorded; run manifest per CLAUDE.md §11.
 
 - Python: pandas, statsmodels, scipy available. No corporate-events or governance dataset
   ingested; sources (SEC filings metadata, licensed vendors) require approval.
-- R: base only (`sandwich`, `plm`, `fixest` require approval).
+- R 4.4.2 (165 packages; inventory in `docs/SETUP.md`): `lmtest` installed; `sandwich`, `plm`, `fixest` not installed (require approval).
 - Stata 18: not located; user-written `reghdfe`, `xtabond2`, `eventstudy2` require approval;
   built-in `xtdpdsys`, `xtabond`, `logit` suffice for core work.
 

@@ -447,7 +447,7 @@ solver tolerances and starting values in config; run manifest per CLAUDE.md §11
 - No bond, curve or CDS dataset ingested yet; free official sources (e.g. treasury/central-bank
   yield publications) or licensed vendors must be approved. `yfinance` bond ETF prices are not a
   substitute for bond-level data.
-- R base only (`termstrc`, `YieldCurve`, `RQuantLib` need approval); Stata 18 not located.
+- R 4.4.2 (165 packages; inventory in `docs/SETUP.md`); `termstrc`, `YieldCurve`, `RQuantLib` not installed (need approval); Stata 18 not located.
 
 ## 14. Analyst Checklist
 

@@ -430,7 +430,7 @@ valuation assumptions (ERP, terminal growth, fade) in config; run manifest per C
 - Python: pandas, numpy, scipy, statsmodels, scikit-learn, vectorbt, duckdb available.
 - `yfinance` is research-grade only: survivorship-biased (no delisted names), adjusted-price
   revisions, limited fundamentals. Any study using it must state these limitations.
-- R base only; Stata 18 not located.
+- R 4.4.2 (165 packages; inventory in `docs/SETUP.md`); Stata 18 not located.
 
 ## 15. Analyst Checklist
 

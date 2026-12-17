@@ -247,7 +247,7 @@ crowding limits) · `quantitative-backtesting` (point-in-time panels, costs) ·
 
 ## 10. Tool Availability (checked 2026-12-04)
 
-Python: pandas, numpy, statsmodels, scikit-learn. R base only. Stata 18 not located. No
+Python: pandas, numpy, statsmodels, scikit-learn. R 4.4.2 (165 packages; inventory in `docs/SETUP.md`). Stata 18 not located. No
 survivorship-free equity panel or point-in-time fundamentals ingested; `yfinance` is not adequate
 for factor research (survivorship bias, limited fundamentals) — state this if used for prototypes.
 

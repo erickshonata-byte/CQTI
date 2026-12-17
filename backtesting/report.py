@@ -50,7 +50,18 @@ def _wf_text(wf: dict[str, Any] | None) -> str:
     return (f"Variants tried: **{wf.get('n_variants', 0)}** (grid from config). Stitched "
             f"test-fold net Sharpe: {_fmt(wf.get('oos_sharpe_ann', float('nan')))}; deflated "
             f"Sharpe probability: {_fmt(wf.get('deflated_sharpe_prob', float('nan')))}. "
-            "Approximation: no transition cost when switching variants between folds.")
+            "Approximation: no transition cost when switching variants between folds."
+            + _register_text(wf.get("register_dsr")))
+
+
+def _register_text(rd: dict[str, Any] | None) -> str:
+    if not rd:
+        return ""
+    f, p = rd["family"], rd["project"]
+    return (f" Register-aware DSR (descriptive only, NOT a full multiple-testing correction; the "
+            f"success rule above still uses the local-grid DSR): strategy/universe family "
+            f"{_fmt(f['dsr_prob'])} over {f['n_distinct_trials']} distinct recorded trials; "
+            f"project-wide {_fmt(p['dsr_prob'])} over {p['n_distinct_trials']}. " + rd["caveat"])
 
 
 def _bench_section(ev: Evaluation) -> str:
