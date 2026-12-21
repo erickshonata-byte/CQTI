@@ -70,6 +70,7 @@ data/cqti.duckdb : VIEW ohlcv  (read from Python, R via duckdb/arrow, Stata via 
 | Fundamentals | Annual statements, about four periods, as restated, no filing dates. Stored raw under `data/raw/`; availability = period end + an assumed lag. |
 | Treasury yields (`^TNX`, `^IRX`) | Quoted in percent. `^IRX` has 9 bars at or below zero, which validation quarantines. Not patched. |
 | Indices (`^GSPC`, `^VIX`) | Not directly tradable; use them as benchmarks or signals only. Volume may be zero or meaningless. |
+| Weekend bars | Futures and currencies get a Sunday bar for the first hours of Monday's session. It is not a close, so it is not stored. |
 
 ## Research desk sources (free, no key, stored locally)
 
@@ -81,6 +82,8 @@ data/cqti.duckdb : VIEW ohlcv  (read from Python, R via duckdb/arrow, Stata via 
 | DefiLlama | dollar stablecoins in circulation | aggregated by the site |
 | Office for National Statistics, Bank of England, ECB | UK and euro area figures | latest revisions |
 | FRED | US production, housing, debt, spreads | one request at a time; stops at the first refusal |
+| Robert Shiller (shillerdata.com) | US prices, profits and CAPE since 1871 | monthly, old Excel format |
+| Aswath Damodaran (NYU) | implied equity risk premium | monthly; the file counts dates from 1904 |
 | Wikipedia | S&P 500 member list | today's members only |
 | Yahoo Finance | member prices, options, analyst estimates | see above; personal research only |
 

@@ -340,7 +340,7 @@ class TestEndToEnd(unittest.TestCase):
         m = {"live_charts": {**live, "symbols": {"^GSPC": live["symbols"]["^GSPC"]}}, "ahead": []}
         self.assertEqual(view.payload({"views": self.V}, m)["live"], m["live_charts"])
         self.assertEqual(view.live_symbols({}), {})
-        js = (Path(view.__file__).parent / "assets" / "dashboard.js").read_text(encoding="utf-8")
+        js = "".join((Path(view.__file__).parent / "assets" / f).read_text(encoding="utf-8") for f in ("core.js", "views.js", "app.js"))
         self.assertEqual(js.count("liveChart("), 2)                         # its definition and the Live button
 
     def test_a_range_that_failed_its_test_is_not_drawn(self):

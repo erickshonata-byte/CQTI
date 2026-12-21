@@ -157,5 +157,8 @@ addEventListener('hashchange', () => open());
 addEventListener('load', () => setTimeout(() => { const e = here(); if (!e || e === e.closest('.cp') || e === e.closest('.cp')?.querySelector('section')) scrollTo(0, 0); }, 0));
 addEventListener('resize', () => { if (innerWidth !== width || fullBox) { width = innerWidth; clearTimeout(wait); wait = setTimeout(() => ink($('.cp.on')), 120); } });
 addEventListener('scroll', hideTip, {passive: true});
-addEventListener('beforeprint', () => { root.classList.remove('app'); caps.forEach(ink); });
-addEventListener('afterprint', () => { root.classList.add('app'); ink($('.cp.on')); });
+// Printing prints the open chapter. Settings prints them all, without the asset pages, which repeat them.
+let whole = false;
+addEventListener('beforeprint', () => { root.classList.toggle('app', !whole); (whole ? caps : [$('.cp.on')]).forEach(ink); });
+addEventListener('afterprint', () => { whole = false; root.classList.add('app'); ink($('.cp.on')); });
+$('#all').onclick = () => { whole = true; $('#prefs').classList.remove('on'); print(); };

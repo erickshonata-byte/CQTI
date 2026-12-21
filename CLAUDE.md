@@ -125,7 +125,7 @@ Observed state of this machine at the time of writing (re-check before relying o
 | R | 4.4.2 at `C:\Program Files\R\R-4.4.2`, 165 packages (not base-only; see `docs/SETUP.md`) | **Not on PATH**; call `Rscript` by full path or add to PATH. sandwich, rugarch, urca, tseries, plm, fixest, vars, MSwM, arrow, duckdb are not installed |
 | Stata 18 | **Not detected** in standard locations | Path must be configured in `config/` before Stata steps run |
 | DuckDB / Parquet | via Python `duckdb` + `pyarrow` | Shared analytical layer for all three languages |
-| Git | branch `master`, local commits only (not pushed) | `.gitignore` excludes `.venv/`, data, secrets |
+| Git | branch `master`, pushed by the owner to a public GitHub repository | `.gitignore` excludes `.venv/`, data, secrets |
 
 Environment rules:
 - **Do not install, upgrade or remove packages** (pip, CRAN, ssc) without explicit approval
@@ -417,10 +417,10 @@ Invocation: ask in natural language ("use the risk-manager agent to review …")
 
 ## 16. Current Project State
 
-As of 2026-12-19 (detail and run instructions: `docs/PROJECT_STATUS.md`):
+As of 2026-12-21 (detail and run instructions: `docs/PROJECT_STATUS.md`):
 - **Guidance:** this charter; 20 skills in `.claude/skills/`; 6 research agents in
   `.claude/agents/` (§15). Skill snippets are reference guidance and have not been executed.
-- **Built and unit-tested (292 tests, stdlib `unittest`; pytest is not installed):**
+- **Built and unit-tested (318 tests, stdlib `unittest`; pytest is not installed):**
   - data layer (`python/cqti/data/`)
   - research engine and R bridge (`python/cqti/research/`)
   - 7 strategies (`strategies/`, status IMPLEMENTED)
@@ -429,8 +429,10 @@ As of 2026-12-19 (detail and run instructions: `docs/PROJECT_STATUS.md`):
     - market part: `config/market_report.yaml`. Numbers are computed; the commentary is `research/market_reports/<date>/analyst.yaml`. `--pdf` also prints it
     - signal part: `config/insights.yaml`, five signals on nine assets, tested out of sample. First run 2026-12-18: 0 of 45 tests passed (PROTOTYPE), so every decision is WAIT
     - forecast part: `config/forecasting.yaml` (version fc-1.1, do not tune), `models/forecasting.py`, `forecasts.py`, `forecast_view.py`. 18 models on nine markets and four horizons. Two runs on 2026-12-18 (fc-1.0, fc-1.1): 0 of 36 tests passed each time (PROTOTYPE), so new positions are WAIT and existing ones HOLD; price ranges held at close to their stated rates. See `research/forecasting/RESULTS.md`. Forecasts are appended to `research/forecasting/forecasts.jsonl`; never edit it
-    - decision views: `brief.py` (brief, matrix, risk ladder, companies, record) and `quality.py` (data checks). WAIT is for new positions, HOLD for existing ones, NO TRADE for missing data or a risk veto
+    - decision views: `brief.py` (matrix, risk ladder, companies, record) and `quality.py` (data checks). WAIT is for new positions, HOLD for existing ones, NO TRADE for missing data or a risk veto
     - research desk: `config/research_desk.yaml` (rd-1.0), `desk_data.py`, `desk.py`, `desk_build.py`, `desk_view.py`, plus `models/market_regimes.py`, `monte_carlo.py`, `macro_stress.py`. Adds breadth, cross-asset links, flows and positions, volatility, sectors, styles, earnings, geopolitics, regimes, simulations, stress tests, theses and attribution. Its text is `research/market_reports/<date>/desk.yaml`. Four regime rules tested on 2026-12-19, none helps (PROTOTYPE, `research/market_regimes/RESULTS.md`)
+    - research lab: `config/research_lab.yaml` (rl-1.0, do not tune), `lab_build.py`, `lab_view.py`, `models/strategy_lab.py`, `allocation.py`, `contagion.py`, `valuation.py`. Adds allocation, valuation, contagion, liquidity, model disagreement, thesis changes and catalysts. First run 2026-12-21: 0 of 8 strategies and 0 of 7 other mixes supported (PROTOTYPE, `research/strategy_lab/RESULTS.md`). `research/theses/history.jsonl` is append-only; never edit it
+    - look: 12-part menu, `overview.py` (overview and asset pages), `assets/` (tokens, components, shell; core, views, app). Colours are only in `tokens.css`
   - backtester with validation, attribution and reporting (`backtesting/`)
   - portfolio construction, constraints and multi-strategy backtest (`portfolio/`)
   - risk engine with veto (`risk/`)
@@ -446,7 +448,7 @@ As of 2026-12-19 (detail and run instructions: `docs/PROJECT_STATUS.md`):
 - No mandate or active risk-limit file. `config/risk_limits.example.yaml` is an unapproved
   template only. Every proposal is vetoed until the owner creates the active file (§15).
 - R 4.4.2 with 165 packages (30 in the system library, including MASS, Matrix, nlme, boot; 135 in the user library, including lmtest, zoo, quadprog, data.table, digest). The econometrics packages sandwich, rugarch, urca, tseries, plm, fixest, strucchange, vars, MSwM, arrow and duckdb are NOT installed; installing them needs owner approval. R is not on PATH; it is called through the config path. Stata 18 is not located, so its bridge skips.
-- Git on `master`, local commits only; nothing pushed. Python dependencies are not yet pinned.
+- Git on `master`. The owner pushes to a public GitHub repository, including `reports/dashboard/`. Claude does not push unless asked. Python dependencies are not yet pinned.
 
 - **Audit (2026-12-05):** research- and paper-simulation-ready, NOT production-ready. See
   `docs/PROJECT_STATUS.md` and `docs/LIMITATIONS.md`.

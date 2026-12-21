@@ -50,7 +50,7 @@ class TestMacro(unittest.TestCase):
 
 
 class Strict(HTMLParser):
-    VOID = {"meta", "line", "path", "br", "rect", "circle"}
+    VOID = {"meta", "input", "line", "path", "br", "rect", "circle"}
 
     def __init__(self):
         super().__init__()

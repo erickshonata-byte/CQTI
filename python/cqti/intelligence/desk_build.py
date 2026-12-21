@@ -43,6 +43,9 @@ def prices(raw: Row, m: Row, now: pd.Timestamp) -> pd.DataFrame:
         if s not in px and s in m["prices"]:
             x = desk.naive(m["prices"][s])
             px[s] = x.set_axis(x.index.normalize()).reindex(px.index)
+    # Yahoo dates the first hours of Monday's futures and currency session to Sunday. Only crypto really closes on a weekend.
+    px.loc[px.index.day_of_week >= 5, [c for c in px if not str(c).endswith("-USD")]] = float("nan")
+    px = px.dropna(how="all")
     return px[px.index < now.tz_convert("UTC").tz_localize(None).normalize()]
 
 

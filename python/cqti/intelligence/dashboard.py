@@ -302,6 +302,7 @@ def search_index(have: dict[str, str], fx: dict[str, Any] | None, R: dict[str, A
 
 SETTINGS = ('<div id="prefs" role="dialog" aria-label="Settings"><h3>Theme</h3><div class="row"><button data-set="theme:dark">Dark</button><button data-set="theme:light">Light</button></div>'
             '<h3>Table density</h3><div class="row"><button data-set="density:comfortable">Comfortable</button><button data-set="density:compact">Compact</button></div>'
+            '<h3>Print</h3><div class="row"><button id="all">Print all chapters</button></div>'
             '<h3>Keys</h3><p class="mut"><kbd>/</kbd> or <kbd>Ctrl K</kbd> search. <kbd>Esc</kbd> closes. Arrow keys read a selected chart.</p></div>')
 
 

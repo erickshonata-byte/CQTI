@@ -71,60 +71,6 @@ def tilt(m: Row, names: dict[str, str]) -> tuple[list[str], list[str]]:
     return up, down
 
 
-def executive(fx: Row, d: Row, m: Row, r: Row, T: Any, pulse: str = "", changed: str = "", questions: str = "") -> str:
-    """`pulse`, `changed` and `questions` are ready-made blocks from the research desk."""
-    V, a, F, C = fx["views"], m["analyst"], m["macro"]["facts"], fx["conclusion"]
-    names = {v["symbol"]: v["name"] for v in V}
-    new, why, old, why2 = stances(fx)
-    good, vix, fg = sum(t["grade"] == "Supported" for t in d["tests"]), m["rows"]["^VIX"], F.get("fear_greed")
-    neg = sum(s[1] == -1 for s in m["signals"])
-    head = (f'<div class="stance"><div class="st {STATE.get(new, "")}"><span>New positions</span><strong>{new}</strong><p>{esc(why)}</p></div>'
-            f'<div class="st"><span>Positions you already hold</span><strong>{old}</strong><p>{esc(why2)}</p></div></div>')
-    tiles = [("Risk stance", esc(m["stance"][0]), f"{neg} of {len(m['signals'])} market signals negative"),
-             ("Macro regime", esc(m["regime"][:1].upper() + m["regime"][1:]), "read from market prices"),
-             ("Stock volatility (VIX)", rp.n(vix["last"]), f"{sgn(vix['w1'])} in a week"),
-             ("Crypto fear and greed", rp.n(fg, 0) + " of 100" if fg is not None else rp.NA, "low means fear"),
-             ("Tests passed", f"{C['supported'] + good} of {C['tests'] + len(d['tests'])}", "forecasts and signals"),
-             ("Approved positions", str(approved(r)), "by the risk engine")]
-    kpi = '<div class="kpis six">' + "".join(f"<div><span>{x}</span><b>{y}</b><em>{z}</em></div>" for x, y, z in tiles) + "</div>"
-    drv = [x for x in fx["drivers"] if x["direction"]][:5] or fx["drivers"][:3]
-    eq, cls = {1: "supports stocks", -1: "weighs on stocks", 0: "mixed for stocks"}, {1: "u", -1: "d", 0: "n"}
-    item = lambda b, s, e, c="": f'<li><b>{b}</b><span>{s}</span><em class="{c}">{e}</em></li>'
-    drivers = '<ul class="rows">' + "".join(item(esc(x["name"]), esc(x["observed"]), eq[k], cls[k]) for x in drv for k in [x["effect"].get("^GSPC", 0)]) + "</ul>"
-    hot, down = sum(v["regime"]["vol"] == "high" for v in V), sum("downtrend" in v["regime"]["trend"] for v in V)
-    risk = (f'<p class="lead">{hot} of {len(V)} markets show high volatility and {down} are in a downtrend.</p><ul class="rows tight">'
-            + "".join(item(esc(v["name"]), esc(v["regime"]["trend"]), f'{v["regime"]["vol"]} volatility', "d" if v["regime"]["vol"] == "high" else "n") for v in V) + "</ul>")
-    up, lo = tilt(m, names)
-    none = "None. No model passed its tests." if not C["supported"] else "None."
-    prefer = (f'<dl class="pa"><dt>Preferred, by tested models</dt><dd>{esc(", ".join(C["calls"]["BUY"])) or none}</dd>'
-              f'<dt>Avoid, by tested models</dt><dd>{esc(", ".join(C["calls"]["SELL"])) or none}</dd>'
-              f'<dt>Our lean: slightly higher</dt><dd>{esc(", ".join(up)) or "None"}</dd><dt>Our lean: slightly lower</dt><dd>{esc(", ".join(lo)) or "None"}</dd></dl>'
-              '<p class="mut">A lean is an opinion based on the news and data below. It is not a signal and opens no position.</p>')
-    end = m["generated"] + pd.Timedelta(days=8)
-    ev = sorted([e for e in m["ahead"] if e["time"] <= end], key=lambda e: (-e["importance"], e["time"]))[:6]
-    cats = ('<ul class="rows">' + "".join(item(esc(e["name"]), f"{fv.wib(e['time'])} WIB", rp.dots(e["importance"])) for e in sorted(ev, key=lambda e: e["time"])) + "</ul>"
-            if ev else '<p class="mut">No main release in the next week.</p>')
-    if a.get("catalysts"):
-        cats += '<ul class="dotl">' + "".join(f"<li>{T(x)}</li>" for x in a["catalysts"][1:]) + "</ul>"
-    w, wrong = next((f for f in m["forecasts"] if f["symbol"] == "^GSPC" and "prob" in f), None), []
-    if w and "^GSPC" in names:
-        v = next(v for v in V if v["symbol"] == "^GSPC")
-        wrong.append(f"The S&amp;P 500 closes below {fv.fmt(v, w['lower'])} ({esc(w['lower_label'])}) or above {fv.fmt(v, w['upper'])} ({esc(w['upper_label'])})")
-    wrong += [T(x) for x in a.get("invalidation") or []]
-    wrong.append("A forecast model passes all six tests and you approve risk limits. Then WAIT can become a trade")
-    body = ((panel("The week in short", f'<p>{T(a["summary"])}</p>', "Judgement") if a.get("summary") else "")
-            + panel("What drives markets", drivers, "Data, effect is judgement") + panel("Preferred and avoided", prefer, "Model, then judgement")
-            + panel("Risk across markets", risk, "Data") + panel("Catalysts next week", cats, "Calendar")
-            + panel("What would prove this wrong", '<ul class="dotl">' + "".join(f"<li>{x}.</li>" for x in wrong) + "</ul>", "Data and judgement"))
-    body += panel("Since the last report", changed, "Data") if changed else ""
-    out = head + pulse + questions + kpi + f'<div class="pans">{body}</div>'
-    if a.get("takeaways"):
-        out += '<h3 class="grp">Five things to know</h3><dl class="five">' + "".join(f"<div><dt>{esc(x['tag'])}</dt><dd>{T(x['text'])}</dd></div>" for x in a["takeaways"]) + "</dl>"
-    elif not a.get("summary"):
-        out += '<p class="mut">There is no analyst commentary for today. Every number is current.</p>'
-    return out
-
-
 # ------------------------------------------------------------------ 4. decision matrix
 def span_bar(v: Row, f: Row, widest: float) -> str:
     """80% range as a move from today's level, on one scale for all markets."""

@@ -86,10 +86,13 @@ python run_cqti.py dashboard
 ```
 
 This updates prices and official data and builds `reports/dashboard/<date>/index.html`. Open it in a browser. It shows one chapter at
-a time. The menu groups them: Overview, World, Markets, Companies, Outlook, Risk and Proof. Printing prints every chapter.
+a time. The menu on the left has 12 parts, and tabs under each title lead to its chapters. Printing prints the open chapter; Settings can print them all.
 
 - WAIT: open nothing. HOLD: keep what you already own. NO TRADE: too little data, or the risk engine blocks it. No word on the page is an approved order.
-- Click a market in the top strip or the matrix to open its forecast. The button under the menu switches light and dark.
+- Click a market in the top strip to open its own page. Press `/` or Ctrl+K to search. Settings holds light and dark, and how tight the tables are.
+- Charts have time ranges, full screen and a download button. **Compare markets** puts up to four on one scale. The star on a market page adds it to the watchlist.
+- **Thesis changes** compares each thesis with the last recorded report and with four weeks ago. A normal run adds one line a day to
+  `research/theses/history.jsonl`. Do not edit it.
 
 - Commentary comes from `research/market_reports/<date>/analyst.yaml` (Jakarta date). Copy the latest one into a folder with
   today's date and update the text. Without it the page shows numbers only.

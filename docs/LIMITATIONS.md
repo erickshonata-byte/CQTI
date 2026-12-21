@@ -94,6 +94,21 @@ CQTI is **not production-ready**. It is a tested research and simulation platfor
 - **Theses, geopolitics and the nine answers** are judgement. No probability is given for political events.
 - **Not shown:** insider trades, buybacks, economic surprise indexes, and any figure whose source refused the request that day.
 
+## Research lab (2026-12-21)
+
+- Status: PROTOTYPE. 0 of 8 strategies and 0 of 7 alternative asset mixes beat their benchmark with enough certainty. Details: `research/strategy_lab/RESULTS.md`.
+- **Tests:** funds were chosen today, cash earns nothing, and small trades that keep fixed weights are not charged.
+- **Valuation:** the growth that a price implies depends on an assumed premium of 4%, 5% or 6% and a payout of 75%. The link between CAPE and
+  later returns rests on overlapping ten-year periods, so on few independent cases. Valuation says little about the next year.
+- **Contagion:** the spillover index describes how markets moved together. It does not show cause.
+- **Model disagreement:** groups models of the frozen forecast study. None of them passed its test, so a split is not a signal.
+- **Thesis changes:** the figures and smallest steps are fixed, but the choice of them is judgement. Four weeks is the main comparison.
+  The first line of `research/theses/history.jsonl` (19 December) was rebuilt from the saved dashboard and says so.
+- **Catalysts:** results dates of companies come from Yahoo and are often estimates.
+- **Weekend prices:** Yahoo dates the first hours of Monday's futures and currency session to Sunday. Such bars are dropped. Forecasts made
+  before 2026-12-21 were not affected.
+- **Saved pages in git:** `reports/dashboard/` is committed. The pages hold prices from Yahoo, whose terms cover personal use only.
+
 ## Forecasts and decisions (2026-12-18)
 
 - Status: PROTOTYPE. No model beat the base rate in its test, so every decision is WAIT. Details: `research/forecasting/RESULTS.md`.
