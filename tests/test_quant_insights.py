@@ -2,7 +2,9 @@
 import copy
 import json
 import re
+import tempfile
 import unittest
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -112,6 +114,22 @@ class Decide(unittest.TestCase):
         self.assertEqual(self.call(-1, "Supported", "APPROVE"), "AVOID")
         self.assertEqual(self.call(0, "Supported", "APPROVE"), "WAIT")
         self.assertEqual(self.call(1, "Weak", "APPROVE"), "WAIT")
+
+
+class StartPage(unittest.TestCase):
+    def test_opens_the_newest_finished_dashboard(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            f = root / "reports" / "dashboard"
+            self.assertIsNone(P.start_page(f, root))
+            for day in ("2026-12-19", "2026-12-21", "2026-12-22"):
+                (f / day).mkdir(parents=True)
+                if day != "2026-12-22":                          # a build that stopped early has no page
+                    (f / day / "index.html").write_text("x", encoding="utf-8")
+            page = P.start_page(f, root).read_text(encoding="utf-8")
+            self.assertIn("url=reports/dashboard/2026-12-21/", page)
+            self.assertNotIn("2026-12-22", page)
+            self.assertIsNone(P.start_page(f, root / "elsewhere"))
 
 
 if __name__ == "__main__":

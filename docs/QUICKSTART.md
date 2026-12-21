@@ -89,6 +89,7 @@ This updates prices and official data and builds `reports/dashboard/<date>/index
 a time. The menu on the left has 12 parts, and tabs under each title lead to its chapters. Printing prints the open chapter; Settings can print them all.
 
 - WAIT: open nothing. HOLD: keep what you already own. NO TRADE: too little data, or the risk engine blocks it. No word on the page is an approved order.
+- The website https://erickshonata-byte.github.io/CQTI/ opens the newest dashboard that you pushed. Each build updates `index.html` in the project folder for it.
 - Click a market in the top strip to open its own page. Press `/` or Ctrl+K to search. Settings holds light and dark, and how tight the tables are.
 - Charts have time ranges, full screen and a download button. **Compare markets** puts up to four on one scale. The star on a market page adds it to the watchlist.
 - **Thesis changes** compares each thesis with the last recorded report and with four weeks ago. A normal run adds one line a day to

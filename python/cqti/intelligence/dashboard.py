@@ -306,6 +306,18 @@ SETTINGS = ('<div id="prefs" role="dialog" aria-label="Settings"><h3>Theme</h3><
             '<h3>Keys</h3><p class="mut"><kbd>/</kbd> or <kbd>Ctrl K</kbd> search. <kbd>Esc</kbd> closes. Arrow keys read a selected chart.</p></div>')
 
 
+def start_page(folder: Path, root: Path) -> Path | None:
+    """Write `root`/index.html, which opens the newest dated dashboard in `folder`. The website's short address needs it."""
+    days = sorted(p.parent.name for p in folder.glob("20??-??-??/index.html"))
+    if not days or not folder.resolve().is_relative_to(root.resolve()):
+        return None
+    to = f"{folder.resolve().relative_to(root.resolve()).as_posix()}/{days[-1]}/"
+    out = root / "index.html"
+    out.write_text(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>CQTI</title><meta http-equiv="refresh" content="0; url={to}"></head>'
+                   f'<body style="font:16px system-ui;margin:3rem;background:#101820;color:#F3F4F6"><a style="color:#D5B36A" href="{to}index.html">Open the CQTI dashboard of {days[-1]}</a></body></html>\n', encoding="utf-8")
+    return out
+
+
 def render(d: dict[str, Any], q: dict[str, Any], m: dict[str, Any] | None, r: dict[str, Any], now: pd.Timestamp,
            fx: dict[str, Any] | None = None, R: dict[str, Any] | None = None) -> str:
     """One page. `d`: quant_insights.build; `m`: market_report.assemble or None; `r`: saved research; `fx`: forecasts and decisions."""

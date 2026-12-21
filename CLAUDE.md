@@ -98,6 +98,7 @@ CQTI/
 ├── reports/             # generated research reports, tables, figures (outputs only)
 ├── docs/                # project documentation; PROJECT_STATUS.md tracks the build roadmap
 ├── tests/               # unittest suite, pytest-compatible (plus R/Stata validation harnesses)
+├── index.html           # generated start page: opens the newest dashboard on the website
 └── run_cqti.py          # CLI entry point (sets import paths; no live trading commands)
 ```
 
@@ -420,7 +421,7 @@ Invocation: ask in natural language ("use the risk-manager agent to review …")
 As of 2026-12-21 (detail and run instructions: `docs/PROJECT_STATUS.md`):
 - **Guidance:** this charter; 20 skills in `.claude/skills/`; 6 research agents in
   `.claude/agents/` (§15). Skill snippets are reference guidance and have not been executed.
-- **Built and unit-tested (318 tests, stdlib `unittest`; pytest is not installed):**
+- **Built and unit-tested (319 tests, stdlib `unittest`; pytest is not installed):**
   - data layer (`python/cqti/data/`)
   - research engine and R bridge (`python/cqti/research/`)
   - 7 strategies (`strategies/`, status IMPLEMENTED)

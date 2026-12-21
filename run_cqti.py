@@ -394,6 +394,7 @@ def cmd_dashboard(args: argparse.Namespace, cfg: dict) -> int:
     for k, v in R["errors"].items():
         print(f"missing: {k}: {v}")
     (out / "index.html").write_text(dashboard.render(d, q, m, view, now, fx, R), encoding="utf-8")
+    dashboard.start_page(out.parent, REPO_ROOT)
     write_json(out / "data.json", {"market": mk.snapshot(m), "signals": dashboard.clean(
         {k: d[k] for k in ("findings", "tests", "pooled", "corr")} | {"assets": [
             {k: x for k, x in v.items() if k != "_series"} for v in d["assets"]]}), "forecasts": dashboard.clean({k: fx[k] for k in (
