@@ -117,6 +117,8 @@ CQTI is **not production-ready**. It is a tested research and simulation platfor
 - HOLD only means that no tested model argues for selling. CQTI does not know what the owner holds.
 - The live record has no outcomes yet. Every accuracy figure on the page comes from a replay of past data.
 - Macro inputs are latest revisions, not first releases. Economic surprises are not modelled.
+- Live Bitcoin and Ethereum prices come from Binance's public stream, in USDT, and show only in the browser. They are never stored. They can differ
+  from the Yahoo dollar closes. Some networks block Binance; the page then says that it cannot connect. TradingView and Binance see the visitor's internet address.
 - Live TradingView charts are display only. TradingView's terms do not allow its data to be stored or used by models, and stock and
   fund data in the free chart are delayed. Indices are shown through CFDs and the 10-year yield through the IEF fund.
 - ISM dates follow the usual release rule and are marked as expected.

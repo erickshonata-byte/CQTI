@@ -239,7 +239,7 @@ def payload(fx: Row, m: Row) -> Row:
     """Only what the charts need."""
     last = max(pd.Timestamp(v["fan"]["dates"][-1], tz="UTC") for v in fx["views"]) + pd.Timedelta(days=1)
     return {"views": [{k: v[k] for k in ("symbol", "name", "dec", "unit", "spot", "horizons", "fan", "history", "replay")}
-                      | {"publish": {h: f["publish"] for h, f in v["forecast"].items()}, "call": v["decision"]["call"]} for v in fx["views"]],
+                      | {"plan": {k: v["plan"][k] for k in ("trigger", "invalidation")}, "publish": {h: f["publish"] for h, f in v["forecast"].items()}, "call": v["decision"]["call"]} for v in fx["views"]],
             "events": [{"date": f"{e['time']:%Y-%m-%d}", "when": wib(e["time"]), "name": e["name"], "importance": e["importance"]} for e in m["ahead"] if e["time"] <= last],
             "live": m.get("live_charts")}
 

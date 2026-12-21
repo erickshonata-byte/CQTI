@@ -167,9 +167,14 @@ def asset(v: Row, fx: Row, m: Row, R: Row, T: Any, long: bool, compare: str | No
     u, dd = {"%": "%", "bp": " bp"}.get(r["unit"], ""), 0 if r["unit"] == "bp" else 1
     ch = "".join(f'<div class="chg"><span>{n}</span>{rp.delta(r[k], dd, u)}</div>' for n, k in (("Day", "d1"), ("Week", "w1"), ("Month", "m1"), ("This year", "ytd"), ("From its high", "from_high")))
     out = (picker(fx, s) + f'<section id="asset-{slug(v["name"])}"><div class="ah"><h1>{esc(v["name"])}</h1><div class="big">{fv.fmt(v, v["spot"])}</div>{ch}<button class="star" data-w="{esc(s)}">Watch</button></div>')
+    live = m.get("live_charts") or {}
+    if s in ((live.get("stream") or {}).get("symbols") or {}):
+        out += f'<div class="spot" data-s="{esc(s)}" hidden></div>'
     if long:
         out += (f'<div class="cbox"><div class="chead"><h3>Daily close</h3><div class="key"><span><i style="border-color:var(--s1)"></i>Close</span><span><i style="border-color:var(--s2)"></i>200-day average</span><span><i style="border-color:var(--mid)"></i>50-day average</span></div></div>'
                 f'<div class="ch aprice"></div><p class="mut">Source: {"US Treasury" if v["unit"] == "yield" else "Yahoo"}, daily closes to {day(v["date"])}.</p></div>')
+    if s in (live.get("symbols") or {}):
+        out += f'<div class="cbox lbox" hidden><div class="chead"><h3>Live chart</h3></div><div class="live" data-s="{esc(s)}"></div></div>'
     out += f'<h3 class="grp">What we know, and what we conclude</h3>{frame(v, fx, m, R, T)}'
     out += ('<div class="two"><div class="cbox"><div class="chead"><h3>Forecast ranges, four weeks</h3></div><div class="fkey"></div><div class="ch fan" data-h="300"></div></div>'
             f'<div><h3 class="grp" style="margin-top:0">Chance of a rise in one week, model by model</h3><div class="rp small">{fv.votes(v)}</div></div></div>')

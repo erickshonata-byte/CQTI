@@ -102,8 +102,9 @@ a time. The menu on the left has 12 parts, and tabs under each title lead to its
 - `--no-ingest` uses stored prices, for example after a text edit. `--no-record` adds no forecasts to
   `research/market_reports/forecasts.jsonl` or `research/forecasting/forecasts.jsonl`. Do not edit those files.
 - Each run compares earlier forecasts with what happened. Run it daily to build a live track record.
-- **Live** in the Forecasts section opens a live TradingView chart (needs internet). It is for viewing only: forecasts use daily closes.
-  Symbols are in `live_charts` in `config/market_report.yaml`.
+- **Live prices** need internet and are for viewing only: forecasts and decisions use daily closes. TradingView fills the strip at the top and a
+  chart on every market page. Bitcoin and Ethereum also show a live Binance price against today's forecast range and the levels of the last build.
+  Settings turns all of it off. Symbols are in `live_charts` in `config/market_report.yaml`.
 - `--pdf` also writes the weekly market pages as a PDF. A warning names any page whose text does not fit.
 - `--record-trials` adds the signal and forecast tests to the trial register.
 - The first run with new prices takes a few minutes. Later runs with the same prices reuse both studies.

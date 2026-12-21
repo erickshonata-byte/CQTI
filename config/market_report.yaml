@@ -47,6 +47,11 @@ risk_impact: {inflation: 3, central_banks: 3, geopolitics: 3, liquidity: 2, conc
 live_charts:
   script: https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js
   page: https://www.tradingview.com/symbols/
+  strip: https://s3.tradingview.com/external-embedding/embed-widget-tickers.js
+  stream:              # public price stream: no account, no key, prices only. Shown in the browser and never stored or used by a model.
+    url: wss://data-stream.binance.vision/stream?streams=
+    source: Binance
+    symbols: {BTC-USD: btcusdt, ETH-USD: ethusdt}
   interval: "15"
   symbols:             # symbol, then a note where it differs from the market on the page
     ^GSPC: ["FOREXCOM:SPXUSD", "A CFD on the index, so the price can differ slightly."]

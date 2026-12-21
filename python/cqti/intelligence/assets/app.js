@@ -89,7 +89,7 @@ document.querySelectorAll('.filt').forEach(f => { const B = [...f.querySelectorA
 /* ---- one chapter at a time. The address keeps the chapter, so links and the back button work ---- */
 const links = [...document.querySelectorAll('.links a')], caps = [...document.querySelectorAll('.cp')];
 const DRAW = {summary: overview, markets: () => { detail(); const c = $('#mcompare'); if (c && D.px) { if (cmp.page) { cmp.page = null; cmp.on = null; } compare(c); } }, risk, evidence: portfolio, forecast: () => { forecasts(); document.querySelectorAll('.fpanel:not([hidden]) .fan').forEach(e => { const h = e.closest('.fpanel').querySelector('.chead'); if (h) toolbox(h, e.closest('.fpanel'), {}); }); }};
-const ink = c => { const k = c.id.slice(2); if (c.dataset.a) assetPage(c); else if (DRAW[k]) DRAW[k](); autos(c); tables(c); };
+const ink = c => { const k = c.id.slice(2); if (c.dataset.a) assetPage(c); else if (DRAW[k]) DRAW[k](); autos(c); tables(c); feeds(c); };
 const here = () => { let e = null; try { e = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (_) { /* not an element name */ } return e; };
 function open(first) {
   if (fullBox) { fullBox.classList.remove('full'); fullBox = null; document.body.style.overflow = ''; }
@@ -108,7 +108,7 @@ document.querySelectorAll('.mcs button').forEach(b => { b.onclick = () => {
 }; });
 /* ---- settings ---- */
 function prefs() {
-  root.dataset.theme = store.get('theme', 'dark'); root.dataset.density = store.get('density', 'comfortable');
+  root.dataset.theme = store.get('theme', 'dark'); root.dataset.density = store.get('density', 'comfortable'); root.dataset.live = store.get('live', 'on');
   document.querySelectorAll('#prefs [data-set]').forEach(b => { const [k, v] = b.dataset.set.split(':'); b.setAttribute('aria-pressed', root.dataset[k] === v); b.onclick = () => { store.set(k, v); root.dataset[k] = v; prefs(); ink($('.cp.on')); }; });
 }
 $('#gear').onclick = e => { e.stopPropagation(); const on = $('#prefs').classList.toggle('on'); $('#gear').setAttribute('aria-expanded', on); };
@@ -116,7 +116,7 @@ $('#gear').onclick = e => { e.stopPropagation(); const on = $('#prefs').classLis
 let watch = store.get('watch', (D.fx ? ['^GSPC', 'GC=F', 'BTC-USD'] : []));
 function watching() {
   const V = D.fx ? D.fx.views : [], box = $('.wl'); if (!V.length) { box.hidden = true; return; }
-  $('#watch').innerHTML = V.filter(v => watch.includes(v.symbol)).map(v => { const y = v.history.y, n = y.length, bp = v.unit === 'yield', d = bp ? 100 * (y[n - 1] - y[n - 2]) : y[n - 1] / y[n - 2] - 1; return `<a href="#asset-${D.slug[v.symbol]}"><b>${esc(v.name)}</b><em class="${tone(+d.toFixed(5))}">${bp ? (d > 0 ? '+' : '') + num(d, 0) + ' bp' : pct(d, 1, 1)}</em></a>`; }).join('') || '<p class="mut">Open an asset and choose Watch.</p>';
+  $('#watch').innerHTML = V.filter(v => watch.includes(v.symbol)).map(v => { const y = v.history.y, n = y.length, bp = v.unit === 'yield', d = bp ? 100 * (y[n - 1] - y[n - 2]) : y[n - 1] / y[n - 2] - 1; return `<a href="#asset-${D.slug[v.symbol]}"><b>${esc(v.name)}</b><em class="${tone(+d.toFixed(5))}">${bp ? (d > 0 ? '+' : '') + num(d, 0) + ' bp' : pct(d, 1, 1)}</em>${streamed(v.symbol) ? `<small class="lp" data-s="${v.symbol}" hidden></small>` : ''}</a>`; }).join('') || '<p class="mut">Open an asset and choose Watch.</p>';
   document.querySelectorAll('.star').forEach(b => { const on = watch.includes(b.dataset.w); b.setAttribute('aria-pressed', on); b.textContent = on ? '\u2605 Watching' : '\u2606 Watch'; b.onclick = () => { watch = on ? watch.filter(x => x !== b.dataset.w) : [...watch, b.dataset.w]; store.set('watch', watch); watching(); }; });
 }
 /* ---- search ---- */

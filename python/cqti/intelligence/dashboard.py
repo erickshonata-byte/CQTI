@@ -278,7 +278,7 @@ def look() -> tuple[str, str]:
     """Styles with the embedded typeface, and the script. Both are kept in small files and joined here."""
     face = "".join(f'@font-face{{font-family:Inter;font-weight:{w};font-display:swap;src:url(data:font/woff;base64,{base64.b64encode((ASSETS / "fonts" / f"inter-{w}.woff").read_bytes()).decode()}) format("woff")}}' for w in (400, 600))
     read = lambda *names: "\n".join((ASSETS / n).read_text(encoding="utf-8") for n in names)  # noqa: E731
-    return face + read("tokens.css", "components.css", "shell.css"), read("core.js", "views.js", "app.js")
+    return face + read("tokens.css", "components.css", "shell.css"), read("core.js", "views.js", "live.js", "app.js")
 
 
 def calendar_days(now: pd.Timestamp) -> dict[str, list[str]]:
@@ -302,6 +302,7 @@ def search_index(have: dict[str, str], fx: dict[str, Any] | None, R: dict[str, A
 
 SETTINGS = ('<div id="prefs" role="dialog" aria-label="Settings"><h3>Theme</h3><div class="row"><button data-set="theme:dark">Dark</button><button data-set="theme:light">Light</button></div>'
             '<h3>Table density</h3><div class="row"><button data-set="density:comfortable">Comfortable</button><button data-set="density:compact">Compact</button></div>'
+            '<h3>Live prices</h3><div class="row"><button data-set="live:on">On</button><button data-set="live:off">Off</button></div><p class="mut">On: this page connects to TradingView and Binance, and they see your internet address.</p>'
             '<h3>Print</h3><div class="row"><button id="all">Print all chapters</button></div>'
             '<h3>Keys</h3><p class="mut"><kbd>/</kbd> or <kbd>Ctrl K</kbd> search. <kbd>Esc</kbd> closes. Arrow keys read a selected chart.</p></div>')
 
@@ -395,12 +396,13 @@ def render(d: dict[str, Any], q: dict[str, Any], m: dict[str, Any] | None, r: di
     data = json.dumps(payload(d, q, m, r, fx) | {"charts": clean(charts)} | clean(extra), separators=(",", ":"), allow_nan=False).replace("<", "\\u003c")
     css, js = look()
     tick = brief.ticker(fx) if both else ""
+    tape = '<div id="tape"></div>' if both and (m.get("live_charts") or {}).get("strip") else ""
     mark = '<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="6" fill="var(--soft)"/><path d="M22 9.500a8.500 8.500 0 1 0 0 11" fill="none" stroke="var(--accent)" stroke-width="2.400" stroke-linecap="round"/><path d="M11 17l3.500-3.500 2.500 2 5-5" fill="none" stroke="var(--ink)" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></svg>'
     bar = (f'<div class="top"><button id="menu" aria-label="Menu">Menu</button><div class="fact opt"><span>Research date</span>{day(wib)}</div><div class="fact"><span>US market</span><span id="session" style="color:inherit;font-size:inherit"></span></div>'
            f'<div class="fact keep" title="{esc(stamp)}"><span>Closes of {closes}</span><span id="fresh" style="color:inherit;font-size:inherit"></span></div><button id="find" aria-label="Search">Search assets and topics<kbd>/</kbd></button><button id="gear" aria-expanded="false">Settings</button></div>')
     html = (f'<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>CQTI</title><style>{css}</style></head><body><nav aria-label="Main"><a class="brand" href="#summary">{mark}<div><b>CQTI</b><span>Quantitative research</span></div></a><div class="links">{nav}</div>'
-            f'<div class="wl"><h4>Watchlist</h4><div id="watch"></div></div><p class="side">Research only. No orders are sent.</p></nav><div class="page">{bar}{tick}<main>'
+            f'<div class="wl"><h4>Watchlist</h4><div id="watch"></div></div><p class="side">Research only. No orders are sent.</p></nav><div class="page">{bar}{tape}{tick}<main>'
             f'{body}</main></div>{SETTINGS}<div class="ov" role="dialog" aria-label="Search"><div><input id="q" type="search" placeholder="Search assets, companies and topics" autocomplete="off" aria-label="Search"><ul id="hits"></ul></div></div>'
             f'<div id="tip" role="status"></div><script type="application/json" id="data">{data}</script><script>{js}</script></body></html>')
     return html.replace("\u2011", "-")          # the wide non-breaking hyphen of the typeface reads as a gap

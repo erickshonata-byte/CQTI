@@ -117,18 +117,6 @@ function replayChart(el, v) {
     + `<text x="2" y="${H - 4}">${day(r.dates[0])}</text><text x="${R}" y="${H - 4}" text-anchor="end">${day(r.dates[n - 1])}</text></svg>`;
   hover(el);
 }
-/* Live chart from TradingView, loaded only on request. Display only: nothing is read back from it. */
-function liveChart(el, v) {
-  const L = D.fx.live, [sym, note] = L.symbols[v.symbol], dark = document.documentElement.dataset.theme !== 'light', id = sym + dark;
-  if (el.dataset.id === id) return;
-  el.dataset.id = id;
-  el.innerHTML = `<div class="tv"><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div></div><p class="mut">Live from <a href="${L.page}${sym.replace(':', '-')}/" target="_blank" rel="noopener">TradingView</a> (${sym}). ${esc(note)} For viewing only. Forecasts and decisions still use the last daily close.</p>`;
-  const s = document.createElement('script');
-  s.src = L.script; s.async = true;
-  s.textContent = JSON.stringify({symbol: sym, interval: L.interval, autosize: true, timezone: 'Asia/Jakarta', theme: dark ? 'dark' : 'light', locale: 'en', allow_symbol_change: false});
-  s.onerror = () => { delete el.dataset.id; el.innerHTML = '<p class="mut">TradingView could not be reached. Check the internet connection and press Live again.</p>'; };
-  el.querySelector('.tradingview-widget-container').append(s);
-}
 function forecasts() {
   if (!D.fx) return;
   const V = D.fx.views, v = V.find(x => x.symbol === fs.sym);
@@ -139,7 +127,7 @@ function forecasts() {
   p.querySelectorAll('.frange button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.k === (fs.live ? 'live' : String(fs.k))); b.onclick = () => { fs.live = b.dataset.k === 'live'; if (!fs.live) fs.k = +b.dataset.k; forecasts(); }; });
   const live = p.querySelector('.live'), on = !!(fs.live && D.fx.live && D.fx.live.symbols[v.symbol]);
   live.hidden = !on; ['.fkey', '.fan', '.fnote'].forEach(q => { p.querySelector(q).hidden = on; });
-  document.querySelectorAll('.live').forEach(x => { if (x !== live || !on) { x.innerHTML = ''; delete x.dataset.id; } });
+  document.querySelectorAll('.fpanel .live').forEach(x => { if (x !== live || !on) { x.innerHTML = ''; delete x.dataset.id; } });
   if (on) liveChart(live, v);
   const b = fanChart(p.querySelector('.fan'), v), tint = a => `color-mix(in srgb,var(--s1) ${a}%,transparent)`, miss = ['0.95', '0.8', '0.5'].filter(x => !b.includes(x));
   p.querySelector('.fkey').innerHTML = key([['Close', 'var(--ink)'], ['Middle of the forecast', 'var(--s1)', 'dashed'], ...[...b].reverse().map(l => [Math.round(l * 100) + '% range', tint({'0.5': 46, '0.8': 27, '0.95': 12}[l]), 'box'])])

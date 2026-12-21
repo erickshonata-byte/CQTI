@@ -332,7 +332,7 @@ class TestEndToEnd(unittest.TestCase):
         json.dumps(dashboard.clean(view.payload(fx, m)), allow_nan=False)
         self.assertEqual(report.render(m, fx).count('class="page"'), report.PAGES + 2)
 
-    def test_live_chart_is_opt_in_and_display_only(self):
+    def test_live_prices_can_be_turned_off_and_are_display_only(self):
         from cqti.intelligence.market_report import load_config as market_config
         live = market_config()["live_charts"]
         self.assertEqual(set(live["symbols"]), set(CFG["assets"]))          # every market has a live symbol and a note
@@ -340,8 +340,15 @@ class TestEndToEnd(unittest.TestCase):
         m = {"live_charts": {**live, "symbols": {"^GSPC": live["symbols"]["^GSPC"]}}, "ahead": []}
         self.assertEqual(view.payload({"views": self.V}, m)["live"], m["live_charts"])
         self.assertEqual(view.live_symbols({}), {})
-        js = "".join((Path(view.__file__).parent / "assets" / f).read_text(encoding="utf-8") for f in ("core.js", "views.js", "app.js"))
-        self.assertEqual(js.count("liveChart("), 2)                         # its definition and the Live button
+        js = "".join((Path(view.__file__).parent / "assets" / f).read_text(encoding="utf-8") for f in ("core.js", "views.js", "live.js", "app.js"))
+        self.assertEqual(js.count("liveChart("), 3)                         # its definition, the Live button and the market pages
+        self.assertNotRegex(js, r"https?://|wss?://")                       # addresses come only from the settings
+        S = live["stream"]
+        self.assertTrue(S["url"].startswith("wss://data-stream.binance.vision/"))        # the public price host, which has no accounts or orders
+        self.assertTrue(set(S["symbols"]) <= set(CFG["assets"]))
+        self.assertEqual(js.count(".send("), 0)                             # the page only listens
+        for name in ("strip", "marketCharts", "stream", "quotes"):          # every live part checks the Settings switch
+            self.assertRegex(js, rf"function {name}\([^)]*\) {{[^§]*?liveOn\(\)")
 
     def test_a_range_that_failed_its_test_is_not_drawn(self):
         v = json.loads(json.dumps(self.V[0], default=str), object_hook=lambda d: {int(k) if k.isdigit() else k: x for k, x in d.items()})

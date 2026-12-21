@@ -84,6 +84,7 @@ data/cqti.duckdb : VIEW ohlcv  (read from Python, R via duckdb/arrow, Stata via 
 | FRED | US production, housing, debt, spreads | one request at a time; stops at the first refusal |
 | Robert Shiller (shillerdata.com) | US prices, profits and CAPE since 1871 | monthly, old Excel format |
 | Aswath Damodaran (NYU) | implied equity risk premium | monthly; the file counts dates from 1904 |
+| TradingView widgets, Binance public stream | live prices in the browser | display only, no account; never stored or used by a model |
 | Wikipedia | S&P 500 member list | today's members only |
 | Yahoo Finance | member prices, options, analyst estimates | see above; personal research only |
 
