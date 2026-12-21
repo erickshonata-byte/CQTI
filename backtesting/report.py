@@ -12,7 +12,8 @@ import pandas as pd
 from cqti.manifest import build_manifest, write_json
 from strategies.base import StrategySpec
 
-from .validation import Evaluation
+from .attribution import contribution
+from .validation import Evaluation, utc_ts
 
 DISCLAIMER = ("Results are historical simulations under stated assumptions. They are not "
               "expected future returns and not investment advice.")
@@ -104,6 +105,18 @@ def conclusion(ev: Evaluation, gated: Evaluation | None, wf: dict[str, Any] | No
     return "\n\n".join(lines)
 
 
+def _contribution_section(ev: Evaluation, cfg: dict[str, Any]) -> str:
+    """Contribution of each symbol and of costs, per period."""
+    oos = utc_ts(cfg["backtest"]["oos_start"])
+    cols = {}
+    for name, a, z in (("in_sample", None, oos - pd.Timedelta(days=1)), ("out_of_sample", oos, None)):
+        if len(ev.net.returns.loc[a:z]):
+            cols[name] = contribution(ev.net, a, z)
+    t = pd.DataFrame(cols)
+    t.loc["total"] = t.sum()
+    return df_md(t.rename_axis("item").reset_index())
+
+
 def write_report(out_dir: str | Path, spec: StrategySpec, ev: Evaluation,
                  gated: Evaluation | None, wf: dict[str, Any] | None,
                  sens: pd.DataFrame | None, sub: pd.DataFrame, data_info: dict[str, Any],
@@ -177,6 +190,9 @@ secondary benchmark.
 Data-handling counters: stale marks {ev.net.meta['stale_marks']}, partial fills
 {ev.net.meta['partial_fills']}, forced exits {ev.net.meta['forced_exits']}, blocked trades
 (no open) {ev.net.meta['blocked_trades_no_open']}.
+
+### Performance attribution (linked; adds up to the cumulative net return)
+{_contribution_section(ev, cfg)}
 
 ## Walk-forward (rolling origin, in-sample period only)
 {_wf_text(wf)}

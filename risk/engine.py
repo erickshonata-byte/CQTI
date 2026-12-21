@@ -205,7 +205,7 @@ class _HeldRisk:
             self.win = np.expm1(cs[horizon:] - cs[:-horizon])     # rolling horizon-day returns
         else:
             self.win = None
-        self.shocks = np.array([[sc.get(asset_class.get(s, ""), 0.0) for s in self.held]
+        self.shocks = np.array([[stress.shock(sc, s, asset_class) for s in self.held]
                                 for sc in stress.HYPOTHETICAL_SCENARIOS.values()]).reshape(-1, k)
 
     def _v(self, w: pd.Series) -> np.ndarray:

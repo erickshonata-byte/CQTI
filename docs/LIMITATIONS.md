@@ -5,10 +5,16 @@ CQTI is **not production-ready**. It is a tested research and simulation platfor
 ## Data
 - **Single source.** yfinance is unofficial, has no service guarantee, and is licensed for personal research only.
 - **Survivorship bias.** Universes contain only symbols listed today, and delisted securities are unavailable. The 5-stock factor universe also has **hindsight bias**: its names were chosen knowing their success.
-- **No point-in-time data.** There are no vintages, fundamentals or index-membership history. Adjusted closes are back-adjusted with Yahoo's undocumented method.
+- **No point-in-time data.** There are no vintages or index-membership history. Adjusted closes are back-adjusted with Yahoo's undocumented method.
   - Price-ratio signals are unaffected, but adjusted price *levels* embed later dividends.
 - **Approximate calendar.** The exchange calendar is built from pandas rules and does not model ad-hoc closures or early closes.
 - **Daily bars only.** No intraday data and no quotes.
+- **Fundamentals are restated and undated.** Yahoo gives about four annual periods, as restated, with no filing dates. Availability is assumed to be period end + 90 days. This is fine for a current view but not for backtesting fundamental signals.
+- **Macro regime uses market proxies only** (yields, ETF ratios, VIX). It contains no official growth, inflation or policy data. Its labels are descriptive and have not been tested for predictive value.
+
+## Valuation
+- **DCF values depend heavily on assumptions.** The 5% equity premium, 2.5% terminal growth, growth bounds and scenario shifts in `config/cqti.yaml` are judgements, not estimates.
+- **Peer multiples use five companies from different sectors**, so they are descriptive only.
 
 ## Costs and execution
 - **Cost parameters are assumptions** (bps, impact k = 0.1, 50 bps/yr borrow, 0 cash rate). They are not calibrated against real spreads or fills.
@@ -21,15 +27,16 @@ CQTI is **not production-ready**. It is a tested research and simulation platfor
 - **Walk-forward windows are in bars.** `train_bars: 756` / `test_bars: 126` are ≈3 years / 6 months on the 252-day equity calendar but ≈2.07 years / 4.1 months on the 7-day crypto calendar.
 - **The OOS period (2021+) was known to the designer.** It is not a genuinely blind holdout. Paper trading forward from today is the first truly unseen test.
 - **Walk-forward ignores variant-switching costs**, and simulates each variant on the full sample.
-- **Missing validation methods:** no purged/embargoed cross-validation and no block-bootstrap confidence intervals in reports.
+- **Missing validation methods:** no purged/embargoed cross-validation and no block-bootstrap confidence intervals in single-strategy reports.
 - **No pre-registered criteria.** Hypotheses in `research/` do not yet record success criteria before testing.
 
 ## Risk and portfolio
 - **No approved risk limits.** All gated outcomes are VETO. The example template values are uncalibrated.
 - **Hypothetical stress shocks** are fixed assumptions in `risk/stress.py`, and the historical stress uses only the trailing risk window.
-- **No portfolio-level backtest.** There is no multi-strategy backtest combining strategy targets with an allocation; allocation functions exist and are tested, but are not wired into the CLI.
+- **Portfolio backtest.** Construction caps and the 10% volatility target are conventional choices, and targets are not re-optimized for turnover. Cash earns 0%, which penalizes low-exposure portfolios against buy-and-hold.
+- **Paper accounts are only as good as their timing.** An order logged after its fill bar opened is marked `late`: it is a replay, not a forward test. If the vendor revises a stored close, the ledger stops until it is reviewed.
 - **The risk engine reviews every bar.** After the audit optimization a gated run takes about 38 s on 8 ETFs over 17 years; large universes will need vectorization.
-- **No forecasting module.** `models/` is empty: there is no GARCH or forecasting module beyond EWMA.
+- **Forecasting has no proven skill.** 0 of 36 tests passed. Only the price ranges are usable. See the section below.
 
 ## Environment
 - **Dependencies are not pinned.** `pytest` is absent; the suite uses `unittest`. R 4.4.2 has 165 packages but not the econometrics ones (sandwich, rugarch, urca, tseries, plm, fixest, vars, MSwM, arrow, duckdb), and is not on PATH. Stata 18 is not configured.
@@ -39,6 +46,63 @@ CQTI is **not production-ready**. It is a tested research and simulation platfor
 2. **Pre-registration.** A pre-registration template in `research/` and a project-wide trial register feeding the deflated Sharpe and SPA.
 3. **Paper-trading evaluation.** Start paper accounts now for the candidate strategies, with an evaluation period defined in advance.
 4. **Better data.** A licensed, survivorship-free, point-in-time data source with quotes, to calibrate costs.
-5. **Portfolio backtest.** A multi-strategy portfolio backtest using trailing allocation, gated by the risk engine.
-6. **More validation methods.** Purged cross-validation, block-bootstrap CIs in reports, and regime-conditional analysis.
-7. **A maintained exchange calendar.** This is a dependency and needs approval.
+5. **More validation methods.** Purged cross-validation, block-bootstrap CIs in single-strategy reports, and regime-conditional analysis.
+6. **A maintained exchange calendar.** This is a dependency and needs approval.
+
+## Market intelligence report (2026-12-18)
+
+- Scenario probabilities use price history only. They were well calibrated in a historical replay, but their gain over
+  average frequencies is small (about 2-3%), and only gold and WTI showed it on every starting day. The others are
+  labelled Low. There is no live track record yet. The method gives no view on direction.
+- The "every starting day" rule was added on 2026-12-18 after one replay gave the 10-year yield a different label from
+  day to day. It can only lower a label or block a forecast.
+- Risk impact weights, warning cut-offs and stance votes are assumptions, not estimates.
+- Consensus, ISM, CME probabilities, ETF flows and China data are typed in from cited pages. FRED shows latest revised
+  values, not first releases, and sometimes stops answering; saved copies up to 48 hours old are then used and disclosed.
+
+## Signal study on the dashboard (2026-12-18)
+
+- Status: PROTOTYPE. First run: 0 of 45 signal tests passed the rules in `research/signal_insights/PREREGISTRATION.md`.
+- The assets were chosen today, and some are known winners. The period from 2021 was used in earlier CQTI work.
+- The tests are correlated across assets and signals. Benjamini-Hochberg handles positive dependence, not every kind.
+- GARCH is a small in-house fit (normal likelihood, variance targeting). It is tested on synthetic data only, not
+  against a library, because `arch` and `rugarch` are not installed.
+- The turbulence state switches often (about a week on average for US stocks), so it describes risk more than it forecasts it.
+- Position size and stop distance are arithmetic for one asset alone. They ignore the rest of a portfolio.
+
+## Companies and stress tests (2026-12-18)
+
+- Beta is shrunk toward 1 (two thirds raw, one third 1), because raw betas of 0.2 to 0.3 gave values far too high. The raw-beta value is still shown.
+- A reported interest cost below the risk-free rate is raised to it. Financial health is not tested for banks: capital ratios are missing.
+- Annual statements cover three to five years. Each company lists what weakens its value. Values are not price targets.
+- Bond, gold, oil and dollar funds are now stressed by what they hold, plus a rate shock of about one point. Shock sizes are
+  assumptions, and no limit was changed. Earlier stress figures for these funds treated them as stocks.
+
+## Research desk (2026-12-19)
+
+- **Flows:** fund flows cover State Street funds only. Bitcoin and Ethereum fund flows are typed in from press reports. Market-wide flows
+  and exchange reserves have no free source that we trust.
+- **Positions:** futures positions are three days old when published. Dealer gamma rests on an assumption about who sold the options.
+- **Breadth:** uses today's S&P 500 members, so its history is survivorship-biased. Share counts are current ones.
+- **Regimes:** four rules were tested on US stocks from 2019. None helped with any certainty. They describe risk, not direction.
+  The fit of the Markov model can stop before it fully converges. On 2026-12-19 a full fit changed today's probabilities by about one
+  point and no state.
+- **Simulations:** assume no average gain and volatility that fades slowly. Three-month ranges for Bitcoin held about 75% to 78% of the time
+  instead of 90%, so they are too narrow.
+- **Stress tests:** shock sizes are assumptions, and effects use sensitivities from normal weeks. A real crisis can be worse.
+- **Attribution:** describes a simulated portfolio. Currency and volatility control are not split out, because the data were not recorded.
+- **Theses, geopolitics and the nine answers** are judgement. No probability is given for political events.
+- **Not shown:** insider trades, buybacks, economic surprise indexes, and any figure whose source refused the request that day.
+
+## Forecasts and decisions (2026-12-18)
+
+- Status: PROTOTYPE. No model beat the base rate in its test, so every decision is WAIT. Details: `research/forecasting/RESULTS.md`.
+- Trigger, target and invalidation levels are arithmetic for a long position. They have not been tested as a trading rule.
+- Chances of target before stop use daily closes. A price can touch a level within the day without counting.
+- HOLD only means that no tested model argues for selling. CQTI does not know what the owner holds.
+- The live record has no outcomes yet. Every accuracy figure on the page comes from a replay of past data.
+- Macro inputs are latest revisions, not first releases. Economic surprises are not modelled.
+- Live TradingView charts are display only. TradingView's terms do not allow its data to be stored or used by models, and stock and
+  fund data in the free chart are delayed. Indices are shown through CFDs and the 10-year yield through the IEF fund.
+- ISM dates follow the usual release rule and are marked as expected.
+- FRED is slow at times. If it fails for more than 48 hours, the macro models run without the missing series.

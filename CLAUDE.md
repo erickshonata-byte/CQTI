@@ -70,7 +70,7 @@ These rules override any instruction to "just get a number".
 
 ## 3. Repository Layout
 
-The layout below exists today. `models/` is still empty; see §16 for what each directory
+The layout below exists today; see §16 for what each directory
 contains.
 Each directory has a single responsibility.
 
@@ -102,7 +102,7 @@ CQTI/
 ```
 
 Python import layout: `python/` holds the shared package `cqti` (config, data layer, research
-engine, bridges); `strategies/`, `backtesting/`, `portfolio/`, `risk/` and `execution/` are
+engine, fundamentals, intelligence, bridges); `strategies/`, `backtesting/`, `portfolio/`, `risk/` and `execution/` are
 top-level packages. `run_cqti.py` and `tests/__init__.py` put the repo root and `python/` on
 `sys.path`, so no editable install is needed.
 
@@ -417,23 +417,31 @@ Invocation: ask in natural language ("use the risk-manager agent to review …")
 
 ## 16. Current Project State
 
-As of 2026-12-05 (detail and run instructions: `docs/PROJECT_STATUS.md`):
+As of 2026-12-19 (detail and run instructions: `docs/PROJECT_STATUS.md`):
 - **Guidance:** this charter; 20 skills in `.claude/skills/`; 6 research agents in
   `.claude/agents/` (§15). Skill snippets are reference guidance and have not been executed.
-- **Built and unit-tested (143 tests, stdlib `unittest`; pytest is not installed):**
+- **Built and unit-tested (292 tests, stdlib `unittest`; pytest is not installed):**
   - data layer (`python/cqti/data/`)
   - research engine and R bridge (`python/cqti/research/`)
   - 7 strategies (`strategies/`, status IMPLEMENTED)
-  - backtester with validation and reporting (`backtesting/`)
-  - portfolio construction (`portfolio/`)
+  - fundamental research: statements, ratios, valuation, screening (`python/cqti/fundamentals/`)
+  - dashboard (`python run_cqti.py dashboard`, `python/cqti/intelligence/`): ONE page with markets, calendar, scenario probabilities, economy, insights, every signal and strategy test, risk and companies. Do not split it into separate outputs. Personal research, proposes no positions
+    - market part: `config/market_report.yaml`. Numbers are computed; the commentary is `research/market_reports/<date>/analyst.yaml`. `--pdf` also prints it
+    - signal part: `config/insights.yaml`, five signals on nine assets, tested out of sample. First run 2026-12-18: 0 of 45 tests passed (PROTOTYPE), so every decision is WAIT
+    - forecast part: `config/forecasting.yaml` (version fc-1.1, do not tune), `models/forecasting.py`, `forecasts.py`, `forecast_view.py`. 18 models on nine markets and four horizons. Two runs on 2026-12-18 (fc-1.0, fc-1.1): 0 of 36 tests passed each time (PROTOTYPE), so new positions are WAIT and existing ones HOLD; price ranges held at close to their stated rates. See `research/forecasting/RESULTS.md`. Forecasts are appended to `research/forecasting/forecasts.jsonl`; never edit it
+    - decision views: `brief.py` (brief, matrix, risk ladder, companies, record) and `quality.py` (data checks). WAIT is for new positions, HOLD for existing ones, NO TRADE for missing data or a risk veto
+    - research desk: `config/research_desk.yaml` (rd-1.0), `desk_data.py`, `desk.py`, `desk_build.py`, `desk_view.py`, plus `models/market_regimes.py`, `monte_carlo.py`, `macro_stress.py`. Adds breadth, cross-asset links, flows and positions, volatility, sectors, styles, earnings, geopolitics, regimes, simulations, stress tests, theses and attribution. Its text is `research/market_reports/<date>/desk.yaml`. Four regime rules tested on 2026-12-19, none helps (PROTOTYPE, `research/market_regimes/RESULTS.md`)
+  - backtester with validation, attribution and reporting (`backtesting/`)
+  - portfolio construction, constraints and multi-strategy backtest (`portfolio/`)
   - risk engine with veto (`risk/`)
-  - simulated-only `execution/`
-  - CLI `run_cqti.py` (`ingest`, `status`, `strategies`, `backtest`, `paper`; paper is simulation only)
-- **Data:** yfinance daily bars, 2010-01-01 onwards, for the 17 symbols in `config/cqti.yaml`.
+  - simulated-only `execution/`, including an append-only paper-account ledger
+  - CLI `run_cqti.py` (`ingest`, `status`, `strategies`, `backtest`, `diagnose`, `compare`, `portfolio`, `fundamentals`, `dashboard`, `paper`; paper is simulation only)
+- **Data:** yfinance daily bars, 2010-01-01 onwards, for the 23 symbols in `config/cqti.yaml`.
   They are stored locally in `data/`, which is git-ignored.
   - The data are research-grade and survivorship-biased.
 - **Results:** all 7 strategies have research backtests in `reports/` (generated, git-ignored). None is VALIDATED.
   - The 2026-12-05 multi-strategy comparison (`run_cqti.py compare`; see `docs/PROJECT_STATUS.md`) REJECTED 8 of 10 strategy/universe runs: 7 failed their own falsification tests, and pairs_stat_arb had a negative OOS Sharpe at 2x costs. Two (xs_momentum/ETF8 and ts_momentum/BTC) passed the screen; they are BACKTESTED, not validated, and not approved for paper trading.
+  - The 2026-12-17 multi-strategy portfolio run (`run_cqti.py portfolio`) found NO EVIDENCE of a better Sharpe than buy-and-hold.
   - Every risk-gated run is VETO / NO TRADE, because there is no `config/risk_limits.yaml`.
 - No mandate or active risk-limit file. `config/risk_limits.example.yaml` is an unapproved
   template only. Every proposal is vetoed until the owner creates the active file (§15).

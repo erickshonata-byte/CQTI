@@ -48,6 +48,7 @@ class BacktestResult:
     pnl: pd.DataFrame              # per-symbol P&L per day (before costs)
     trade_costs: pd.DataFrame      # per-symbol transaction costs per day
     risk_log: pd.DataFrame
+    asset_returns: pd.DataFrame    # close-to-last-mark returns behind `pnl` (attribution)
     meta: dict[str, Any] = field(default_factory=dict)
 
 
@@ -85,6 +86,7 @@ def run_backtest(target_weights: pd.DataFrame, close: pd.DataFrame, open_: pd.Da
     trades = np.zeros((n, k))
     tcost = np.zeros((n, k))
     pnl = np.zeros((n, k))
+    aret = np.full((n, k), np.nan)
     costs = np.zeros(n)
     turnover = np.zeros(n)
     pending: np.ndarray | None = None
@@ -95,6 +97,7 @@ def run_backtest(target_weights: pd.DataFrame, close: pd.DataFrame, open_: pd.Da
     for i in range(n):
         o, c = O[i], C[i]
         has_o, has_c = np.isfinite(o), np.isfinite(c)
+        mark0 = last_px
         # 1) overnight move to the open
         ok = has_o & np.isfinite(last_px)
         g = np.where(ok, o / np.where(ok, last_px, 1.0), 1.0)
@@ -127,6 +130,7 @@ def run_backtest(target_weights: pd.DataFrame, close: pd.DataFrame, open_: pd.Da
         pos = pos * g
         stale_marks += int(np.sum((pos != 0) & ~has_c))
         last_px = np.where(has_c, c, last_px)
+        aret[i] = last_px / mark0 - 1.0
         ended = (last_valid == i) & (i < n - 1) & (pos != 0)
         if ended.any():  # data ends (delisting / end of coverage): exit at last close
             ex = np.where(ended, -pos, 0.0)
@@ -174,6 +178,7 @@ def run_backtest(target_weights: pd.DataFrame, close: pd.DataFrame, open_: pd.Da
         pnl=mk(pnl), trade_costs=mk(tcost),
         risk_log=pd.DataFrame(risk_rows, columns=["ts", "action", "proposed_gross",
                                                   "approved_gross", "reasons"]),
+        asset_returns=mk(aret),
         meta={"initial_capital": initial_capital, "ppy": ppy, "execution": "next_open",
               "stale_marks": stale_marks, "partial_fills": partial_fills, "forced_exits": forced_exits,
               "blocked_trades_no_open": blocked_trades, "cost_multiplier": cost_model.multiplier,

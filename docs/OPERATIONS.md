@@ -72,6 +72,10 @@ python run_cqti.py paper --strategy ts_momentum
   - the proposed weights, the approved weights for the next open, and the holdings at the close
   - the simulated NAV since the start
   - a data snapshot hash for each symbol
+- Advances the simulated account in `ledger/`: yesterday's orders fill at the next open with costs, dividends and splits are applied, and new orders are logged after risk review.
+  - `orders.csv`, `fills.csv`, `nav.csv` and `journal.csv` (closed trades) are append-only. `state.json` holds current positions.
+  - Orders logged after their fill bar had opened are marked `late`. Exclude them when judging forward performance.
+  - The run stops if the files do not reconcile, or if the vendor changed a close already used. Nothing is written in that case.
 - Writes `latest.json` with metrics since the start.
 
 **Rules:**

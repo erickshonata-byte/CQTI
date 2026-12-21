@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -98,6 +99,12 @@ def frame_hash(df: pd.DataFrame | pd.Series) -> str:
     return hashlib.sha256(h.tobytes()).hexdigest()
 
 
+@lru_cache(1)
+def _git() -> dict[str, Any]:
+    """Repository state, read once per process: one run has one code version."""
+    return {"git_commit": git_commit(), "git_dirty": git_dirty()}
+
+
 def make_trial(*, source: str, strategy: str, universe, params: dict[str, Any], segment: str,
                date_range, benchmark: str | None, hypothesis: str,
                test_results: dict[str, Any] | None, metrics: dict[str, Any],
@@ -111,7 +118,7 @@ def make_trial(*, source: str, strategy: str, universe, params: dict[str, Any], 
            "date_range": list(date_range) if date_range else None, "benchmark": benchmark,
            "hypothesis": hypothesis, "test_results": test_results or {},
            "classification": classification, "metrics": metrics, "note": note,
-           "provenance": {"git_commit": git_commit(), "git_dirty": git_dirty(),
+           "provenance": {**_git(),
                           "config_hash": config_hash(cfg) if cfg is not None else None,
                           "data_hash": data_hash}}
     rec = _clean(rec)

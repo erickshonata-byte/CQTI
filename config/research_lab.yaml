@@ -1,0 +1,130 @@
+# Allocation, strategy laboratory, contagion, valuation and thesis monitoring for the dashboard.
+# Every rule below was fixed on 2026-12-21, before the first run. Nothing here is a risk limit, and nothing here is traded.
+version: rl-1.0
+cost_bps: 4.0            # per side for liquid funds: commission 1, half spread 1, slippage 2 (config/cqti.yaml)
+execution_lag: 2         # decided at close t, traded at close t+1, first return earned over t+1 to t+2
+split: "2017-01-01"      # results are shown before and after this date
+bootstrap: {n: 2000, block: 21, seed: 20261221}
+pass:                    # a rule is Supported only if every line holds. Otherwise it is Not supported.
+  sharpe_gap_low: 0.0    # lower end of the 95% interval of the Sharpe gap to the benchmark, at double costs
+  min_dsr: 0.95          # deflated Sharpe ratio, counting every variant below
+  both_halves: true      # better than the benchmark before and after the split date
+  neighbours: 1.0        # share of parameter settings that beat the benchmark
+
+allocation:
+  assets: {SPY: US stocks, VGK: European stocks, EEM: Emerging markets, IEF: Medium Treasuries, TLT: Long Treasuries, LQD: Investment-grade bonds, HYG: High-yield bonds, GLD: Gold}
+  groups: {SPY: Stocks, VGK: Stocks, EEM: Stocks, IEF: Treasuries, TLT: Treasuries, LQD: Credit, HYG: Credit, GLD: Gold, BTC-USD: Crypto}
+  start: "2008-06-01"    # first month with a year of high-yield prices
+  window: 252
+  max_weight: 0.40       # for minimum variance only
+  benchmark: 60/40
+  mixes:
+    60/40: {kind: fixed, style: Strategic, weights: {SPY: 0.6, IEF: 0.4}}
+    Equal weight: {kind: equal, style: Strategic}
+    All-weather style: {kind: fixed, style: Strategic, weights: {SPY: 0.30, TLT: 0.40, IEF: 0.15, GLD: 0.15}}
+    Inverse volatility: {kind: inverse_vol, style: Risk-based}
+    Risk parity: {kind: risk_parity, style: Risk-based}
+    Minimum variance: {kind: min_var, style: Risk-based}
+    Trend-filtered risk parity: {kind: trend_parity, style: Tactical}        # an asset below its 200-day average is replaced by cash
+    Regime switch: {kind: regime, style: Tactical, weights: {SPY: 0.6, IEF: 0.4}, bear: {SPY: 0.2, IEF: 0.5, GLD: 0.1}}   # bear label of the trend rule
+
+lab:
+  basket: [SPY, QQQ, IWM, VGK, EEM, EWJ, IEF, TLT, LQD, HYG, GLD, USO]
+  styles: [VLUE, MTUM, QUAL, IWM, USMV, IWF, VYM]
+  start: "2008-06-01"
+  styles_start: "2014-09-01"
+  train_years: 5
+  target_vol: 0.10
+  strategies:             # default first. The grid is for the robustness check and the walk-forward choice, never for picking the headline.
+    Momentum: {kind: momentum, grid: [252, 126, 189, 315], text: "Hold the four assets with the best return over the past year, without the latest month. Monthly."}
+    Trend following: {kind: trend, grid: [200, 100, 150, 250], text: "Hold each asset only while it trades above its 200-day average."}
+    Breakout: {kind: breakout, grid: [55, 20, 40, 100], text: "Buy a 55-day high. Leave at a low of half that length."}
+    Mean reversion: {kind: reversion, grid: [2.0, 1.5, 1.75, 2.5], text: "Buy two standard deviations below the 20-day average, in assets above their 200-day average. Leave at the average or after ten days."}
+    Volatility targeting: {kind: vol_target, grid: [21, 42, 63, 126], text: "Hold the whole basket. Reduce it when volatility is above 10% a year. No leverage."}
+    Factor rotation: {kind: factor, grid: [126, 63, 189, 252], text: "Hold the three investment styles with the best return over six months. Monthly."}
+    Regime-conditioned: {kind: regime, grid: [0.0, 0.25, 0.5, 0.75], text: "Hold the basket, but move to cash while the trend rule calls US stocks a bear market."}
+  combination: [Momentum, Trend following, Breakout, Mean reversion]      # tested against its best member, not assumed to help
+
+contagion:
+  assets: {SPY: US stocks, VGK: Europe, EEM: Emerging mkts, EWJ: Japan, HYG: High yield, IEF: Treasuries, GLD: Gold, UUP: Dollar, USO: Oil, BTC-USD: Bitcoin}
+  days: 2520
+  tail: 0.05
+  spillover: {window: 252, horizon: 10, step: 21, history_days: 2520}
+
+valuation:
+  since: "1990-01-01"
+  assumed_erp: [0.04, 0.05, 0.06]   # required return above the 10-year yield
+  payout: 0.75                      # dividends plus buybacks as a share of profit, an assumption
+  years: 10                         # years of above-normal growth before growth fades to the long-run rate
+  ledger: research/valuation/history.jsonl
+
+disagreement:
+  cut: 0.01               # a model must differ from the base rate by one point to count as a view
+  hold: 21                # days, for the test of whether disagreement or a combination says anything
+  test_start: "2021-01-01"
+  families:               # models of the frozen forecasting study (fc-1.1), grouped. Their one-week chances of a rise are used as published.
+    Momentum: [momentum, persistence]
+    Technical: [ma_trend, breakout]
+    Mean reversion: [zscore, bollinger, rsi, reversal]
+    Regime: [markov, ens_regime]
+    Macro: [macro]
+    Statistical: [logistic, ridge, boosting]
+
+theses:                   # what each thesis depends on. good: +1 means a rise helps the thesis. step: the smallest change that counts.
+  ledger: research/theses/history.jsonl
+  strong: 2               # net evidence that counts as strengthened or weakened
+  monitors:
+    US stocks:
+      - {key: core_pce_yoy, name: Core PCE inflation, group: Macro, good: -1, step: 0.1, dec: 1, unit: "%"}
+      - {key: hy_spread, name: High-yield spread, group: Risk, good: -1, step: 0.2, dec: 2, unit: "%"}
+      - {key: rev_net, name: Estimates raised minus cut, group: Earnings, good: 1, step: 5.0, dec: 0, unit: "%"}
+      - {key: pe_spx, name: Price to expected profit, group: Valuation, good: -1, step: 1.0, dec: 1, unit: x}
+      - {key: gap_spx, name: Distance from 200-day average, group: Price, good: 1, step: 2.0, dec: 1, unit: "%"}
+      - {key: br200, name: Stocks above 200-day average, group: Price, good: 1, step: 5.0, dec: 0, unit: "%"}
+      - {key: turb_spx, name: Chance of the turbulent state, group: Regime, good: -1, step: 15.0, dec: 0, unit: "%"}
+      - {key: vix, name: VIX, group: Risk, good: -1, step: 3.0, dec: 1, unit: ""}
+    US Treasuries:
+      - {key: real10, name: 10-year real yield, group: Valuation, good: 1, step: 0.15, dec: 2, unit: "%"}
+      - {key: breakeven, name: Expected inflation, group: Macro, good: -1, step: 0.1, dec: 2, unit: "%"}
+      - {key: core_pce_yoy, name: Core PCE inflation, group: Macro, good: -1, step: 0.1, dec: 1, unit: "%"}
+      - {key: y2, name: 2-year yield, group: Macro, good: -1, step: 0.15, dec: 2, unit: "%"}
+      - {key: gap_ief, name: Bond fund against 200-day average, group: Price, good: 1, step: 1.0, dec: 1, unit: "%"}
+      - {key: claims, name: Jobless claims, group: Macro, good: 1, step: 15.0, dec: 0, unit: k}
+      - {key: link_stock_yield, name: Link between stocks and yields, group: Risk, good: 1, step: 0.2, dec: 2, unit: ""}
+    Technology and chips:
+      - {key: rev_tech, name: Estimates raised minus cut, group: Earnings, good: 1, step: 10.0, dec: 0, unit: "%"}
+      - {key: pe_xlk, name: Price to expected profit, group: Valuation, good: -1, step: 1.0, dec: 1, unit: x}
+      - {key: rs_xlk, name: Three months against the index, group: Price, good: 1, step: 2.0, dec: 1, unit: "%"}
+      - {key: gap_ndx, name: Distance from 200-day average, group: Price, good: 1, step: 2.0, dec: 1, unit: "%"}
+      - {key: real10, name: 10-year real yield, group: Macro, good: -1, step: 0.15, dec: 2, unit: "%"}
+      - {key: vix, name: VIX, group: Risk, good: -1, step: 3.0, dec: 1, unit: ""}
+    Nvidia:
+      - {key: co_nvda_rev90, name: Profit estimate over 90 days, group: Earnings, good: 1, step: 2.0, dec: 1, unit: "%"}
+      - {key: co_nvda_pe, name: Price to expected profit, group: Valuation, good: -1, step: 1.5, dec: 1, unit: x}
+      - {key: co_nvda_margin, name: Operating margin, group: Earnings, good: 1, step: 2.0, dec: 0, unit: "%"}
+      - {key: rs_nvda, name: Three months against the index, group: Price, good: 1, step: 3.0, dec: 1, unit: "%"}
+      - {key: rs_smh, name: Chip fund against the index, group: Price, good: 1, step: 3.0, dec: 1, unit: "%"}
+    Defensive sectors:
+      - {key: rs_def, name: Three months against the index, group: Price, good: 1, step: 1.5, dec: 1, unit: "%"}
+      - {key: pe_xlp, name: Staples price to expected profit, group: Valuation, good: -1, step: 1.0, dec: 1, unit: x}
+      - {key: y10, name: 10-year yield, group: Macro, good: -1, step: 0.15, dec: 2, unit: "%"}
+      - {key: gdpnow, name: Growth estimate, group: Macro, good: -1, step: 0.5, dec: 1, unit: "%"}
+      - {key: turb_spx, name: Chance of the turbulent state, group: Regime, good: 1, step: 15.0, dec: 0, unit: "%"}
+    Gold:
+      - {key: real10, name: 10-year real yield, group: Macro, good: -1, step: 0.15, dec: 2, unit: "%"}
+      - {key: dxy, name: Dollar index, group: Macro, good: -1, step: 1.5, dec: 1, unit: ""}
+      - {key: gap_gold, name: Distance from 200-day average, group: Price, good: 1, step: 2.0, dec: 1, unit: "%"}
+      - {key: turb_gold, name: Chance of the turbulent state, group: Regime, good: -1, step: 15.0, dec: 0, unit: "%"}
+      - {key: fl_gld_m1, name: Four-week flow, group: Risk, good: 1, step: 1.0, dec: 1, unit: bn}
+    Oil:
+      - {key: gap_wti, name: Distance from 200-day average, group: Price, good: 1, step: 4.0, dec: 1, unit: "%"}
+      - {key: cot_oil, name: Fund position, group: Risk, good: 1, step: 2.0, dec: 1, unit: "%"}
+      - {key: gdpnow, name: Growth estimate, group: Macro, good: 1, step: 0.5, dec: 1, unit: "%"}
+      - {key: dxy, name: Dollar index, group: Macro, good: -1, step: 1.5, dec: 1, unit: ""}
+    Bitcoin:
+      - {key: gap_btc, name: Distance from 200-day average, group: Price, good: 1, step: 4.0, dec: 1, unit: "%"}
+      - {key: stable_m1, name: Stablecoins over 30 days, group: Macro, good: 1, step: 2.0, dec: 1, unit: bn}
+      - {key: fund_btc, name: Cost of futures positions, group: Risk, good: -1, step: 5.0, dec: 1, unit: "%"}
+      - {key: iv_bitcoin, name: Option volatility, group: Risk, good: -1, step: 5.0, dec: 0, unit: "%"}
+      - {key: turb_btc, name: Chance of the turbulent state, group: Regime, good: -1, step: 15.0, dec: 0, unit: "%"}
+      - {key: real10, name: 10-year real yield, group: Macro, good: -1, step: 0.15, dec: 2, unit: "%"}

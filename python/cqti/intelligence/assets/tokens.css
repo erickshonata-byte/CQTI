@@ -1,0 +1,7 @@
+/* Design tokens. Every colour, font and radius on the page comes from here. Dark is the default; light is a choice in Settings. */
+:root{color-scheme:dark;--page:#101820;--side:#16212B;--card:#1C2935;--line:#2B3945;--ink:#F3F4F6;--ink2:#9CA3AF;--accent:#D5B36A;--up:#45B58A;--down:#D46A72;--neutral:#8995A3;
+--axis:#465663;--soft:#22303D;--mid:#526270;--s1:#D5B36A;--s2:#4F93D6;--s3:#E08FB0;--hot:#D98A5B;--upbg:69,181,138;--downbg:212,106,114;--warn:#D5B36A;--warnbg:rgba(213,179,106,.13);--onfill:#101820;--shadow:0 10px 30px rgba(0,0,0,.35);
+--sans:Inter,"Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono","Cascadia Mono",Consolas,monospace;--r:6px;--pad:24px;--row:8px;--surf:var(--page);--grey:var(--ink2)}
+:root[data-theme=light]{color-scheme:light;--page:#F6F7F8;--side:#FFFFFF;--card:#FFFFFF;--line:#DCE1E6;--ink:#16212B;--ink2:#586673;--accent:#7F5F0C;--up:#1B7A57;--down:#B23C47;--neutral:#6B7885;
+--axis:#AEB9C3;--soft:#EDF0F3;--mid:#BEC7CF;--s1:#96700F;--s2:#2468B0;--s3:#A8447F;--hot:#B4602B;--upbg:27,140,98;--downbg:200,70,80;--warn:#7F5F0C;--warnbg:#F6EEDB;--onfill:#FFFFFF;--shadow:0 10px 30px rgba(20,33,43,.14)}
+:root[data-density=compact]{--pad:16px;--row:5px}

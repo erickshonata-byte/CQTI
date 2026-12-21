@@ -102,6 +102,25 @@ class TestMeasuresStress(unittest.TestCase):
         rep = stress.stress_report(w, state()["asset_returns"], AC, 252)
         self.assertGreater(rep["hist_worst_5d"], 0)
 
+    def test_stress_uses_what_a_fund_holds(self):
+        ac = dict.fromkeys(("SPY", "IEF", "GLD", "UUP"), "etf")
+        loss = lambda s: stress.hypothetical_losses(pd.Series({s: 1.0}), ac)
+        self.assertAlmostEqual(loss("SPY")["equity_crash"], .15)
+        self.assertEqual(loss("IEF")["equity_crash"], 0)             # a bond fund is not a stock fund, and gets no credit as a hedge
+        self.assertAlmostEqual(loss("IEF")["rate_shock"], .07)
+        self.assertLess(loss("GLD")["equity_crash"], loss("SPY")["equity_crash"])
+        self.assertTrue(all(g in sc for sc in stress.HYPOTHETICAL_SCENARIOS.values() for g in stress.EXPOSURE.values()))
+
+    def test_correlation_exposure(self):
+        x = np.random.default_rng(0).normal(0, .01, 2000)
+        R = pd.DataFrame({"A": x, "B": x, "C": np.random.default_rng(1).normal(0, .01, 2000)})
+        same = stress.correlation_exposure(pd.Series({"A": .5, "B": .5}), R, 252)
+        mix = stress.correlation_exposure(pd.Series({"A": .5, "C": .5}), R, 252)
+        self.assertAlmostEqual(same["vol"], same["vol_one"])
+        self.assertAlmostEqual(same["adjusted_gross"], 1)
+        self.assertAlmostEqual(mix["adjusted_gross"], .5 ** .5, delta=.03)
+        self.assertAlmostEqual(sum(mix["share"].values()), 1)
+
 
 class TestRiskEngine(unittest.TestCase):
     def test_no_limits_file_vetoes(self):

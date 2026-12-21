@@ -1,0 +1,31 @@
+# Quant insights dashboard (`python run_cqti.py dashboard`). Everything below was fixed on
+# 2026-12-18 before the first evaluation and is not tuned. See research/signal_insights/PREREGISTRATION.md.
+assets:                 # traded instruments only, so every rule can be costed
+  SPY: {name: S&P 500, class: etf, dec: 2}
+  QQQ: {name: Nasdaq 100, class: etf, dec: 2}
+  SMH: {name: Semiconductors, class: etf, dec: 2}
+  XLE: {name: Energy stocks, class: etf, dec: 2}
+  IEF: {name: US Treasuries 7-10y, class: etf, dec: 2}
+  GLD: {name: Gold, class: etf, dec: 2}
+  UUP: {name: US dollar, class: etf, dec: 2}
+  BTC-USD: {name: Bitcoin, class: crypto, dec: 0}
+  ETH-USD: {name: Ethereum, class: crypto, dec: 0}
+signals:                # parameters are the conventions stated in the skills and existing strategies
+  trend: {fast: 50, slow: 200}                       # bars
+  momentum: {months: 12, skip_months: 1, vol_bars: 60, min_t: 1.0}
+  breakout: {entry: 55, exit: 20}                    # bars
+  stretch: {window: 20, entry_z: 2.0, exit_z: 0.5, max_hold: 10}
+  relative: {top: 0.333, min_names: 6}               # rank of 12-1 momentum divided by volatility
+horizon_days: {trend: 21, momentum: 21, breakout: 21, relative: 21, stretch: 5}   # ETF bars
+crypto_horizon_days: {trend: 30, momentum: 30, breakout: 30, relative: 30, stretch: 7}
+test:
+  oos_start: "2021-01-01"
+  fdr_q: 0.10            # Benjamini-Hochberg across all signal x asset tests
+  weak_p: 0.10           # one-sided
+  min_episodes: 10       # separate runs of a non-zero signal in the test period
+  cost_multiplier: 2.0
+volatility: {ewma_lambda: 0.94, rolling: 21, burn_in: 252, regime_window_years: 5, low: 0.2, high: 0.8}
+var: {window: 1000, min_window: 500, var_level: 0.95, es_level: 0.975}
+sizing: {target_vol: 0.10, atr_bars: 14, stop_atr: 2.5}
+regime: {ma: 200, ts_bars: 63, ts_c: 0.5, bull_dd: 0.10, bear_dd: 0.10}
+correlation_bars: 63

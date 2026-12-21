@@ -67,7 +67,22 @@ data/cqti.duckdb : VIEW ohlcv  (read from Python, R via duckdb/arrow, Stata via 
 | Adjustments | Requested with `auto_adjust=False`, so raw OHLC and `adj_close` are both stored. Yahoo's adjustment method is not fully documented. `adj_close` adjusts for splits and dividends; raw OHLC are split-adjusted by Yahoo. |
 | Corporate actions | `dividends` and `splits` are stored as reported. |
 | Crypto | 24/7, UTC day bars. Aggregated from venues Yahoo selects; not exchange-specific. |
+| Fundamentals | Annual statements, about four periods, as restated, no filing dates. Stored raw under `data/raw/`; availability = period end + an assumed lag. |
+| Treasury yields (`^TNX`, `^IRX`) | Quoted in percent. `^IRX` has 9 bars at or below zero, which validation quarantines. Not patched. |
 | Indices (`^GSPC`, `^VIX`) | Not directly tradable; use them as benchmarks or signals only. Volume may be zero or meaningless. |
+
+## Research desk sources (free, no key, stored locally)
+
+| Source | Used for | Note |
+|---|---|---|
+| State Street fund files | fund shares and value, so flows | one fund family; splits are removed |
+| Kenneth French data library | academic factors | published with a delay of weeks |
+| Deribit, OKX | implied volatility, funding, open futures | public market data only, no account |
+| DefiLlama | dollar stablecoins in circulation | aggregated by the site |
+| Office for National Statistics, Bank of England, ECB | UK and euro area figures | latest revisions |
+| FRED | US production, housing, debt, spreads | one request at a time; stops at the first refusal |
+| Wikipedia | S&P 500 member list | today's members only |
+| Yahoo Finance | member prices, options, analyst estimates | see above; personal research only |
 
 ## Not available yet (needs a licensed or alternative source)
 

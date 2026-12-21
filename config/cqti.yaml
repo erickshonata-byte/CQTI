@@ -22,8 +22,10 @@ data:
   # yfinance only returns currently listed tickers -> survivorship bias (docs/DATA_PROVIDERS.md).
   universe:
     equity: [AAPL, MSFT, JPM, XOM, JNJ]
-    etf: [SPY, QQQ, IWM, TLT, IEF, GLD, XLE, XLK]
-    index: ["^GSPC", "^VIX"]
+    # HYG, LQD, TIP, UUP and the Treasury yield indices ^TNX (10y) and ^IRX (13w) are
+    # market-implied macro proxies for `dashboard`; no strategy trades them.
+    etf: [SPY, QQQ, IWM, TLT, IEF, GLD, XLE, XLK, HYG, LQD, TIP, UUP]
+    index: ["^GSPC", "^VIX", "^TNX", "^IRX"]
     crypto: [BTC-USD, ETH-USD]
 
 validation:
@@ -44,6 +46,45 @@ research:
   trial_register: research/trials/register.jsonl
   # HAC (Newey-West) policy is fixed in code: cqti.research.stats.hac_ols (Bartlett kernel,
   # lag = floor(4*(n/100)^(2/9)) unless a test passes an explicit lag).
+
+# Fundamental research (`python run_cqti.py fundamentals`). Everything under `valuation` is an
+# ASSUMPTION printed in each report, not data and not a calibrated estimate.
+fundamentals:
+  provider: yfinance
+  # yfinance gives no filing dates. 90 days is the longest 10-K deadline (non-accelerated filers),
+  # so a period is never used before a US filer had to have reported it.
+  reporting_lag_days: 90
+  sector: {AAPL: technology, MSFT: technology, JPM: financial, XOM: energy, JNJ: healthcare}
+  # Weekly returns, OLS, then shrunk toward 1 (Blume): adjusted = 2/3 x raw + 1/3. A raw beta of 0.2 to 0.3 puts the cost of
+  # equity next to the risk-free rate and inflates every value. Added 2026-12-18; values at the raw beta are still reported.
+  beta: {benchmark: SPY, years: 5, min_weeks: 104, raw_weight: 0.6667}
+  min_peers: 3
+  valuation:
+    equity_risk_premium: 0.05       # within the range of common survey/implied estimates
+    risk_free_fallback: 0.04        # used only when ^TNX is not in the market layer
+    terminal_growth: 0.025          # below long-run nominal GDP growth
+    forecast_years: 10
+    growth_bounds: [-0.05, 0.15]    # clips historical revenue CAGR used as year-1 growth
+    scenario_growth_shift: 0.03
+    scenario_wacc_shift: 0.01
+    default_tax_rate: 0.21          # US federal statutory rate
+    default_cost_of_debt: 0.05
+    max_cost_of_debt: 0.15          # reported interest/debt above this is treated as unusable
+    min_wacc_spread: 0.02           # minimum WACC - terminal growth for a usable DCF
+  # Quality/valuation screen. A missing metric gives INSUFFICIENT DATA, never a pass or a fail.
+  # Thresholds are conventional round numbers set before looking at results.
+  screen:
+    - {metric: roe, op: ">=", value: 0.12, area: quality}
+    - {metric: net_margin, op: ">=", value: 0.08, area: quality}
+    - {metric: cash_conversion, op: ">=", value: 0.8, skip_financial: true, area: quality}
+    - {metric: net_debt_to_ebitda, op: "<=", value: 3.0, skip_financial: true, area: health}
+    - {metric: revenue_cagr, op: ">=", value: 0.0, area: quality}
+    - {metric: pe, op: "<=", value: 30.0, area: valuation}
+  # Overall verdict: every area must pass. Valuation also needs a price at or below the base value, and the discount to the
+  # base value must reach the margin of safety. 20% is a common convention, not an estimate. Added 2026-12-18, because the P/E rule
+  # alone passed a company priced above its own bull value.
+  margin_of_safety: 0.20
+  flags: {terminal_share: 0.60, min_periods: 4, low_beta: 0.5}   # when a valuation needs extra caution
 
 costs:
   # Conservative per-side cost assumptions in basis points for liquid instruments, used until a
@@ -127,3 +168,40 @@ comparison:
     - {strategy: vol_managed,       label: SPY,     secondary: SPY}
     - {strategy: vol_managed,       label: BTC,     symbols: [BTC-USD], secondary: SPY}
   bootstrap: {n_boot: 2000, mean_block: 20}
+
+# Market-implied macro regime (`python run_cqti.py dashboard`). Conventional windows, not tuned:
+# one quarter for trend, five years for percentiles.
+macro:
+  trend_window: 63
+  percentile_window: 1260
+  vol_bands: [0.2, 0.8]
+  max_stale_days: 7                        # an older input is labelled unknown
+
+paper:
+  # Skip rebalancing trades smaller than this share of NAV (exits always execute).
+  min_trade_weight: 0.005
+  # Hours after the next open before an order is marked late. Crypto bars close and reopen at the
+  # same instant, so a same-day run is accepted there.
+  late_grace_hours: {equity: 0, etf: 0, crypto: 24}
+
+# Economic groups: used for attribution and for the portfolio group caps.
+groups: {SPY: equity, QQQ: equity, IWM: equity, XLE: equity, XLK: equity, TLT: rates, IEF: rates,
+         GLD: gold, AAPL: equity, MSFT: equity, JPM: equity, XOM: equity, JNJ: equity,
+         HYG: credit, LQD: credit, TIP: rates, UUP: currency, BTC-USD: crypto, ETH-USD: crypto}
+
+# Multi-strategy portfolio (`python run_cqti.py portfolio`). Inclusion rule, fixed before the
+# first run: every configured strategy whose universe lies inside the ETF8 set, INCLUDING those
+# the comparison rejected, because dropping them after seeing results would be selection bias.
+# Construction values are conventional choices, not tuned. They are not risk limits.
+portfolio:
+  strategies: [ts_momentum, xs_momentum, trend_following, mean_reversion, vol_managed]
+  method: inverse_vol                      # primary, fixed before the first run
+  variants: [equal, inverse_vol, risk_parity]   # all reported and added to the trial register
+  alloc_window: 252
+  min_obs: 126
+  min_active_share: 0.25
+  cov_window: 63
+  target_vol: 0.10
+  max_weight: 0.35
+  max_gross: 1.0
+  group_caps: {equity: 0.70, rates: 0.70, gold: 0.30}

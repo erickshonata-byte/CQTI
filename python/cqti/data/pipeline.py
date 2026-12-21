@@ -9,7 +9,7 @@ import pandas as pd
 from ..logging_utils import get_logger
 from ..manifest import build_manifest, write_json
 from .providers.base import DataProvider, ProviderError
-from .storage import Storage
+from .storage import Storage, weekend_bars
 from .validation import validate_ohlcv
 
 log = get_logger(__name__)
@@ -41,7 +41,7 @@ def ingest(cfg: dict[str, Any], provider: DataProvider, storage: Storage,
                 raw_path = storage.write_raw(raw, provider.license_note, provider.limitations)
                 canon = provider.normalize(raw, asset_class)
                 # in-progress bars (not final at retrieval time) are never stored as final
-                partial = canon["available_at"] > pd.Timestamp.now(tz="UTC")
+                partial = (canon["available_at"] > pd.Timestamp.now(tz="UTC")) | weekend_bars(canon, asset_class)
                 if partial.any():
                     log.info("%s: %d in-progress bar(s) not stored", sym, int(partial.sum()))
                     canon = canon.loc[~partial]

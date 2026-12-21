@@ -1,0 +1,154 @@
+# Analyst layer for the 18 December 2026 report. Text only.
+# {name|1} inserts a computed number with one decimal, {name|+1} a signed one, {name|abs1} its size.
+# An unknown name stops the build. Any number typed here must come from a listed source.
+headline: A relief rally meets tighter money
+standfirst: >-
+  Three central banks raised rates in nine days. Stocks still jumped, led by chips, while Bitcoin
+  and credit did not confirm the move.
+summary: >-
+  The S&P 500 rose {spx_d1|1}% on Thursday, its second-best day of the year [1], and the VIX fell to
+  {vix_last|1}. We read it as relief, not a new uptrend. The index is still below its 200-day average,
+  the 10-year yield climbed to {y10|2}% the same day, and the high-yield spread has widened
+  {hy_spread_chg91_bp|0} bp in three months. The Federal Reserve, the European Central Bank and the Bank of
+  Japan have all raised rates since 9 December [2][3][4]. Our base case for the holiday week is a range,
+  with Wednesday's US inflation report as the main test.
+lean:
+  ^GSPC: {view: Neutral, why: "Momentum against tight policy and wider credit spreads"}
+  ^NDX: {view: Neutral, why: "Micron fell after hours despite a beat [5]"}
+  ^DJI: {view: Neutral, why: "Same pull as the S&P 500, and slower growth weighs on cyclical shares"}
+  US10Y: {view: Slightly higher, why: "Low jobless claims and rate increases support yields"}
+  DX-Y.NYB: {view: Neutral, why: "Higher US yields offset by increases in Europe and Japan"}
+  GC=F: {view: Neutral, why: "High real yields weigh, geopolitical demand supports"}
+  CL=F: {view: Slightly higher, why: "Tanker attacks near Hormuz [6] threaten supply"}
+  BTC-USD: {view: Slightly lower, why: "ETF outflows for five sessions [7] and a downtrend"}
+  ETH-USD: {view: Slightly lower, why: "Moves with Bitcoin (60-day correlation {corr_btc_eth|2})"}
+takeaways:
+  - {tag: Policy, text: "The Fed's own projections now point to 4.6% at the end of 2027, against 4.1% in September [8]. Higher for longer is the official plan, not only a market fear."}
+  - {tag: Equities, text: "Leadership is narrow. Chip stocks beat the S&P 500 by {smh_w1|1} points this week while the equal-weight index lagged by {rsp_w1|abs1}. Broader participation is the sign to wait for."}
+  - {tag: Rates, text: "A 10-year real yield of {real10|2}% is the hurdle for every asset. It is {real10_ytd|0} bp higher than at the start of the year, which explains much of the pressure on gold and Bitcoin."}
+  - {tag: Digital assets, text: "Bitcoin fell {btc_w1|abs1}% in a week when the Nasdaq 100 rose {ndx_w1|1}%. Until ETF outflows stop, good days in stocks are weak evidence for crypto."}
+  - {tag: Growth, text: "US growth looks set to slow from {gdp|1}% to about {gdpnow|1}% [9], and payrolls fell by {payrolls|abs0}k in November. Weak hiring with very low layoffs is a stall, not a recession."}
+catalysts:
+  - "Wed 23 Dec, 20.30 WIB: US PCE inflation and the third estimate of GDP"
+  - "Shipping through the Strait of Hormuz"
+  - "Thin holiday trading: US stocks close early on 24 December and stay closed on 25 December"
+invalidation:         # what would make the outlook wrong, besides the computed price levels
+  - "Core PCE inflation on 23 December above 3.4%, the highest forecast we found [17]"
+  - "A closure of the Strait of Hormuz, or a verified end to the attacks"
+  - "Credit spreads narrow while more stocks join the rally, which would turn relief into an uptrend"
+macro:
+  - region: United States
+    title: The Fed is tightening into a slowdown
+    what: "The Fed raised its range to 4.00% to 4.25% on 9 December by a 12-0 vote and said it \"will deliver price stability\" [2]. Core PCE inflation is {core_pce_yoy|1}%."
+    means: "Core CPI has run at {core_cpi_ann3|1}% annualized for three months and core producer prices rose {core_ppi_mom|1}% in November. At the same time payrolls averaged only {payrolls_3m|0}k a month, while jobless claims fell to {claims|0}k. Companies are not hiring, but they are not firing either."
+    matters: "With inflation above target and layoffs low, the Fed has no reason to rescue markets. Its median 2027 rate rose from 4.1% to 4.6% [8]."
+    channel: "Higher policy path → 2-year yield at {y2|2}% → higher discount rates and better-paid cash"
+    gains: "Short Treasury bills, the dollar, banks with cheap deposits"
+    loses: "Unprofitable growth, small companies, gold, Bitcoin"
+    expected: "A rise was widely reported as likely. We found no survey of economists, so we do not call it above or below consensus."
+    effects: {rates: up, inflation: down, liquidity: down, growth: down}
+    wrong: "Core inflation falls for two months in a row, or jobless claims rise sharply"
+    sources: [2, 8, 10]
+  - region: United States
+    title: Yields rise on real rates, not on inflation fear
+    what: "The 10-year yield rose {y10_d1|0} bp on Thursday to {y10|2}%. The gap to the 2-year is only {slope|0} bp and narrowed by {slope_m1|abs0} bp in a month."
+    means: "The real yield is {real10|2}%, while expected inflation over ten years is just {breakeven|2}%. Investors trust the Fed to contain prices, and they demand more income for doing so."
+    matters: "Liquidity is not the problem. Bank reserves are steady at US${reserves|1} trillion and the Chicago Fed index ({nfci|2}) still shows loose conditions. The price of money hurts, not its quantity."
+    channel: "Higher real yields → lower value of distant profits → wider credit spreads ({hy_spread|2}%)"
+    gains: "Insurers, holders of new inflation-linked bonds"
+    loses: "Long bonds, real estate, highly indebted companies"
+    expected: "Not a scheduled release. This week's jobless claims were lower and core producer prices higher than forecast, and both push yields up."
+    effects: {rates: up, inflation: flat, liquidity: flat, growth: down}
+    wrong: "Expected inflation starts to rise with yields, which would mean lost trust in the Fed"
+    sources: [10, 11]
+  - region: China
+    title: Factories hold up, households do not
+    what: "In November industrial output grew 4.6% and retail sales 0.5% on the year. Property investment fell 22.1% and total fixed investment 8.9% over eleven months [12][13]. The manufacturing index was 49.4, below 50 [12]."
+    means: "Exports and high-tech output (up 18.3% [12]) hide weak demand at home. Consumer prices rose only 0.6% while producer prices rose 5.3% [14], so companies cannot pass on costs."
+    matters: "December's economic conference kept policy \"appropriately accommodative\", with rate and reserve cuts possible, but gave no sign of a large new package [15]."
+    channel: "Weak property → less demand for steel and copper → more exports → lower goods prices abroad"
+    gains: "Chinese exporters, importers of Chinese goods"
+    loses: "Industrial metals, commodity exporters, luxury brands"
+    expected: "Below. Industrial output grew less than forecast [13]. We found no forecast for the other figures."
+    effects: {rates: down, inflation: down, liquidity: up, growth: down}
+    wrong: "A large household support package, or two months of faster retail sales"
+    sources: [12, 13, 14, 15]
+  - region: Europe
+    title: The ECB acts on energy, the Bank of England waits
+    what: "The ECB raised its deposit rate to 2.75% on 17 December [3]. The Bank of England held at 4% by five votes to four, with February left open [16]."
+    means: "Euro area inflation is {ea_hicp|1}%, but {ea_core|1}% without energy and food. The ECB sees inflation at 3.1% in 2027 and growth at 1.4% [3]. It is fighting second-round effects, not strong demand."
+    matters: "Tightening into slow growth ({ea_gdp|1}% on the year) raises the cost of a policy mistake. The ECB itself says growth risks point down [3]."
+    channel: "Energy shock → higher rates → weaker domestic demand, while the rate gap with the US stops widening"
+    gains: "The euro, European banks"
+    loses: "European cyclicals, highly indebted governments"
+    expected: "ECB: in line. All 73 economists in a Reuters poll expected this rise [22]. Bank of England: we found no survey."
+    effects: {rates: up, inflation: down, liquidity: down, growth: down}
+    wrong: "Energy prices fall back and core inflation stays near target, so the ECB stops"
+    sources: [3, 16]
+  - region: Japan
+    title: A rate increase that did not lift the yen
+    what: "The Bank of Japan raised its rate to about 1.5% today by seven votes to two [4]. USD/JPY closed at {usdjpy_last|1} on Thursday, before the decision."
+    means: "The bank says real rates remain low and conditions accommodative [4]. Against a 2-year US yield of {y2|2}%, borrowing in yen is still cheap."
+    matters: "Yen-funded positions stay profitable while the yen is stable. The danger is a sudden yen rise, which forces them to close."
+    channel: "Yen jump → investors cut funded positions → selling in US tech and Bitcoin at the same time"
+    gains: "Japanese banks and insurers"
+    loses: "Yen-funded trades, Japanese exporters if the yen turns"
+    expected: "We found no survey of economists for this meeting, so we do not call it above or below consensus."
+    effects: {rates: up, inflation: down, liquidity: down, growth: flat}
+    wrong: "The yen jumps after the decision and Japanese investors bring money home"
+    sources: [4]
+  - region: Geopolitics and energy
+    title: Tanker attacks put a floor under oil
+    what: "Iran attacked at least eight tankers within 24 hours, and Brent settled about 4% higher at US$89.66 on Thursday [6]."
+    means: "The price adds a risk premium, not a confirmed loss of supply. Oil had touched a four-month low days earlier [6], as forecasts of a 2027 surplus outweighed the attacks [21]."
+    matters: "Energy is the link between geopolitics and interest rates: the ECB named the energy shock as the reason for its increase [3]."
+    channel: "Shipping risk → fuel prices → headline inflation → central banks delay easing"
+    gains: "Oil producers, tanker owners, the dollar"
+    loses: "Airlines, energy importers including Indonesia"
+    expected: "Unscheduled, so there is no consensus to compare with."
+    effects: {rates: up, inflation: up, liquidity: flat, growth: down}
+    wrong: "Attacks stop and tanker traffic returns to normal"
+    sources: [3, 6]
+consensus: {}
+titles:               # chart headlines for this issue; leave one out for a neutral title
+  performance: Stocks rebounded, crypto and gold did not
+  inflation: Core inflation is stuck above target
+  curve: Short yields rose most this year
+  spx: "S&P 500: below both long averages"
+  btc: "Bitcoin: far below both long averages"
+  sectors: Two groups carried the week
+forecasts:            # named analyst forecasts, never shown as consensus
+  "US PCE inflation and spending": "Core PCE forecasts: Oxford Economics 3.3%, Citigroup 3.4% on the year [17]"
+events:               # WIB. `expected` unless the issuing body's own schedule was checked.
+  - {time: "2026-12-21 08:00", country: China, name: "China loan prime rate", kind: china, previous_text: "3.00%", consensus: "3.00%", consensus_source: "LiteFinance [18]", source: "LiteFinance [18]"}
+  - {time: "2026-12-22 14:00", country: UK, name: "UK GDP, final third quarter", kind: growth, importance: 1, previous_text: "+0.7% q/q", source: "LiteFinance [18]"}
+  - {time: "2026-12-22 22:00", country: US, name: "US consumer confidence", kind: growth, previous_text: "103.3", source: "Macrobond [19]"}
+  - {time: "2026-12-23 20:30", country: US, name: "US durable goods orders", kind: growth, previous_text: "+0.2% m/m", source: "Schwab calendar, via search [17]"}
+  - {time: "2026-12-28 06:50", country: Japan, name: "Bank of Japan summary of opinions", kind: boj, importance: 2, status: confirmed, source: "Bank of Japan [20]"}
+judged_risks:
+  geopolitics: {name: Geopolitics and energy, level: 3, why: "Tanker attacks near Hormuz are widening [6]. A lasting closure would raise inflation and cut growth, the worst mix for stocks and bonds.", watch: "Daily tanker traffic and Brent above US$95", source: 6}
+conflicts:
+  - "Calendars disagree on US consumer confidence: 22 or 23 December. We show the 22nd."
+sources:
+  1: ["AP market report, 17 Dec 2026", "https://www.wptf.com/2026/12/17/the-closing-bell-sp-500-soars-3-2-and-the-dow-jumps-more-than-1000-points-after-ai-stocks-keep-rallying/", secondary]
+  2: ["Federal Reserve, FOMC statement, 9 Dec 2026", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm", official]
+  3: ["ECB, Monetary policy decisions, 17 Dec 2026", "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261217~97b834c192.en.html", official]
+  4: ["Bank of Japan, Change in the guideline, 18 Dec 2026", "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261218a.pdf", official]
+  5: ["Investing.com, Micron results, 17 Dec 2026", "https://www.investing.com/news/transcripts/earnings-call-transcript-micron-tops-q1-2027-estimates-shares-swing-lower-93CH-5093921", secondary]
+  6: ["Oil settlement report, 17 Dec 2026", "https://bbc.bm/oil-prices-settle-up-4-as-middle-east-tanker-attacks-fan-supply-concerns", secondary]
+  7: ["FinanceFeeds, Bitcoin ETF flows to 16 Dec 2026", "https://financefeeds.com/crypto-etfs-record-291-million-in-outflows-as-bitcoin-funds-lose-over-1-billion-in-five-sessions/", secondary]
+  8: ["Federal Reserve, Economic projections, 9 Dec 2026", "https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm", official]
+  9: ["Atlanta Fed GDPNow, via FRED", "https://fred.stlouisfed.org/series/GDPNOW", official]
+  10: ["BLS, BEA and Labor Department series, via FRED", "https://fred.stlouisfed.org/", official]
+  11: ["US Treasury, Daily par and real yield curves", "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve", official]
+  12: ["China NBS, National economy in November 2026", "https://www.stats.gov.cn/english/PressRelease/202612/t20261215_1966085.html", official]
+  13: ["Forex Traders, China November data", "https://forextraders.com/forex-news/chinas-november-industrial-output-slows-to-4-6-below-forecasts/", secondary]
+  14: ["China NBS, CPI and PPI, November 2026", "https://www.stats.gov.cn/english/PressRelease/202612/t20261210_1966056.html", official]
+  15: ["CF40 Research, 2026 Central Economic Work Conference", "https://cf40research.substack.com/p/five-observations-on-the-communique", secondary]
+  16: ["Bank of England, Monetary Policy Summary, Dec 2026", "https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2026/december-2026", official]
+  17: ["Newsquawk and others, PCE forecasts, via search", "https://www.newsquawk.com/headlines/pce-forecasts", secondary]
+  18: ["LiteFinance, Calendar 21 to 27 Dec 2026", "https://www.litefinance.org/blog/analysts-opinions/weekly-economic-calendar-for-21122026-27122026/", secondary]
+  19: ["Macrobond, Week of 21 December 2026", "https://www.macrobond.com/resources/macro-charts/week-of-december-21-2026", secondary]
+  20: ["Bank of Japan, Meeting schedule", "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm", official]
+  22: ["FXStreet, Reuters poll on the ECB, 9 Dec 2026", "https://www.fxstreet.com/news/economists-unanimously-expect-ecb-rate-hike-next-week-reuters-poll-202612091403", secondary]
+  21: ["Investing.com, Oil and the 2027 surplus outlook", "https://www.investing.com/analysis/oil-prices-rebound-as-gulf-supply-risks-challenge-the-2027-surplus-outlook-200693807", secondary]

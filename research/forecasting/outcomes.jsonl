@@ -1,0 +1,9 @@
+{"actual": 7301.330078125, "hash": "6042a3be9c2129df12d2f5d2c3205356b48c198e7f517f4f24558379448838cc", "horizon": 1, "made_on": "2026-12-17", "settled_utc": "2026-12-19T16:22:14Z", "symbol": "^GSPC"}
+{"actual": 27826.759765625, "hash": "61dfd164d1a2b4baa708c5dedbafaae360e327fb5565af10672893f2c6499a4d", "horizon": 1, "made_on": "2026-12-17", "settled_utc": "2026-12-19T16:22:14Z", "symbol": "^NDX"}
+{"actual": 49574.62890625, "hash": "d7f8242e762727b4cce06fc70a7ff02b59c409c675623c97fecbbeeece3565b5", "horizon": 1, "made_on": "2026-12-17", "settled_utc": "2026-12-19T16:22:14Z", "symbol": "^DJI"}
+{"actual": 45702.828125, "hash": "32b9d5c64dc9c83dbe25fdab40c0877a0baa7bdfc3cf26ec3166ac26763f863d", "horizon": 1, "made_on": "2026-12-17", "settled_utc": "2026-12-19T16:22:14Z", "symbol": "BTC-USD"}
+{"actual": 1514.7930908203125, "hash": "43ffe8e5a7bd4c6519e876cdfd2e012d5e4450897be5bfd5a377e2c94ca8b836", "horizon": 1, "made_on": "2026-12-17", "settled_utc": "2026-12-19T16:22:14Z", "symbol": "ETH-USD"}
+{"actual": 3677.89990234375, "hash": "9510595e6ba7e7661de9276dbabc1047179a5dd5ec77a00f39a27ed42eb95d70", "horizon": 1, "made_on": "2026-12-17", "settled_utc": "2026-12-19T16:22:14Z", "symbol": "GC=F"}
+{"actual": 81.25, "hash": "94d7ee433a18e524fbb02a325d9179c93980590489620d9a639c8ecf78845ad2", "horizon": 1, "made_on": "2026-12-17", "settled_utc": "2026-12-19T16:22:14Z", "symbol": "CL=F"}
+{"actual": 106.29000091552734, "hash": "8f410574b8868c1991c2b61cc2efa363425fcd330a78a48e7866f1a1a03b75a9", "horizon": 1, "made_on": "2026-12-17", "settled_utc": "2026-12-19T16:22:14Z", "symbol": "DX-Y.NYB"}
+{"actual": 4.98, "hash": "8ff3b2cbec56de6796c57486519b6b76a364d242e239e2d12ab1d478a8655ef1", "horizon": 1, "made_on": "2026-12-17", "settled_utc": "2026-12-19T16:22:14Z", "symbol": "US10Y"}

@@ -1,7 +1,55 @@
 # CQTI — Project Status
 
 Living tracker for development stages. Updated after each completed stage.
-Last updated: 2026-12-05.
+Last updated: 2026-12-17.
+
+## Development phases (master directive, 2026-12-17)
+
+"Built" means implemented and tested. It does not mean any strategy works: none is VALIDATED.
+
+| Phase | State | Where | Still open |
+|---|---|---|---|
+| 1 Environment | Built | `.venv`, `config/`, `docs/SETUP.md` | dependencies not pinned; Stata not located |
+| 2 Knowledge | Built | 20 skills in `.claude/skills/` | — |
+| 3 Agents | Built | 6 agents in `.claude/agents/` | — |
+| 4 Market data | Built | `python/cqti/data/`, 23 symbols | one free source, survivorship bias |
+| 5 Quant research | Built | `python/cqti/research/` | see `ECONOMETRICS_ARCHITECTURE.md` |
+| 6 Fundamental research | Built 2026-12-17 | `python/cqti/fundamentals/`, CLI `fundamentals` | filing dates are assumed (period end + 90 days); about 4 annual periods |
+| 7 Strategies | Built | `strategies/` (7) | 8 of 10 runs REJECTED |
+| 8 Backtesting | Built; attribution added 2026-12-17 | `backtesting/`, `attribution.py` | purged CV, SPA |
+| 9 Portfolio | Built 2026-12-17 | `portfolio/`, `backtesting/portfolio_run.py`, CLI `portfolio` | result: NO EVIDENCE |
+| 10 Risk | Built | `risk/` | **no approved limits: everything is VETO** |
+| 11 Paper trading | Built 2026-12-17 | `execution/paper.py`, CLI `paper` | no account started; needs approved limits to hold positions |
+| 12 Dashboard | Built 2026-12-17 | `python/cqti/intelligence/`, CLI `dashboard` | macro regime uses market proxies only |
+| 12c Forecasting and decisions | Built 2026-12-18 | `models/forecasting.py`, `python/cqti/intelligence/forecasts.py`, CLI `dashboard` | two runs, 0 of 36 tests passed each time; WAIT on all 9 markets; live record just started |
+| 12d Decision views and data checks | Built 2026-12-18 | `python/cqti/intelligence/brief.py`, `quality.py` | executive brief, decision matrix, risk ladder, company verdicts, forecast record. 0 approved positions |
+| 12e Research desk | Built 2026-12-19 | `desk_data.py`, `desk.py`, `desk_build.py`, `desk_view.py` in `python/cqti/intelligence/`; `models/market_regimes.py`, `monte_carlo.py`, `macro_stress.py`; `config/research_desk.yaml` | breadth, cross-asset links, flows, volatility, sectors, styles, earnings, geopolitics, regimes, simulations, stress, theses, attribution. Four regime rules tested, none helps (`research/market_regimes/RESULTS.md`). ETF flows cover one fund family |
+| 12b Market report | Built 2026-12-18 | `python/cqti/intelligence/`, CLI `report` | no live forecast track record yet; consensus, ISM, CME and ETF-flow data have no free automatic source |
+
+**Next task:** the owner reviews `config/risk_limits.example.yaml` and creates
+`config/risk_limits.yaml`. Paper accounts only become informative after that. After it, in order:
+start pre-registered paper accounts; add White's Reality Check / SPA; pin dependencies.
+
+### Multi-strategy portfolio run (2026-12-17)
+
+`run_cqti.py portfolio`, 8 ETFs, 5 strategies including rejected ones, data to 2026-12-16. The
+criterion was fixed in code before the first run. Conclusion: **NO EVIDENCE**.
+
+| run | OOS net Sharpe | 2x costs | Sharpe minus buy-and-hold, 95% CI |
+|---|---|---|---|
+| inverse_vol (primary) | 0.833 | 0.796 | 0.014 [−0.427, 0.436] |
+| equal | 0.908 | 0.882 | 0.090 [−0.272, 0.417] |
+| risk_parity | 0.759 | 0.714 | −0.060 [−0.536, 0.370] |
+| buy-and-hold | 0.819 | — | — |
+
+The portfolio held 31% gross on average, so its return was far lower (3.8% vs 10.3% a year) with
+lower volatility (4.6% vs 13.0%). Risk gate: VETO on all 4,265 bars. The three runs are in the
+trial register (119 records; hash chain verified).
+
+### Fundamental run (2026-12-17)
+
+AAPL, MSFT, JPM, XOM, JNJ; report in `reports/2026-12-17_fundamentals/`. Values are model
+estimates that depend strongly on the growth and discount-rate assumptions.
 
 ## Environment (audited)
 
@@ -198,11 +246,14 @@ Documentation: [ARCHITECTURE](ARCHITECTURE.md), [SETUP](SETUP.md), [OPERATIONS](
 
 ```powershell
 .venv\Scripts\Activate.ps1
-python -m unittest discover -s tests -t .          # 143 tests
+python -m unittest discover -s tests -t .          # 292 tests
 python run_cqti.py ingest                          # or: ingest --symbols SPY QQQ --start 2015-01-01
 python run_cqti.py status
 python run_cqti.py strategies
 python run_cqti.py backtest --strategy ts_momentum # add --no-walk-forward for a quick run
+python run_cqti.py portfolio                       # multi-strategy portfolio report
+python run_cqti.py fundamentals --ingest           # company statements, valuation, screening
+python run_cqti.py dashboard                       # the one page: reports/dashboard/<date>/index.html
 python run_cqti.py paper --strategy ts_momentum --since 2026-12-07   # first run; then daily without --since
 ```
 
@@ -229,5 +280,5 @@ See [LIMITATIONS.md](LIMITATIONS.md) for the full list and priorities. The top i
 2. **Pre-register hypotheses.** Add pre-registration. A project-wide trial register now exists (Phase 1); still missing: effective-number-of-trials estimation, White's Reality Check / SPA, and recording `diagnose` runs.
 3. **Start paper accounts.** Run them for candidate strategies over an evaluation period defined in advance; this is the first truly unseen test.
 4. **Improve the data.** Get a licensed, survivorship-free, point-in-time source and calibrate costs.
-5. **Build a portfolio backtest.** Multi-strategy, gated by the risk engine. Allocation functions exist but are not wired in.
-6. **Environment.** Pin dependencies (needs approval), configure Stata, add `renv`, and populate `models/`.
+5. **Portfolio backtest.** Done 2026-12-17; see the top of this file.
+6. **Environment.** Pin dependencies (needs approval), configure Stata, add `renv`, and extend `models/`.

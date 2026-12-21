@@ -31,12 +31,20 @@ execution/   simulated fills only (paper mode reuses the backtest engine)
 | `python/cqti/config.py`, `manifest.py`, `logging_utils.py` | YAML config, run manifests (git commit, package versions, hashes), logging | `load_config`, `build_manifest` |
 | `python/cqti/data/` | Provider interface, yfinance provider, schema, NYSE-approximate calendar, validation, storage layers, ingest pipeline | `pipeline.ingest`, `storage.Storage` |
 | `python/cqti/research/` | Returns/vol, statistics (HAC, PSR/DSR, bootstrap, FDR), covariance, factors, time-series tests, regimes, features, signals, R/Stata bridges | module functions |
+| `python/cqti/fundamentals/` | Annual statements (raw, immutable), ratios, F-score, Altman Z, DCF / justified P/B, multiples, screen, report | `report.analyse` |
+| `python/cqti/intelligence/desk*.py` | Research desk: `desk_data` downloads, `desk` calculates, `desk_build` joins, `desk_view` draws the chapters | `desk_build.build`, `desk_view.*` |
+| `models/market_regimes.py`, `monte_carlo.py`, `macro_stress.py` | Regimes, simulated ranges, macro stress tests | — |
+| `python/cqti/intelligence/` (page) | `dashboard`: the one CQTI page. It joins the market analysis, the signal study and saved results (`collect`). `macro`: market-implied regime | `dashboard.render`, `macro.macro_regime` |
+| `python/cqti/intelligence/` (report) | One module per job: `official` (downloads, saved copies), `macro_research`, `events` (calendar), `cross_asset`, `scenarios` (probabilities, replay test, ledger), `insights` (stance, insights, risks), `report` (layout, PDF), `market_report` (runs them) | `market_report.assemble`, `report.render` |
+| `python/cqti/intelligence/brief.py`, `quality.py` | Decision views (brief, matrix, risk ladder, companies, timeline, record) and computed data checks. They arrange numbers and change none | `brief.executive`, `brief.matrix`, `quality.checks` |
+| `models/forecasting.py`, `python/cqti/intelligence/forecasts.py`, `forecast_view.py` | Forecast models, purged walk-forward tests, ensembles, ranges; today's forecast, decision through the risk engine, hash-chained record and scoring; page and PDF blocks. Rules in `config/forecasting.yaml` | `forecasts.study`, `forecasts.publish`, `forecasts.settle` |
 | `strategies/` | `Strategy` contract + 7 strategies with full specs; stop overlay and caps | `registry.get_strategy` |
-| `backtesting/` | Cost model, event-loop engine, metrics, validation (IS/OOS, walk-forward, sensitivity, look-ahead audit), report writer | `validation.evaluate`, `engine.run_backtest` |
-| `portfolio/` | Sizing, mean-variance / min-variance / risk parity, strategy allocation | `optimization.*`, `sizing.*` |
+| `python/cqti/research/signal_lab.py`, `python/cqti/intelligence/quant_insights.py` | Signal study: five signals, their tests and grades, volatility, VaR, regimes, decisions. Rules in `config/insights.yaml` | `quant_insights.build` |
+| `backtesting/` | Cost model, event-loop engine, metrics, validation (IS/OOS, walk-forward, sensitivity, look-ahead audit), attribution (contribution, Brinson, factor), multi-strategy portfolio run, report writer | `validation.evaluate`, `attribution.*`, `portfolio_run.evaluate_portfolio`, `engine.run_backtest` |
+| `portfolio/` | Sizing, mean-variance / min-variance / risk parity, strategy allocation, constraints, benchmark-relative measures, multi-strategy targets | `optimization.*`, `constraints.*`, `backtest.combined_targets`, `sizing.*` |
 | `risk/` | Frozen limits (owner file only), measures, stress, veto engine | `engine.RiskEngine`, `limits.load_limits` |
-| `execution/` | Simulated fills; `LIVE_TRADING_ENABLED = False` | `simulator.simulate_fills` |
-| `run_cqti.py` | CLI: `ingest`, `status`, `strategies`, `backtest`, `paper` | — |
+| `execution/` | Simulated fills and the append-only paper ledger; `LIVE_TRADING_ENABLED = False` | `simulator.simulate_fills`, `paper.PaperAccount` |
+| `run_cqti.py` | CLI: `ingest`, `status`, `strategies`, `backtest`, `diagnose`, `compare`, `portfolio`, `fundamentals`, `dashboard`, `paper` | — |
 | `R/`, `stata/` | Cross-language checks invoked by the bridges | `ols_crosscheck.R/.do` |
 | `.claude/agents`, `.claude/skills` | Research agents (§15) and knowledge skills | — |
 
@@ -68,7 +76,9 @@ data/processed/quarantine/<symbol>.parquet
 data/market/ohlcv/asset_class=<class>/<symbol>.parquet + .lineage.json
 data/cqti.duckdb                                              view `ohlcv`
 reports/<date>_<strategy>/  report.md, metrics.json, manifest.json, nav.csv
-reports/paper/<strategy>/   paper_config.json, decisions.csv (append-only), latest.json
+reports/paper/<strategy>/   paper_config.json, decisions.csv (append-only), latest.json, ledger/
+reports/dashboard/<date>/   index.html, data.json (every number), manifest.json, optional PDF
+research/market_reports/    <date>/analyst.yaml, forecasts.jsonl (append-only, hash-chained)
 ```
 
 `data/`, `reports/<date>_*/`, `reports/paper/` and `reports/logs/` are git-ignored. They are derived from licensed data and can be regenerated.

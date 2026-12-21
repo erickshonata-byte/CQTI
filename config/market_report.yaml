@@ -1,0 +1,60 @@
+# Personal market intelligence report (`python run_cqti.py dashboard`). Separate from the research
+# universe in cqti.yaml: nothing here is traded by a strategy, and nothing here is a risk limit.
+universe:                       # ingested through the normal validation pipeline
+  index: ["^GSPC", "^NDX", "^DJI", "^RUT", "^VIX", "^TNX", "^IRX", DX-Y.NYB]
+  etf: [SPY, RSP, SMH, XLK, XLF, XLV, XLY, XLP, XLI, XLC, XLU, XLB, XLRE, XLE, HYG, IEF, TIP, UUP, DIA, USO]
+  futures: [GC=F, CL=F]         # front contract: the series jumps when the contract rolls
+  fx: [JPY=X]
+  crypto: [BTC-USD, ETH-USD]
+validation_thresholds: {futures: 0.25, fx: 0.10}
+
+assets:                         # order of the cross-asset table
+  ^GSPC: {name: S&P 500, dec: 0}
+  ^NDX: {name: Nasdaq 100, dec: 0}
+  ^DJI: {name: Dow Jones, dec: 0}
+  ^RUT: {name: Russell 2000, dec: 0}
+  US10Y: {name: US 10-year yield, dec: 2, unit: yield}
+  DX-Y.NYB: {name: Dollar index, dec: 2}
+  GC=F: {name: Gold, dec: 0}
+  CL=F: {name: WTI crude, dec: 2}
+  BTC-USD: {name: Bitcoin, dec: 0}
+  ETH-USD: {name: Ethereum, dec: 0}
+sectors: {SMH: Semiconductors, XLK: Technology, XLF: Financials, XLV: Health care, XLY: Consumer cyclical,
+          XLP: Consumer staples, XLI: Industrials, XLC: Communication, XLU: Utilities, XLB: Materials,
+          XLRE: Real estate, XLE: Energy}
+
+# Weekly scenario method. All values were written down before the first evaluation and are not tuned.
+scenarios:
+  assets: [^GSPC, ^NDX, ^DJI, US10Y, DX-Y.NYB, GC=F, CL=F, BTC-USD, ETH-USD]
+  horizon: {default: 5, crypto: 7}        # observations: one trading week, or seven days
+  ewma_lambda: 0.94                       # RiskMetrics daily convention
+  window: 1260                            # trailing outcomes used for the distribution, about 5 years
+  min_window: 750
+  level_band: [0.5, 1.5]                  # a level counts only if 0.5 to 1.5 weekly sigmas away
+  publish_gate:                           # otherwise the report prints "no reliable probability"
+    min_weeks: 200                        # non-overlapping weeks tested
+    max_frequency_gap: 0.05               # predicted minus observed frequency, any scenario
+    coverage_80: [0.75, 0.85]
+ledger: research/market_reports/forecasts.jsonl
+
+# Impact weights are ASSUMPTIONS (1 to 3): how far the risk could move a stock and crypto holder's
+# assets if it happened. The warning level (0 to 3) is measured. Rank = impact x level.
+risk_impact: {inflation: 3, central_banks: 3, geopolitics: 3, liquidity: 2, concentration: 2,
+              volatility: 2, recession: 3, events: 2}
+
+# Live TradingView charts on the dashboard. Display only: TradingView's terms do not allow its data in models or storage,
+# so nothing here feeds a forecast. The free chart does not offer the indices themselves, so CFDs and one fund stand in.
+live_charts:
+  script: https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js
+  page: https://www.tradingview.com/symbols/
+  interval: "15"
+  symbols:             # symbol, then a note where it differs from the market on the page
+    ^GSPC: ["FOREXCOM:SPXUSD", "A CFD on the index, so the price can differ slightly."]
+    ^NDX: ["FOREXCOM:NSXUSD", "A CFD on the index, so the price can differ slightly."]
+    ^DJI: ["FOREXCOM:DJI", "A CFD on the index, so the price can differ slightly."]
+    BTC-USD: ["BINANCE:BTCUSDT", "Binance price in USDT."]
+    ETH-USD: ["BINANCE:ETHUSDT", "Binance price in USDT."]
+    GC=F: ["TVC:GOLD", "Spot gold. The forecast uses the futures price, so levels differ."]
+    CL=F: ["TVC:USOIL", "A CFD on WTI crude, so the price can differ from the futures."]
+    DX-Y.NYB: ["CAPITALCOM:DXY", "A CFD on the index, so the price can differ slightly."]
+    US10Y: ["NASDAQ:IEF", "The free chart has no 10-year yield. This is the IEF bond fund, delayed. It falls when yields rise."]

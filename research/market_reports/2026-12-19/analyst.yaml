@@ -1,0 +1,170 @@
+# Analyst layer for the 19 December 2026 report. Text only.
+# {name|1} inserts a computed number with one decimal, {name|+1} a signed one, {name|abs1} its size.
+# An unknown name stops the build. Any number typed here must come from a listed source.
+headline: A strong week led by a few giants
+standfirst: >-
+  The S&P 500 had a strong week, carried by its largest companies. Half of its stocks are still below
+  their long-term average, and money left the biggest US stock fund.
+summary: >-
+  The S&P 500 rose {spx_d1|1}% on Friday and {spx_w1|1}% over the week, and the VIX fell to {vix_last|1}.
+  The Bank of Japan raised its rate to 1.5% and markets took it calmly [4][23]. We still read the move as
+  relief. The 10-year yield is {y10|2}%, the high-yield spread is {hy_spread_chg91_bp|0} bp wider than three
+  months ago, and Bitcoin did not join in. Our base case for the holiday week is a range, with Wednesday's
+  US inflation report as the main test.
+lean:
+  ^GSPC: {view: Neutral, why: "Momentum against tight policy and narrow participation"}
+  ^NDX: {view: Neutral, why: "Strong week, but Micron fell after good results [24]"}
+  ^DJI: {view: Neutral, why: "Same pull as the S&P 500, and slower growth weighs on cyclical shares"}
+  US10Y: {view: Slightly higher, why: "Low jobless claims and rate increases support yields"}
+  DX-Y.NYB: {view: Neutral, why: "Higher US yields offset by increases in Europe and Japan"}
+  GC=F: {view: Neutral, why: "High real yields weigh, geopolitical demand supports"}
+  CL=F: {view: Slightly higher, why: "Tanker attacks near Hormuz [6] threaten supply"}
+  BTC-USD: {view: Slightly lower, why: "Seven days of ETF outflows [7] and a downtrend"}
+  ETH-USD: {view: Slightly lower, why: "Moves with Bitcoin (60-day correlation {corr_btc_eth|2})"}
+takeaways:
+  - {tag: Policy, text: "Three central banks raised rates between 9 and 18 December [2][3][4]. The Fed's own projections point to 4.6% at the end of 2027 [8], so higher for longer is the official plan."}
+  - {tag: Equities, text: "The index rose more than its typical stock. The equal-weight version lagged by {rsp_w1|abs1} points this week. Broader participation is the sign to wait for."}
+  - {tag: Rates, text: "A 10-year real yield of {real10|2}% is the hurdle for every asset. It is {real10_ytd|0} bp higher than at the start of the year, which is a headwind for gold and Bitcoin, although their daily moves have followed it only loosely."}
+  - {tag: Digital assets, text: "US Bitcoin funds lost about US$1.13 billion in seven sessions to 18 December [7]. Until that stops, good days in stocks are weak evidence for crypto."}
+  - {tag: Growth, text: "US growth looks set to slow from {gdp|1}% to about {gdpnow|1}% [9], and payrolls fell by {payrolls|abs0}k in November. Weak hiring with very low layoffs is a stall, not a recession."}
+catalysts:
+  - "Wed 23 Dec, 20.30 WIB: US PCE inflation and the third estimate of GDP"
+  - "Shipping through the Strait of Hormuz"
+  - "Thin holiday trading: US stocks close early on 24 December and stay closed on 25 December"
+  - "The US-China trade truce, which runs out in early January unless it is extended [25]"
+invalidation:         # what would make the outlook wrong, besides the computed price levels
+  - "Core PCE inflation on 23 December above 3.4%, the highest forecast we found [17]"
+  - "A closure of the Strait of Hormuz, or a verified end to the attacks"
+  - "Credit spreads narrow while more stocks join the rally, which would turn relief into an uptrend"
+macro:
+  - region: United States
+    title: The Fed is tightening into a slowdown
+    what: "The Fed raised its range to 4.00% to 4.25% on 9 December by a 12-0 vote [2]. Core PCE inflation is {core_pce_yoy|1}%. Futures put the chance of another rise on 27 January at about 83% [26]."
+    means: "Core CPI has run at {core_cpi_ann3|1}% annualized for three months. At the same time payrolls averaged only {payrolls_3m|0}k a month, while jobless claims are just {claims|0}k. Companies are not hiring, but they are not firing either."
+    matters: "With inflation above target and layoffs low, the Fed has no reason to rescue markets. Its median 2027 rate rose from 4.1% to 4.6% [8]."
+    channel: "Higher policy path → 2-year yield at {y2|2}% → higher discount rates and better-paid cash"
+    gains: "Short Treasury bills, the dollar, banks with cheap deposits"
+    loses: "Unprofitable growth, small companies, gold, Bitcoin"
+    expected: "A rise was widely reported as likely. We found no survey of economists, so we do not call it above or below consensus."
+    effects: {rates: up, inflation: down, liquidity: down, growth: down}
+    wrong: "Core inflation falls for two months in a row, or jobless claims rise sharply"
+    sources: [2, 8, 10, 26]
+  - region: United States
+    title: Yields are high because of real rates, not inflation fear
+    what: "The 10-year yield is {y10|2}%. The gap to the 2-year is only {slope|0} bp, a change of {slope_m1|+0} bp in a month."
+    means: "The real yield is {real10|2}%, while expected inflation over ten years is just {breakeven|2}%. Investors trust the Fed to contain prices, and they demand more income for doing so."
+    matters: "The quantity of money is not the problem yet. Bank reserves are US${reserves|1} trillion and the Chicago Fed index ({nfci|2}) still shows loose conditions. The price of money hurts."
+    channel: "Higher real yields → lower value of distant profits → wider credit spreads ({hy_spread|2}%)"
+    gains: "Insurers, holders of new inflation-linked bonds"
+    loses: "Long bonds, real estate, highly indebted companies"
+    expected: "Not a scheduled release, so there is no consensus to compare with."
+    effects: {rates: up, inflation: flat, liquidity: flat, growth: down}
+    wrong: "Expected inflation starts to rise with yields, which would mean lost trust in the Fed"
+    sources: [10, 11]
+  - region: United States
+    title: The deficit keeps bond supply high
+    what: "The federal deficit was US$182.6 billion in November and about US$587 billion in the first two months of the fiscal year, US$129 billion more than a year before [27]."
+    means: "Customs revenue fell by US$24 billion over those two months [28], after the Supreme Court ended the emergency tariffs in February [29]."
+    matters: "More borrowing while the Fed raises rates means that private buyers must absorb more bonds. They ask for a higher yield."
+    channel: "Larger deficit → more Treasury supply → higher long yields → pressure on stock values"
+    gains: "New buyers of long Treasuries, who lock in higher income"
+    loses: "Existing long bonds, mortgage borrowers, small companies"
+    expected: "We found no consensus for the monthly figure."
+    effects: {rates: up, inflation: flat, liquidity: down, growth: flat}
+    wrong: "Revenue recovers or spending falls for a full quarter"
+    sources: [27, 28, 29]
+  - region: China
+    title: Factories hold up, households do not
+    what: "In November industrial output grew 4.6% and retail sales 0.5% on the year. Property investment fell 22.1% over eleven months [12][13]. The manufacturing index was 49.4, below 50 [12]."
+    means: "Exports and high-tech output (up 18.3% [12]) hide weak demand at home. Consumer prices rose only 0.6% while producer prices rose 5.3% [14], so companies cannot pass on costs."
+    matters: "December's economic conference kept policy \"appropriately accommodative\", with rate and reserve cuts possible, but gave no sign of a large new package [15]."
+    channel: "Weak property → less demand for steel and copper → more exports → lower goods prices abroad"
+    gains: "Chinese exporters, importers of Chinese goods"
+    loses: "Industrial metals, commodity exporters, luxury brands"
+    expected: "Below. Industrial output grew less than forecast [13]. We found no forecast for the other figures."
+    effects: {rates: down, inflation: down, liquidity: up, growth: down}
+    wrong: "A large household support package, or two months of faster retail sales"
+    sources: [12, 13, 14, 15]
+  - region: Europe
+    title: The ECB acts on energy, the Bank of England waits
+    what: "The ECB raised its deposit rate to 2.75% on 17 December [3]. The Bank of England held at 4% by five votes to four, with February left open [16]."
+    means: "Euro area inflation is {ea_hicp|1}%, but {ea_core|1}% without energy and food. The ECB sees inflation at 3.1% in 2027 and growth at 1.4% [3]. It is fighting second-round effects, not strong demand."
+    matters: "Business surveys weakened in December. The UK index fell to 50.5 from 53.4 and the euro area index to 51.3 from 51.9 [30]. Tightening into that raises the cost of a policy mistake."
+    channel: "Energy shock → higher rates → weaker domestic demand, while the rate gap with the US stops widening"
+    gains: "The euro, European banks"
+    loses: "European cyclicals, highly indebted governments"
+    expected: "ECB: in line. All 73 economists in a Reuters poll expected this rise [22]. Bank of England: we found no survey."
+    effects: {rates: up, inflation: down, liquidity: down, growth: down}
+    wrong: "Energy prices fall back and core inflation stays near target, so the ECB stops"
+    sources: [3, 16, 22, 30]
+  - region: Japan
+    title: A rate increase that barely moved the yen
+    what: "The Bank of Japan raised its rate to about 1.5% on 18 December by seven votes to two [4]. Core inflation was 2.6% in November [31]. USD/JPY closed at {usdjpy_last|1}."
+    means: "Governor Ueda gave no set pace for further increases [23]. The economy shrank at a yearly rate of 0.8% in the third quarter [32], so the bank is raising rates without strong growth."
+    matters: "Against a 2-year US yield of {y2|2}%, borrowing in yen is still cheap. Yen-funded positions stay profitable while the yen is stable. A sudden yen rise would force them to close."
+    channel: "Yen jump → investors cut funded positions → selling in US tech and Bitcoin at the same time"
+    gains: "Japanese banks and insurers"
+    loses: "Yen-funded trades, Japanese exporters if the yen turns"
+    expected: "In line. The increase was widely expected [23]."
+    effects: {rates: up, inflation: down, liquidity: down, growth: flat}
+    wrong: "The yen jumps and Japanese investors bring money home"
+    sources: [4, 23, 31, 32]
+consensus: {}
+titles:               # chart headlines for this issue; leave one out for a neutral title
+  inflation: Core inflation is stuck above target
+  curve: Short yields rose most this year
+forecasts:            # named analyst forecasts, never shown as consensus
+  "US PCE inflation and spending": "Core PCE forecasts: Oxford Economics 3.3%, Citigroup 3.4% on the year [17]"
+events:               # WIB. `expected` unless the issuing body's own schedule was checked.
+  - {time: "2026-12-21 08:00", country: China, name: "China loan prime rate", kind: china, previous_text: "3.00%", consensus: "3.00%", consensus_source: "LiteFinance [18]", source: "LiteFinance [18]"}
+  - {time: "2026-12-22 14:00", country: UK, name: "UK GDP, final third quarter", kind: growth, importance: 1, previous_text: "+0.7% q/q", source: "LiteFinance [18]"}
+  - {time: "2026-12-22 22:00", country: US, name: "US consumer confidence", kind: growth, previous_text: "103.3", source: "Macrobond [19]"}
+  - {time: "2026-12-23 20:30", country: US, name: "US durable goods orders", kind: growth, previous_text: "+0.2% m/m", source: "Schwab calendar, via search [17]"}
+  - {time: "2026-12-28 06:50", country: Japan, name: "Bank of Japan summary of opinions", kind: boj, importance: 2, status: confirmed, source: "Bank of Japan [20]"}
+judged_risks:
+  geopolitics: {name: Geopolitics and energy, level: 3, why: "Tanker attacks near Hormuz are widening [6]. A lasting closure would raise inflation and cut growth, the worst mix for stocks and bonds.", watch: "Daily tanker traffic and Brent above US$95", source: 6}
+conflicts:
+  - "Calendars disagree on US consumer confidence: 22 or 23 December. We show the 22nd."
+  - "Trackers disagree on Bitcoin fund flows for 17 December: an outflow of US$89 million or US$251 million."
+  - "Reports disagree on the number of tankers attacked: five or eight."
+  - "Sources give Japan's December business index as 53.0 or 53.9."
+sources:
+  2: ["Federal Reserve, FOMC statement, 9 Dec 2026", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm", official]
+  3: ["ECB, Monetary policy decisions, 17 Dec 2026", "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261217~97b834c192.en.html", official]
+  4: ["Bank of Japan, Change in the guideline, 18 Dec 2026", "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261218a.pdf", official]
+  6: ["CNBC, Oil and the Strait of Hormuz, 17 Dec 2026", "https://www.cnbc.com/2026/12/17/oil-price-iran-war-strait-hormuz-tanker-attack.html", secondary]
+  7: ["TokenPost, Bitcoin ETF flows to 18 Dec 2026", "https://www.tokenpost.com/news/investing/78261", secondary]
+  8: ["Federal Reserve, Economic projections, 9 Dec 2026", "https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm", official]
+  9: ["Atlanta Fed GDPNow, via FRED", "https://fred.stlouisfed.org/series/GDPNOW", official]
+  10: ["BLS, BEA and Labor Department series, via FRED", "https://fred.stlouisfed.org/", official]
+  11: ["US Treasury, Daily par and real yield curves", "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve", official]
+  12: ["China NBS, National economy in November 2026", "https://www.stats.gov.cn/english/PressRelease/202612/t20261215_1966085.html", official]
+  13: ["Forex Traders, China November data", "https://forextraders.com/forex-news/chinas-november-industrial-output-slows-to-4-6-below-forecasts/", secondary]
+  14: ["China NBS, CPI and PPI, November 2026", "https://www.stats.gov.cn/english/PressRelease/202612/t20261210_1966056.html", official]
+  15: ["CF40 Research, 2026 Central Economic Work Conference", "https://cf40research.substack.com/p/five-observations-on-the-communique", secondary]
+  16: ["Bank of England, Monetary Policy Summary, Dec 2026", "https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2026/december-2026", official]
+  17: ["Newsquawk and others, PCE forecasts, via search", "https://www.newsquawk.com/headlines/pce-forecasts", secondary]
+  18: ["LiteFinance, Calendar 21 to 27 Dec 2026", "https://www.litefinance.org/blog/analysts-opinions/weekly-economic-calendar-for-21122026-27122026/", secondary]
+  19: ["Macrobond, Week of 21 December 2026", "https://www.macrobond.com/resources/macro-charts/week-of-december-21-2026", secondary]
+  20: ["Bank of Japan, Meeting schedule", "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm", official]
+  21: ["CNBC, The US blockade and Iran, 11 Dec 2026", "https://www.cnbc.com/2026/12/11/iran-oil-trump-blockade-strait-hormuz.html", secondary]
+  22: ["FXStreet, Reuters poll on the ECB, 9 Dec 2026", "https://www.fxstreet.com/news/economists-unanimously-expect-ecb-rate-hike-next-week-reuters-poll-202612091403", secondary]
+  23: ["Taipei Times, Bank of Japan decision, 19 Dec 2026", "https://www.taipeitimes.com/News/biz/archives/2026/12/19/2003869713", secondary]
+  24: ["Investing.com, Weekly earnings results, Dec 2026", "https://ca.investing.com/news/stock-market-news/weekly-earnings-results-jabil-surges-on-guidance-while-micron-nike-and-accenture-disappoint-93CH-5021591", secondary]
+  25: ["US News, US-China trade truce, 17 Dec 2026", "https://www.usnews.com/news/world/articles/2026-12-17/china-and-us-will-work-to-extend-trade-truce-chinese-ministry-says", secondary]
+  26: ["Forex.com, Fed expectations, 18 Dec 2026", "https://www.forex.com/ie/news-and-analysis/euro-2027-outlook-eur-usd-near-21-month-lows-as-fed-eyes-two-more-hikes-12-18-2026", secondary]
+  27: ["US Treasury, Monthly Treasury Statement, Nov 2026", "https://fiscaldata.treasury.gov/static-data/published-reports/mts/MonthlyTreasuryStatement_202611.pdf", official]
+  28: ["CBO, Monthly Budget Review, Dec 2026", "https://www.cbo.gov/system/files/2026-12/61987-MBR.pdf", official]
+  29: ["Baker Donelson, Tariff changes after the court ruling", "https://www.bakerdonelson.com/trade-policy-shifts-ieepa-tariffs-end-section-122-begins-and-sections-301-and-232-activity-grows", secondary]
+  30: ["Seeking Alpha, Flash PMI surveys, Dec 2026", "https://seekingalpha.com/article/4978908-developed-economy-growth-slowdown-deepens-in-december", secondary]
+  31: ["CNBC, Japan inflation, 18 Dec 2026", "https://www.cnbc.com/2026/12/18/japan-november-inflation-boj-rates.html", secondary]
+  32: ["The Star, Japan third-quarter GDP, 8 Dec 2026", "https://www.thestar.com.my/business/business-news/2026/12/08/japan039s-q3-gdp-contracts-more-than-initially-estimated-on-weak-exports", secondary]
+  33: ["ISM, Services report, November 2026", "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-pmi-reports/services/november/?d=20261203", official]
+  34: ["FactSet, Earnings Insight", "https://www.factset.com/earningsinsight", secondary]
+  35: ["Nike, Second-quarter results, Dec 2026", "https://www.sec.gov/Archives/edgar/data/0000320187/000032018726000222/q2fy27exhibit991er.htm", official]
+  36: ["ONS and Bank of England data series", "https://www.ons.gov.uk/", official]
+  37: ["Business Today, China lending rate, Nov 2026", "https://www.businesstoday.com.my/2026/11/20/china-holds-key-lending-rate-steady-for-18th-consecutive-month/", secondary]
+  38: ["Yahoo Finance, New York Fed reserve purchases", "https://finance.yahoo.com/economy/policy/articles/ny-fed-restart-management-purchases-204903486.html", secondary]
+  39: ["BSC News, Ethereum ETF inflows, Dec 2026", "https://bsc.news/news/ethereum-etf-inflows-49-million", secondary]
+  40: ["FXStreet, Iran and the US blockade, 16 Dec 2026", "https://www.fxstreet.com/news/iranian-official-says-tehran-is-taking-concrete-steps-to-break-us-blockade-202612160010", secondary]
+  41: ["Stopgap funding to 19 March 2027", "https://govtschemes.org/us-government-shutdown-december-2026-updates/", secondary]

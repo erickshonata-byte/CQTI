@@ -1,0 +1,236 @@
+# Research desk notes for 19 December 2026. Judgement, not model output. Same rules as analyst.yaml:
+# {name|1} inserts a computed number, [n] points to the source list in analyst.yaml, an unknown name stops the build.
+questions:
+  - q: What is happening in markets?
+    a: "Stocks rebounded: the S&P 500 gained {spx_w1|1}% this week. It is still {spx_from_high|abs1}% below its high of the past year. Gold lost {gold_w1|abs1}% and Bitcoin {btc_w1|abs1}%."
+    go: markets
+  - q: Why?
+    a: "The Fed, the ECB and the Bank of Japan all raised rates, and none of them shocked markets. Fear eased, so investors bought back large technology stocks."
+    go: economy
+  - q: Which large forces matter most?
+    a: "High real yields ({real10|2}% for ten years), stubborn core inflation ({core_pce_yoy|1}%) and the energy risk around Hormuz."
+    go: economy
+  - q: Where is large money moving?
+    a: "Out of risk, with exceptions. US${fl_spy_m1|abs0} billion left the biggest S&P 500 fund in four weeks, some of it probably into a growth fund, and Treasury bills took in US${fl_bil_m1|1} billion."
+    go: flows
+  - q: What is likely next?
+    a: "A wide range and no proven direction. From today, the simulated nine-in-ten range for the S&P 500 in one month is {mc_spx_21_p5|0}% to {mc_spx_21_p95|+0}%."
+    go: simulations
+  - q: Which opportunities may emerge?
+    a: "Two to watch, neither confirmed: high starting income on Treasuries, and technology profits that analysts keep raising while prices are below their peak."
+    go: theses
+  - q: What are the main risks?
+    a: "A recession with wider credit spreads would hurt the example portfolio most ({st_recession_example|0}%). An oil shock is the risk that could start soonest."
+    go: stress
+  - q: What could an investor consider, and when?
+    a: "New positions: wait. Existing ones: hold, and check that a fall like the stress tests is bearable. Act only when a rule passes its tests or a listed trigger and wider participation appear together."
+    go: decision
+  - q: How reliable were earlier forecasts?
+    a: "Not proven for direction. {acc_n|0} live outcomes are too few, and no model beat a simple base rate. The 80% price ranges have held at close to their stated rate."
+    go: record
+countries:
+  - {name: United States, rate: "4.00 to 4.25% [2]", inflation: "{cpi_yoy|1}% CPI", core: "{core_cpi_yoy|1}% CPI, {core_pce_yoy|1}% PCE", growth: "{gdp|1}% last quarter, about {gdpnow|1}% now [9]", jobs: "{unemployment|1}%", survey: "Services 55.8, manufacturing 55.4 [33]", read: "Slowing from strong, with tight policy"}
+  - {name: Euro area, rate: "2.75% [3]", inflation: "{ea_hicp|1}%", core: "{ea_core|1}%", growth: "{ea_gdp|1}% on the year", jobs: "6.6%, October", survey: "51.3, from 51.9 [30]", read: "Energy inflation, weak demand"}
+  - {name: United Kingdom, rate: "4.00% [16]", inflation: "3.6% [36]", core: "n/a", growth: "+0.7% last quarter [18]", jobs: "4.7%, September [36]", survey: "50.5, from 53.4 [30]", read: "Sharp loss of momentum in December"}
+  - {name: Japan, rate: "About 1.50% [4]", inflation: "2.5% [31]", core: "2.6% [31]", growth: "−0.8% yearly rate [32]", jobs: "n/a", survey: "Sources conflict", read: "Raising rates without growth"}
+  - {name: China, rate: "3.00% one-year loan rate [37]", inflation: "0.6% [14]", core: "n/a", growth: "Output +4.6%, retail sales +0.5% [12]", jobs: "n/a", survey: "Manufacturing 49.4 [12]", read: "Strong factories, weak households"}
+banks:
+  - {name: Federal Reserve, last: "Raised to 4.00 to 4.25%, 9 December, 12-0 [2]", guidance: "Median of 4.6% for the end of 2027 [8]", next: "27 January. Futures put a rise at about 83% [26]", assets: "Buying about US$10 billion of bills to keep reserves steady. Technical, not easing [38]", stance: "Tightening"}
+  - {name: ECB, last: "Raised to 2.75%, 17 December [3]", guidance: "Sees inflation at 3.1% in 2027 [3]", next: "n/a", assets: "n/a", stance: "Tightening"}
+  - {name: Bank of England, last: "Held at 4%, by 5 votes to 4 [16]", guidance: "February left open [16]", next: "February", assets: "n/a", stance: "On hold, leaning tighter"}
+  - {name: Bank of Japan, last: "Raised to about 1.5%, 18 December, 7-2 [4]", guidance: "No set pace for further increases [23]", next: "Summary of opinions on 28 December [20]", assets: "n/a", stance: "Tightening from a low level"}
+  - {name: People's Bank of China, last: "Loan rate unchanged for 18 months to November [37]", guidance: "Rate and reserve cuts possible [15]", next: "Loan rate on 21 December [18]", assets: "n/a", stance: "Easing bias"}
+divergence: "China leans toward easing while the others tighten. That supports the dollar and keeps the yuan and the yen weak. If the Fed stopped first, the dollar would lose its main support."
+flows: "Investors leave the broad stock fund and park money in bills. The growth fund of the same family took in money at the same time, so some of it is probably switching and not fear."
+crypto_flows: "US Bitcoin funds lost about US$1.13 billion in seven sessions to 18 December, US$236 million of it on the last day [7]. Ethereum funds took in US$49 million on 17 December [39]. These are press reports of tracker data, and trackers differ."
+volatility: "Two things can be true. Index options show little fear, while crash protection is not cheap (SKEW is above its five-year middle). A quiet holiday week would prove the options right. A bad inflation number on Wednesday would not."
+sectors: "Technology led the week after a weak quarter, so this looks like a rebound within a correction."
+earnings: "FactSet puts expected profit growth for the fourth quarter at 29.4%, against 27.6% at the end of September [34]. Much of it comes from chip makers. The large banks open the next season in mid-January."
+corporate:
+  - title: "Micron: strong numbers, lower price"
+    what: "Revenue of US$63.6 billion and earnings above forecasts, with guidance above forecasts too. The share still fell [24]."
+    quality: "High for now. The operating margin is {co_mu_margin|0}%, which is rare for a maker of memory chips."
+    price: "Only {co_mu_pe|1} times next year's expected profit. That usually means investors expect profits to fall."
+    watch: "Memory prices and customers' spending plans in January"
+  - title: "Nike: a slow repair"
+    what: "Earnings of US$0.37 a share. It still expects sales to fall this fiscal year by a high single-digit rate [35]."
+    quality: "Weak growth, and margins are under pressure."
+    price: "A recovery is needed to justify the price."
+    watch: "Orders for spring and tariff costs"
+geopolitics_lead: "Energy is the one geopolitical risk that can change the path of interest rates."
+geopolitics:
+  - title: Iran, Hormuz and oil
+    exposure_level: 3
+    what: "Iran attacks tankers near the Strait of Hormuz, and the US Navy blocks Iranian oil exports [6][21]. An Iranian official said on 16 December that Tehran is taking steps to break the blockade [40]."
+    exposure: "Asian energy importers, airlines and shipping. Indonesia imports oil, so fuel costs and the rupiah are exposed."
+    path: "Shipping risk → oil → headline inflation → higher rates for longer"
+    assets: "Oil, energy shares and the dollar up. Airlines, long bonds and importers' currencies down."
+    bull: "Escorted convoys keep traffic moving, and the surplus expected for 2027 [21] pushes oil lower."
+    bear: "A closure. In our stress estimate with oil up 60%, the S&P 500 falls by about {st_geopolitics_spy|abs0}%."
+    probability: "None given. No tested method supports one."
+    watch: "Tanker traffic, insurance costs and Brent above US$95"
+  - title: US-China trade truce
+    exposure_level: 2
+    what: "The truce runs out in early January. Both sides say they will work to extend it, but nothing is signed [25]. Chip and rare-earth controls remain the hard part."
+    exposure: "Chip makers, electric cars, machinery and Asian exporters"
+    path: "Tariffs or export limits → higher costs and lost sales → lower profit forecasts"
+    assets: "Chip shares, Chinese shares, the yuan, industrial metals"
+    bull: "A signed extension removes a January risk."
+    bear: "The truce lapses, and export controls return within weeks."
+    probability: "None given. Officials' words point to an extension, but that is no method."
+    watch: "A signed text before the deadline"
+  - title: US tariffs after the court ruling
+    exposure_level: 2
+    what: "The Supreme Court ended the emergency tariffs in February. Section 232 and 301 duties stay, and more may follow under them [29]. We found no new tariff dated December."
+    exposure: "Importers of metals, drugs, wood products and cars"
+    path: "Less customs revenue → larger deficit → more Treasury supply. New duties → higher goods prices"
+    assets: "Long Treasuries, retailers, metal users"
+    bull: "Refunds and lower duties help importers' margins."
+    bear: "New sector tariffs raise prices while the Fed is already tightening."
+    probability: "None given."
+    watch: "New Section 232 decisions"
+  - title: US budget and funding
+    exposure_level: 1
+    what: "Stopgap funding runs to 19 March 2027 [41]. The deficit of the first two fiscal months was about US$587 billion [27]."
+    exposure: "Holders of long bonds"
+    path: "More borrowing → higher long yields → lower stock values"
+    assets: "Long Treasuries, the dollar, gold"
+    bull: "A full-year budget passes early."
+    bear: "A shutdown in March delays economic data again."
+    probability: "None given."
+    watch: "Treasury auctions in January and the March deadline"
+theses:
+  - name: US stocks
+    symbol: ^GSPC
+    final: "Good profits, high rates, narrow rally. No proven edge today."
+    argument: "Profits are growing fast enough to carry high rates, as long as credit stays open."
+    quant: "No forecast model passed its tests. Only {br_score|0} of 6 breadth checks are positive. {br200|0}% of stocks are above their 200-day average."
+    fundamental: "Analysts raised {rev_up|0} estimates and cut {rev_down|0} in 30 days. The index costs {pe_spx|1} times next year's expected profit."
+    technical: "Below both the 50-day and the 200-day average, with a momentum reading (RSI) of {spx_rsi|0}. The trend rule says sideways."
+    macro: "Against. The Fed is raising rates, and growth is slowing to about {gdpnow|1}%."
+    against: "Against the cautious view: spreads narrowed this week, reserves are steady, and net liquidity is growing slightly."
+    bull: "Core PCE comes in low on Wednesday, more stocks join, and the index returns to its high."
+    base: "A range through the holidays. Large companies hold the index up while the typical stock goes nowhere."
+    bear: "Core inflation stays hot, the January rate rise becomes certain, and credit spreads widen again."
+    catalysts: "PCE on 23 December, payrolls and bank earnings in January, the Fed on 27 January"
+    risks: "{br_top10|0}% of the index sits in ten companies, so one bad result can move everything."
+    invalid: "More than 60% of stocks rise above their 200-day average while the index closes above its 55-day high."
+    horizon: "One to three months"
+    confidence: "Low. Data agree that risk is high, but they disagree on direction."
+  - name: US Treasuries
+    symbol: US10Y
+    final: "The best starting income in years. Timing is unproven."
+    argument: "A real yield of {real10|2}% pays an investor to wait, and bonds usually gain when growth fails."
+    quant: "No yield model passed. A fund of medium Treasuries has a simulated one-month range of {mc_ief_21_p5|1}% to {mc_ief_21_p95|+1}%, the smallest on this page. In the past month, bonds gained on days when stocks fell."
+    fundamental: "The 10-year pays {y10|2}%, of which expected inflation is only {breakeven|2}%. Large deficits mean heavy supply."
+    technical: "Mixed. The yield rose {y10_w1|0} bp this week but is {y10_m1|abs0} bp lower than a month ago."
+    macro: "Mixed. Slower growth helps bonds. Rate rises in January would hurt them."
+    against: "The Fed is still raising rates, and large deficits add supply. In 2022, bonds fell together with stocks."
+    bull: "Weak jobs and lower core inflation end the rate rises. Long bonds gain most."
+    base: "Yields stay near 5%, and the income does the work."
+    bear: "Inflation from energy and supply from deficits push yields to new highs."
+    catalysts: "PCE on 23 December, January auctions, the Fed on 27 January"
+    risks: "In the yield stress test, long Treasuries lose about {st_yields_tlt|abs0}%."
+    invalid: "Expected inflation starts to rise together with yields."
+    horizon: "Six to twelve months"
+    confidence: "Medium on income, low on timing. The first is arithmetic, the second is a forecast."
+  - name: Technology and chips
+    symbol: ^NDX
+    final: "Strong profits at a modest price. The doubt is how long they last."
+    argument: "Spending on artificial intelligence still lifts profits faster than prices."
+    quant: "The sector gained {sec_xlk_w1|1}% this week after losing ground over three months ({sec_xlk_m3|1}%). The one-month simulated range is {mc_ndx_21_p5|0}% to {mc_ndx_21_p95|+0}%."
+    fundamental: "The sector costs {pe_xlk|1} times next year's expected profit, less than the index at {pe_spx|1}. Analysts raised more estimates here than in any other sector."
+    technical: "Improving against the index, from a weak level. The Nasdaq 100 is {ndx_from_high|abs1}% below its high."
+    macro: "Against. High real yields lower the value of distant profits."
+    against: "Micron beat forecasts and fell [24]. When good news no longer lifts a price, much of it is already known."
+    bull: "January results confirm customers' spending, and the sector leads a wider rally."
+    base: "Large swings with no clear trend until the results."
+    bear: "One large customer cuts spending, and estimates fall from a peak."
+    catalysts: "Large technology results in late January, decisions on chip exports"
+    risks: "Low price ratios at peak margins are a typical trap in cyclical industries."
+    invalid: "Analysts cut more estimates than they raise for a month."
+    horizon: "Three to six months"
+    confidence: "Low to medium. Fundamentals are good, the cycle is the unknown."
+  - name: Nvidia
+    final: "High quality. The low price ratio says investors doubt the profit, and so should we."
+    argument: "The leading supplier of AI chips, with growth and margins far above the market."
+    quant: "No single-stock forecast model has been tested, so there is no quantitative case for a trade."
+    fundamental: "Sales growth of {co_nvda_growth|0}%, an operating margin of {co_nvda_margin|0}% and a price of {co_nvda_pe|1} times next year's expected profit. Analysts changed that estimate by {co_nvda_rev90|+1}% in 90 days."
+    technical: "The chip fund moved {smh_w1|+1} points against the S&P 500 this week and {smh_m3|+1} in three months."
+    macro: "Export controls and the trade truce matter more than interest rates."
+    against: "Profit this high attracts competitors, and large customers design their own chips."
+    bull: "Orders hold through 2027, and the price ratio returns to the sector level."
+    base: "Profits grow more slowly. The share follows the sector."
+    bear: "Customers digest what they bought, and profit estimates fall by a third or more."
+    catalysts: "Its next quarterly results, customers' spending plans in late January"
+    risks: "Few customers, one main supplier, export rules"
+    invalid: "Falling estimates, or a fall in operating margin for two quarters"
+    horizon: "Twelve months"
+    confidence: "Low. Company data are good, but the price depends on a cycle nobody can date."
+  - name: Defensive sectors
+    final: "Held up best in the past quarter. Useful as ballast, not as a bargain."
+    argument: "People buy food, medicine and power in every economy."
+    quant: "Consumer staples returned {sec_xlp_m3|+1}% and health care {sec_xlv_m3|+1}% in three months, against {sec_xlk_m3|1}% for technology."
+    fundamental: "Staples cost {pe_xlp|1} times next year's profit and health care {pe_xlv|1}. Slow growth at that price leaves little room."
+    technical: "Losing strength. Both fell behind the index in the past month."
+    macro: "Helpful if growth slows as expected."
+    against: "If the rally broadens, money leaves these sectors first."
+    bull: "Growth disappoints, and investors pay for stability."
+    base: "They lag on good days and fall less on bad ones."
+    bear: "Yields rise further, which makes their dividends less attractive."
+    catalysts: "Payrolls in January, drug-price and tariff decisions"
+    risks: "High price for slow growth"
+    invalid: "They fall as much as the index on a bad day for stocks."
+    horizon: "Three to six months"
+    confidence: "Medium for lower risk, low for higher return."
+  - name: Gold
+    symbol: GC=F
+    final: "A hedge under pressure from real yields. Wait for the trend to turn."
+    argument: "Gold protects against loss of trust in money and politics. Today's high real yields make that protection expensive."
+    quant: "No model passed. Both regime models call gold turbulent."
+    fundamental: "Gold pays no income, while an inflation-linked bond pays {real10|2}% above inflation."
+    technical: "Below both long averages and {gold_from_high|abs0}% under its high of the past year."
+    macro: "Against: real yields and a strong dollar. For: geopolitics and deficits."
+    against: "Its usual link with real yields has been weak this year, so the main argument against gold is weaker than it sounds."
+    bull: "Real yields fall, or a political shock reaches markets."
+    base: "Sideways to lower while the dollar is strong."
+    bear: "More rate rises lift real yields again."
+    catalysts: "PCE on 23 December, news from Hormuz"
+    risks: "In our stress tests, gold did not offset stock losses. Do not count on it as the only hedge."
+    invalid: "A close above its 55-day high"
+    horizon: "Three to six months"
+    confidence: "Low"
+  - name: Oil
+    symbol: CL=F
+    final: "A risk premium on top of a surplus. No basis for a position."
+    argument: "Attacks on shipping can lift prices at once. The expected surplus for 2027 [21] pulls them down later."
+    quant: "No model passed. Speculators hold almost no net position, close to the lowest in three years."
+    fundamental: "WTI is {wti_ytd|0}% higher this year, after a fall of {wti_from_high|abs0}% from its peak."
+    technical: "Below both long averages, despite a gain of {wti_w1|1}% this week."
+    macro: "Slower growth lowers demand."
+    against: "Small positions mean that bad news from the Gulf could force quick buying."
+    bull: "Traffic through Hormuz stops or is cut sharply."
+    base: "Swings with every headline around today's level."
+    bear: "Attacks end, and attention returns to the surplus."
+    catalysts: "Tanker traffic, talks between the US and Iran"
+    risks: "Prices can jump while the market is closed."
+    invalid: "A close above the 55-day high, or a confirmed end of the attacks"
+    horizon: "One to three months"
+    confidence: "Low. Politics decides, and models cannot see it."
+  - name: Bitcoin
+    symbol: BTC-USD
+    final: "A downtrend with money leaving. Wait."
+    argument: "Bitcoin behaves like a volatile technology stock without profits. It needs new money, and money is leaving."
+    quant: "No model passed. The simulated one-month range is {mc_btc_21_p5|0}% to {mc_btc_21_p95|+0}%. In tests, the three-month range held less often than it should."
+    fundamental: "US funds lost about US$1.13 billion in seven sessions [7]. Dollar stablecoins changed by US${stable_m1|+1} billion in 30 days."
+    technical: "Down {btc_m1|abs0}% in a month and {btc_from_high|abs0}% below its high of the past year. RSI is {btc_rsi|0}."
+    macro: "Against: high real yields and rate rises. Net liquidity is growing slightly, but its link with Bitcoin is too weak to count."
+    against: "Fear is high, and futures traders pay {fund_btc|1}% a year to hold positions. Sharp rebounds happen in downtrends."
+    bull: "Fund outflows stop, and Bitcoin rises with technology stocks again."
+    base: "Weak and volatile, following bad days in stocks more than good ones."
+    bear: "Outflows continue and force sales. A fall of half is one of our stress cases because it has happened before."
+    catalysts: "Daily fund flows, PCE on 23 December"
+    risks: "Options price yearly swings of {iv_bitcoin|0}%. Size any holding so that a fall of half is bearable."
+    invalid: "A close above its 200-day average with a week of fund inflows"
+    horizon: "One to three months"
+    confidence: "Medium that risk is high, low on direction."

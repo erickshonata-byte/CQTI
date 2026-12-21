@@ -42,6 +42,16 @@ def expected_sessions(asset_class: str, start: pd.Timestamp, end: pd.Timestamp) 
     return pd.DatetimeIndex(days).tz_localize("UTC")
 
 
+def next_open_utc(bar: pd.Timestamp, asset_class: str) -> pd.Timestamp:
+    """UTC time of the first expected open after daily bar `bar` (09:30 New York; 00:00 UTC for
+    crypto). Ad-hoc closures are not modelled (see module docstring)."""
+    d = expected_sessions(asset_class, bar + pd.Timedelta(days=1), bar + pd.Timedelta(days=10))[0]
+    if asset_class == "crypto":
+        return d
+    return (d.tz_convert(None).tz_localize("America/New_York")
+            + pd.Timedelta(hours=9, minutes=30)).tz_convert("UTC")
+
+
 def session_close_utc(session_dates: pd.Series, asset_class: str) -> pd.Series:
     """UTC timestamp at which a daily bar is final (point-in-time availability)."""
     d = pd.to_datetime(session_dates, utc=True)

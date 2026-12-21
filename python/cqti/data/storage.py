@@ -75,6 +75,14 @@ def merge_history(old: pd.DataFrame, new: pd.DataFrame) -> tuple[pd.DataFrame, d
     return out.reset_index(drop=True), info
 
 
+def weekend_bars(df: pd.DataFrame, asset_class: str) -> pd.Series:
+    """Daily bars dated on a weekend for a market that is closed then. Yahoo dates the first hours of Monday's futures session to
+    Sunday, so such a bar is an unfinished session and not a close. Crypto trades every day and keeps them."""
+    if asset_class == "crypto":
+        return pd.Series(False, index=df.index)
+    return pd.to_datetime(df["ts"], utc=True).dt.day_of_week >= 5
+
+
 class Storage:
     def __init__(self, data_root: str | Path, duckdb_path: str | Path | None = None) -> None:
         self.root = Path(data_root)
@@ -121,6 +129,7 @@ class Storage:
         new = df.drop(columns=["asset_class"])
         old = pd.read_parquet(path) if path.exists() else None
         out, info = merge_history(old, new)
+        out = out.loc[~weekend_bars(out, asset_class)].reset_index(drop=True)
         out.to_parquet(path, index=False)
         write_json(path.with_suffix(".lineage.json"),
                    build_manifest("market_table", symbol=symbol, asset_class=asset_class,

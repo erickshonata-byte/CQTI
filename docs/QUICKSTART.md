@@ -19,14 +19,14 @@ cd C:\Users\erick\Documents\CQTI
 ```powershell
 python -m unittest discover -s tests -t .
 ```
-Expect `Ran 143 tests ... OK` (about 6 minutes).
+Expect `Ran 203 tests ... OK` (about 6 minutes).
 
 ## 3. Get or refresh market data
 
 ```powershell
 python run_cqti.py ingest
 ```
-- This downloads all 17 symbols in `config/cqti.yaml` from 2010-01-01 and validates them.
+- This downloads all 23 symbols in `config/cqti.yaml` from 2010-01-01 and validates them.
 - For a subset: `python run_cqti.py ingest --symbols BTC-USD`.
 - `--start <recent date>` is safe: the new window is spliced onto stored history.
 - Bars that are still in progress when you run it are skipped; run again after the close
@@ -63,6 +63,47 @@ python run_cqti.py compare
 `compare` runs every strategy/universe in `config/cqti.yaml` `comparison.runs` and writes
 `reports/strategy_comparison/<date>/report.md`. Neither command overwrites an existing report.
 
+### Portfolio, company research and dashboard
+
+```powershell
+python run_cqti.py portfolio
+```
+```powershell
+python run_cqti.py fundamentals --ingest
+```
+```powershell
+python run_cqti.py dashboard
+```
+- `portfolio` combines the ETF strategies and compares them with buy-and-hold.
+- `fundamentals` writes ratios, valuation ranges and a screen for five companies. Omit `--ingest`
+  to reuse stored statements.
+- `dashboard` is described below.
+
+### Dashboard: everything on one page
+
+```powershell
+python run_cqti.py dashboard
+```
+
+This updates prices and official data and builds `reports/dashboard/<date>/index.html`. Open it in a browser. It shows one chapter at
+a time. The menu groups them: Overview, World, Markets, Companies, Outlook, Risk and Proof. Printing prints every chapter.
+
+- WAIT: open nothing. HOLD: keep what you already own. NO TRADE: too little data, or the risk engine blocks it. No word on the page is an approved order.
+- Click a market in the top strip or the matrix to open its forecast. The button under the menu switches light and dark.
+
+- Commentary comes from `research/market_reports/<date>/analyst.yaml` (Jakarta date). Copy the latest one into a folder with
+  today's date and update the text. Without it the page shows numbers only.
+- The second text file is `desk.yaml` in the same folder: nine short answers, country and central bank tables, geopolitics and the
+  investment theses. Numbers come in as `{name|1}`. An unknown name stops the build.
+- `--no-ingest` uses stored prices, for example after a text edit. `--no-record` adds no forecasts to
+  `research/market_reports/forecasts.jsonl` or `research/forecasting/forecasts.jsonl`. Do not edit those files.
+- Each run compares earlier forecasts with what happened. Run it daily to build a live track record.
+- **Live** in the Forecasts section opens a live TradingView chart (needs internet). It is for viewing only: forecasts use daily closes.
+  Symbols are in `live_charts` in `config/market_report.yaml`.
+- `--pdf` also writes the weekly market pages as a PDF. A warning names any page whose text does not fit.
+- `--record-trials` adds the signal and forecast tests to the trial register.
+- The first run with new prices takes a few minutes. Later runs with the same prices reuse both studies.
+
 ## 6. Paper trading (simulation only)
 
 First run, once per strategy:
@@ -73,7 +114,8 @@ Then once a day, after ingest:
 ```powershell
 python run_cqti.py paper --strategy ts_momentum
 ```
-Decisions are appended to `reports/paper/<strategy>/decisions.csv`. See `docs/OPERATIONS.md` §3.
+Decisions are appended to `reports/paper/<strategy>/decisions.csv`. The simulated account (orders,
+fills, NAV, trade journal) is in `reports/paper/<strategy>/ledger/`. See `docs/OPERATIONS.md` §3.
 
 ## What to expect
 

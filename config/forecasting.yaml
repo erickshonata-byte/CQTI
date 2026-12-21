@@ -1,0 +1,41 @@
+# Forecasting and decision engine (`python run_cqti.py dashboard`). Fixed on 2026-12-18 before the first run on
+# real prices and not tuned. Rules: research/forecasting/PREREGISTRATION.md.
+version: fc-1.1         # fc-1.1 adds one candidate and the flat and barrier outputs (see the amendment)
+assets:                 # forecast market: instrument that a decision would use. side -1: the instrument falls when the market rises
+  ^GSPC: {name: S&P 500, trade: SPY, side: 1, class: etf, dec: 0}
+  ^NDX: {name: Nasdaq 100, trade: QQQ, side: 1, class: etf, dec: 0}
+  ^DJI: {name: Dow Jones, trade: DIA, side: 1, class: etf, dec: 0}
+  BTC-USD: {name: Bitcoin, trade: BTC-USD, side: 1, class: crypto, dec: 0}
+  ETH-USD: {name: Ethereum, trade: ETH-USD, side: 1, class: crypto, dec: 0}
+  GC=F: {name: Gold, trade: GLD, side: 1, class: etf, dec: 0}
+  CL=F: {name: WTI crude, trade: USO, side: 1, class: etf, dec: 2}
+  DX-Y.NYB: {name: Dollar index, trade: UUP, side: 1, class: etf, dec: 2}
+  US10Y: {name: US 10-year yield, trade: IEF, side: -1, class: etf, dec: 2, unit: yield, duration: 7.5}   # duration of IEF is an assumption, used only for the cost hurdle
+horizons: {default: [1, 5, 10, 20], crypto: [1, 7, 14, 30]}   # bars. Crypto trades every day, so 7 bars are one week
+main: 1                 # index of the horizon shown first: one week
+features: {ewma_lambda: 0.94, mom: [12, 1], ma: [50, 200], channel: 55, persist: 3, z: 20, band: 2.0, rsi: 14, reversal: 5, clip: 4.0}
+models:
+  logit_c: 0.1          # inverse L2 strength
+  ridge_alpha: 100.0
+  boosting: {max_iter: 60, max_depth: 2, learning_rate: 0.05, min_samples_leaf: 150}
+  seed: 20261218
+walk_forward: {min_train: {default: 756, crypto: 500}, refit: 126, test_start: "2021-01-01", min_validation: 200}
+ensemble: {min_history: 250, min_regime: 150}
+distribution:           # fan: past moves in volatility units, rescaled to today's volatility
+  window: 1260
+  min_window: 750
+  levels: [0.50, 0.80, 0.95]
+  neutral_band: 0.25    # a move below this many horizon volatilities counts as flat
+  gate: {0.5: [0.45, 0.55], 0.8: [0.75, 0.85], 0.95: [0.92, 0.98]}   # drawn only if test coverage is inside
+regime: {bars: 63, range: 0.35, strong: 1.0, vol_bars: 21, vol_years: 5}
+support:                # every line must hold before a model may drive a BUY or SELL
+  fdr_q: 0.10
+  weak_p: 0.10
+  min_dsr: 0.95
+  max_pbo: 0.50
+  max_calibration_error: 0.05
+  cost_multiplier: 2.0
+decision: {stop_atr: 2.5, atr_bars: 14, reward_risk: 1.5, target_vol: 0.10, risk_per_trade: 0.01}
+pbo_blocks: 10
+ledger: research/forecasting/forecasts.jsonl
+outcomes: research/forecasting/outcomes.jsonl

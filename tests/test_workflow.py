@@ -66,6 +66,10 @@ class TestAuditFixes(unittest.TestCase):
         rep = stress.stress_report(w, R, ac, 252)
         ref = max(v for k, v in rep.items() if k.startswith(("hyp_", "hist_")))
         self.assertAlmostEqual(d.metrics["stress_worst"], ref, places=12)
+        m = {"A": "IEF", "B": "GLD", "C": "C", "D": "D"}                       # funds shocked by what they hold, in both places
+        w, R, ac = w.rename(m), R.rename(columns=m), {m[k]: v for k, v in ac.items()}
+        d = RiskEngine(lim, ac).review("t", w, {"asset_returns": R, "nav": np.ones(5), "ppy": 252})
+        self.assertAlmostEqual(d.metrics["stress_worst"], max(v for k, v in stress.stress_report(w, R, ac, 252).items() if k.startswith(("hyp_", "hist_"))), places=12)
 
 
 class TestEndToEndWorkflow(unittest.TestCase):
@@ -125,6 +129,11 @@ class TestEndToEndWorkflow(unittest.TestCase):
             self.assertEqual(len(log), 1)
             self.assertEqual(log["action"].iloc[0], "VETO")
             self.assertEqual(json.loads(log["approved_for_next_open"].iloc[0]), {"AAA": 0.0, "BBB": 0.0})
+            led = Path(tmp, "reports", "paper", "ts_momentum", "ledger")
+            nv = pd.read_csv(led / "nav.csv")
+            self.assertTrue((nv["nav"] == 1_000_000).all())     # vetoed: no orders, no P&L
+            self.assertEqual(len(pd.read_csv(led / "orders.csv")), 0)
+            self.assertFalse(nv["bar"].duplicated().any())      # second run added nothing
             configure_logging("ERROR")  # release the CLI's log-file handle before cleanup
 
 

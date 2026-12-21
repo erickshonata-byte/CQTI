@@ -120,6 +120,309 @@ def _load_run(args: argparse.Namespace, cfg: dict):
         list(symbols), bench
 
 
+def cmd_fundamentals(args: argparse.Namespace, cfg: dict) -> int:
+    """Statement analysis, valuation ranges and screening for the configured companies."""
+    import pandas as pd
+    from cqti.data.providers.base import ProviderError
+    from cqti.data.storage import Storage
+    from cqti.fundamentals.data import FundamentalsStore, YFinanceFundamentals
+    from cqti.fundamentals.report import analyse, write_report
+
+    symbols = args.symbols or list(cfg["fundamentals"]["sector"])
+    root = resolve_path(cfg["paths"]["data_root"])
+    store, failed = FundamentalsStore(root), {}
+    if args.ingest:
+        prov = YFinanceFundamentals()
+        for s in symbols:
+            try:
+                store.write(prov.fetch_annual(s), prov)
+                print(f"  {s:8s} statements stored")
+            except ProviderError as e:
+                failed[s] = str(e)
+                print(f"  {s:8s} FAILED: {e}")
+    as_of = pd.Timestamp(args.as_of or pd.Timestamp.now(tz="UTC").date())
+    res = analyse(symbols, store, Storage(root), cfg, as_of)
+    out = resolve_path(cfg["paths"]["reports"]) / f"{as_of:%Y-%m-%d}_fundamentals"
+    path = write_report(out, res, cfg)
+    for s, r in res["companies"].items():
+        print(f"  {s:8s} {r.get('error') or ', '.join(f'{k} {r['assessment'][k]}' for k in ('quality', 'health', 'valuation', 'margin', 'overall'))}")
+    print(f"report: {path}")
+    return 2 if failed else 0
+
+
+def cmd_portfolio(args: argparse.Namespace, cfg: dict) -> int:
+    """Multi-strategy portfolio research run (pre-specified in backtesting/portfolio_run.py)."""
+    import pandas as pd
+    from backtesting.portfolio_run import (evaluate_portfolio, trial_records,
+                                           write_portfolio_report)
+    from backtesting.validation import Universe, drop_incomplete_bars
+    from cqti.data.storage import Storage
+    from risk.engine import RiskEngine
+    from risk.limits import load_limits
+    from strategies.base import MarketData
+    from strategies.registry import STRATEGIES
+
+    out = (resolve_path(cfg["paths"]["reports"])
+           / f"{pd.Timestamp.now(tz='UTC'):%Y-%m-%d}_portfolio")
+    if out.exists():
+        raise SystemExit(f"{out} already exists; refusing to overwrite a report")
+    strats = {}
+    for n in cfg["portfolio"]["strategies"]:
+        sc = cfg["strategies"][n]
+        strats[n] = (STRATEGIES[n](**(sc.get("params") or {})), list(sc["symbols"]))
+    syms = list(dict.fromkeys(s for _, ss in strats.values() for s in ss))
+    amap = _universe_map(cfg)
+    uni = Universe({s: amap[s] for s in syms})
+    long = drop_incomplete_bars(
+        Storage(resolve_path(cfg["paths"]["data_root"])).read_market(syms))
+    if long.empty:
+        raise SystemExit("no market data: run `python run_cqti.py ingest` first")
+    data = MarketData.from_long(long).subset(syms).trim()
+    factors = data.close[[c for c in ("SPY", "TLT", "GLD") if c in syms]].pct_change(
+        fill_method=None)
+    limits, msg = load_limits()
+    res = evaluate_portfolio(strats, data, cfg, uni, factors,
+                             RiskEngine(limits, uni.asset_class, msg),
+                             int(cfg["research"]["seed"]))
+    _trial_register(cfg).append_many(trial_records(res, data, cfg, uni.ppy(cfg)))
+    path = write_portfolio_report(out, res, cfg, msg)
+    for v, r in res["runs"].items():
+        o = r["metrics"]["out_of_sample"]
+        print(f"{v:12s} OOS net Sharpe={o['sharpe']:+.3f} 2x={o['stress_sharpe']:+.3f} "
+              f"diff vs B&H CI=[{r['sharpe_diff_ci'][1]:+.3f}, {r['sharpe_diff_ci'][2]:+.3f}]")
+    print(f"buy-and-hold OOS Sharpe={res['benchmark']['out_of_sample']['sharpe']:+.3f}")
+    print(f"conclusion: {res['conclusion']}; risk gate: {res['gated_actions']}; report: {path}")
+    return 0
+
+
+def _research_view(cfg: dict) -> dict:
+    """Saved strategy, portfolio, company and paper results, and what each strategy would hold today."""
+    import numpy as np
+    import pandas as pd
+    from backtesting.validation import drop_incomplete_bars
+    from cqti.data.storage import Storage, wide_prices
+    from cqti.intelligence import collect
+    from risk import measures
+    from risk.engine import RiskEngine
+    from risk.limits import load_limits
+    from risk.stress import correlation_exposure, stress_report
+
+    reports, amap = resolve_path(cfg["paths"]["reports"]), _universe_map(cfg)
+    px = wide_prices(drop_incomplete_bars(Storage(resolve_path(cfg["paths"]["data_root"])).read_market()), "adj_close")
+    limits, msg = load_limits()
+    comp, port = collect.comparison(reports), collect.portfolio(reports)
+    signals = []
+    for n, sc in cfg["strategies"].items():
+        ns = argparse.Namespace(strategy=n, symbols=None, start=None, end=None)
+        try:
+            cls, params, _, data, _, uni, syms, _ = _load_run(ns, cfg)
+        except SystemExit as e:
+            signals.append({"strategy": n, "date": "n/a", "status": "", "proposed": str(e),
+                            "decision": "NO TRADE"})
+            continue
+        w = cls(**params).target_weights(data).iloc[-1].fillna(0.0)
+        # A zero-history, flat account: what the engine would allow from cash today.
+        dec = RiskEngine(limits, uni.asset_class, msg).review(w.name, w, {
+            "nav": np.array([float(cfg["backtest"]["initial_capital"])]), "ppy": uni.ppy(cfg),
+            "held_weights": w * 0.0,
+            "asset_returns": data.close.pct_change(fill_method=None).tail(252)
+            .reset_index(drop=True)})
+        st = [r["status"] for r in (comp or {"rows": []})["rows"]
+              if r["strategy"] == n and r["symbols"] == sorted(syms)]
+        signals.append({
+            "strategy": n, "date": str(w.name.date()),
+            "status": ", ".join(sorted(set(st))) or "not evaluated",
+            "proposed": ", ".join(f"{s} {x:.0%}" for s, x in w[w.abs() > 5e-3].items()) or "cash",
+            "decision": "NO TRADE" if dec.weights.abs().sum() == 0 else dec.action})
+    risk_rows, exposure = [], None
+    if port and port["latest"]["targets"]:
+        w = pd.Series(port["latest"]["targets"])
+        R = px[list(w.index)].dropna().pct_change().tail(252).dropna()
+        hv = measures.historical_var_es(measures.portfolio_returns(w, R))
+        risk_rows = [{"name": k, "type": "historical, 252 days", "value": v} for k, v in
+                     zip(("1-day VaR 95%", "1-day expected shortfall 97.5%"), hv)]
+        exposure = correlation_exposure(w, R, 252) | {"date": port["latest"]["date"]}
+        for k, v in stress_report(w, R, {s: amap[s] for s in w.index}, 252).items():
+            if k != "corr_breakdown_vol_ann":
+                risk_rows.append({"name": k.split("_", 1)[1].replace("_", " "), "value": v,
+                                  "type": "assumed shock" if k.startswith("hyp_")
+                                  else "historical, 252 days"})
+    return {"comparison": comp, "portfolio": port, "signals": signals, "risk": risk_rows, "exposure": exposure, "limits": limits is not None,
+            "fundamentals": collect.fundamentals(reports), "paper": collect.paper(reports)}
+
+
+def _cached(root: Path, name: str, parts: list, frames: dict, code: list[Path], make):
+    """`make()`, reused from disk while settings, data and code are unchanged. One file is kept per name."""
+    import hashlib
+    import pickle
+    import pandas as pd
+
+    key = hashlib.sha256(repr(parts).encode())
+    for k, x in sorted(frames.items()):
+        key.update(k.encode() + pd.util.hash_pandas_object(x).to_numpy().tobytes())
+    for p in code:
+        key.update(p.read_bytes())
+    path = root / "processed" / f"{name}_{key.hexdigest()[:16]}.pkl"
+    if path.exists():
+        return pickle.loads(path.read_bytes())
+    out = make()
+    for p in path.parent.glob(f"{name}_*.pkl"):
+        p.unlink()
+    path.write_bytes(pickle.dumps(out))
+    return out
+
+
+def _workers() -> int:
+    import os
+    return max(1, min(6, (os.cpu_count() or 2) // 2))
+
+
+def _signal_study(B: dict, cfg: dict, q: dict, scen: dict, root: Path) -> tuple[dict, str]:
+    """`quant_insights.build`, cached."""
+    import pandas as pd
+    from cqti.config import REPO_ROOT
+    from cqti.intelligence import quant_insights
+    from cqti.research.trials import frame_hash
+    from risk.engine import RiskEngine
+    from risk.limits import load_limits
+
+    limits, msg = load_limits()
+    code = [p for d in ("python/cqti/research", "backtesting", "risk", "strategies", "execution", "python/cqti/data")
+            for p in sorted((REPO_ROOT / d).glob("*.py"))]
+    code += [REPO_ROOT / "python/cqti/intelligence" / f"{x}.py" for x in ("quant_insights", "scenarios", "cross_asset")]
+    out = _cached(root, "signal_study", [cfg, q, scen, limits], {f"{s}{k}": x for s, b in B.items() for k, x in b.items()}, code,
+                  lambda: quant_insights.build(B, cfg, q, RiskEngine(limits, {s: a["class"] for s, a in q["assets"].items()}, msg), [], scen,
+                                               workers=_workers()))
+    return out, frame_hash(pd.DataFrame({s: b["close"] for s, b in B.items()}))
+
+
+def _forecast_study(prices: dict, bars: dict, macro, cfg: dict, fcfg: dict, root: Path) -> dict:
+    """Every forecast model on every market, cached. Today's forecasts and decisions are made from it each run."""
+    import inspect
+    from cqti.config import REPO_ROOT
+    from cqti.intelligence import forecasts
+
+    frames = {f"p{s}": prices[s] for s in fcfg["assets"] if s in prices} | {f"b{s}{k}": x for s, b in bars.items() for k, x in b.items()} | {"macro": macro}
+    code = [REPO_ROOT / "models/forecasting.py", *(REPO_ROOT / f"python/cqti/research/{x}.py" for x in ("features", "regime", "stats", "returns"))]
+    made_by = [inspect.getsource(f) for f in (forecasts._asset, forecasts.study, forecasts.regime_table)]
+    return _cached(root, "forecast_study", [fcfg, cfg["costs"], made_by], frames, code,
+                   lambda: forecasts.study(prices, bars, macro, fcfg, cfg["costs"], workers=_workers()))
+
+
+def cmd_dashboard(args: argparse.Namespace, cfg: dict) -> int:
+    """The one CQTI page: markets, economy, signals, strategies, risk. Research only; sends no orders."""
+    import pandas as pd
+    import yaml
+    from backtesting.validation import drop_incomplete_bars
+    from cqti.config import REPO_ROOT
+    from cqti.data.pipeline import ingest
+    from cqti.data.providers import get_provider
+    from cqti.data.storage import Storage, wide_prices
+    from cqti.intelligence import dashboard, desk_build, desk_data, forecasts, lab_build, official, quant_insights, report
+    from models.forecasting import cost_per_side
+    from cqti.intelligence import market_report as mk
+    from cqti.manifest import build_manifest, sha256_file, write_json
+    from cqti.research.trials import TrialRegister
+    from risk.engine import RiskEngine
+    from risk.limits import load_limits
+    from strategies.base import MarketData
+
+    now = pd.Timestamp.now(tz="UTC")
+    day = now.tz_convert("Asia/Jakarta").date()
+    q, mr = yaml.safe_load((REPO_ROOT / "config" / "insights.yaml").read_text(encoding="utf-8")), mk.load_config()
+    fcfg, rcfg, lcfg = (yaml.safe_load((REPO_ROOT / "config" / n).read_text(encoding="utf-8")) for n in ("forecasting.yaml", "research_desk.yaml", "research_lab.yaml"))
+    try:
+        analyst = mk.load_analyst(day)
+    except SystemExit as e:                                # numbers still build; old words never meet new data
+        print(f"no commentary: {e}")
+        analyst = {"sources": {}}
+    root = resolve_path(cfg["paths"]["data_root"])
+    st = Storage(root, resolve_path(cfg["paths"]["duckdb"]))
+    if not args.no_ingest:
+        uni: dict[str, list[str]] = {}
+        for part in (cfg["data"]["universe"], mr["universe"]):
+            for c, xs in part.items():
+                uni[c] = list(dict.fromkeys([*uni.get(c, []), *xs]))
+        limits = cfg["validation"]["extreme_return_threshold"] | mr["validation_thresholds"]
+        r = ingest(cfg | {"validation": cfg["validation"] | {"extreme_return_threshold": limits}},
+                   get_provider(cfg["data"]["provider"]), st, uni, cfg["data"]["start"])
+        if r.failed:
+            print(f"not updated: {', '.join(r.failed)}")
+    have = st.read_market()
+    lost = {*q["assets"], "^GSPC", "^VIX"} - (set(have["symbol"]) if len(have) else set())
+    if lost:
+        raise SystemExit(f"no market data for {sorted(lost)}: run `python run_cqti.py dashboard` without --no-ingest")
+
+    f = official.Fetcher(root / "raw", reuse_minutes=180 if args.no_ingest else 0)
+    data = official.collect(f, now.tz_localize(None))
+    raw = desk_data.collect(f, rcfg, root / "processed" / "desk", now, 12 if args.no_ingest else 0)
+    long = have[have["symbol"].isin([x for v in mr["universe"].values() for x in v])]
+    m = mk.assemble(cfg, mr, analyst, wide_prices(long, "close"), wide_prices(long, "adj_close"), data, f, now,
+                    REPO_ROOT / mr["ledger"], write=not args.no_record)
+    f.save_manifest()
+    md = MarketData.from_long(drop_incomplete_bars(have[have["symbol"].isin(list(q["assets"]))]))
+    B = {s: quant_insights.bars(md, s) for s in q["assets"]}
+    for s in ("BTC-USD", "ETH-USD"):                       # the same completed closes as the market section
+        B[s] = quant_insights.add_close(B[s], m["prices"][s])
+    d, close_hash = _signal_study(B, cfg, q, mr["scenarios"], root)
+
+    trade = {a["trade"]: a["class"] for a in fcfg["assets"].values()}
+    tmd = MarketData.from_long(drop_incomplete_bars(have[have["symbol"].isin(list(trade))]))
+    tb = {s: quant_insights.bars(tmd, s) for s in trade if s in tmd.close}
+    st_f = _forecast_study(m["prices"], tb, forecasts.macro_features(m["close"], data), cfg, fcfg, root)
+    limits, msg = load_limits()
+    V = forecasts.publish(st_f, fcfg, cfg["costs"], RiskEngine(limits, trade, msg), cfg["backtest"]["initial_capital"])
+    led, done = REPO_ROOT / fcfg["ledger"], REPO_ROOT / fcfg["outcomes"]
+    if not args.no_record:
+        forecasts.save(led, V, fcfg["version"], now, fcfg["distribution"]["neutral_band"],
+                       {s: 2 * cost_per_side(a["class"], cfg["costs"]) for s, a in fcfg["assets"].items()})
+    fx = {"views": V, "study": {k: st_f[k] for k in ("regime_table", "calibration", "version")}, "conclusion": forecasts.conclusion(V),
+          "live": forecasts.settle(led, done, m["prices"], now, write=not args.no_record),
+          "drivers": forecasts.drivers(m["macro"]["facts"], m["rows"]), "cfg": fcfg}
+
+    out = resolve_path(cfg["paths"]["reports"]) / "dashboard" / str(day)
+    out.mkdir(parents=True, exist_ok=True)
+    view = _research_view(cfg)
+    R = desk_build.build(raw, data, m, fx, view, rcfg, root, resolve_path(cfg["paths"]["reports"]), now)
+    px = desk_build.prices(raw, m, now) if raw.get("long") is not None else None
+    if px is not None:
+        R["px"] = px
+        R["lab"] = lab_build.build(f, raw, data, m, d, fx, R, px, lcfg, rcfg, cfg["costs"], root)
+    R["notes"] = desk_build.notes(day, m, R)
+    if px is not None:
+        lab_build.monitor(m, d, R, data, raw, px, now, write=not args.no_record)
+    for k, v in R["errors"].items():
+        print(f"missing: {k}: {v}")
+    (out / "index.html").write_text(dashboard.render(d, q, m, view, now, fx, R), encoding="utf-8")
+    write_json(out / "data.json", {"market": mk.snapshot(m), "signals": dashboard.clean(
+        {k: d[k] for k in ("findings", "tests", "pooled", "corr")} | {"assets": [
+            {k: x for k, x in v.items() if k != "_series"} for v in d["assets"]]}), "forecasts": dashboard.clean({k: fx[k] for k in (
+                "views", "study", "conclusion", "live", "drivers")}), "research": dashboard.clean(desk_build.snapshot(R))})
+    write_json(out / "manifest.json", build_manifest(
+        "dashboard", config={"cqti": cfg, "insights": q, "market_report": mr, "forecasting": fcfg, "research_desk": rcfg, "research_lab": lcfg}, official_data=str(f.dir), close_hash=close_hash,
+        last_close={v["symbol"]: v["date"] for v in d["assets"]},
+        market_sha256={p.name: sha256_file(p) for p in sorted((root / "market").rglob("*.parquet"))}))
+    if args.record_trials:
+        from cqti.research.trials import frame_hash
+        TrialRegister(resolve_path(cfg["research"]["trial_register"])).append_many(
+            quant_insights.trial_records(d, cfg, q, close_hash) + forecasts.trial_records(V, fcfg, frame_hash(pd.DataFrame({v["symbol"]: m["prices"][v["symbol"]] for v in V}))))
+    if args.pdf:
+        if not analyst.get("headline"):
+            raise SystemExit("the PDF needs today's analyst notes")
+        page, pdf = out / "print.html", out / f"CQTI_{day}.pdf"
+        page.write_text(report.render(m, fx), encoding="utf-8")
+        made = report.to_pdf(page, pdf)
+        page.unlink()
+        print(f"pdf: {pdf}" if made else "no Edge or Chrome found, so no PDF")
+        over = report.overfull(pdf) if made else []
+        if over:
+            print(f"WARNING: text does not fit on page {', '.join(map(str, over))}. Shorten the analyst notes.")
+    for k, v in f.errors.items():
+        print(f"unavailable: {k}: {v}")
+    print(f"dashboard: {out / 'index.html'}")
+    return 0
+
+
 def _trial_register(cfg: dict):
     from cqti.research.trials import TrialRegister
     return TrialRegister(resolve_path(cfg["research"]["trial_register"]))
@@ -386,11 +689,52 @@ def cmd_paper(args: argparse.Namespace, cfg: dict) -> int:
             wr.writerow(row)
         print(f"logged decision for bar {row['decision_bar']} -> {log_p}")
     m = compute_metrics(res, start=since) if len(nav) > 2 else {}
-    write_json(pdir / "latest.json", {**row, "metrics_since_start": m, "risk_limits": msg})
+    led = _advance_ledger(cfg, pdir / "ledger", meta["since"], symbols, uni, w, data, limits, msg)
+    led["tracking_difference"] = led["nav"] / float(nav.iloc[-1]) - 1
+    write_json(pdir / "latest.json", {**row, "metrics_since_start": m, "risk_limits": msg,
+                                      "ledger": led})
     print(f"action={dec['action']}  reasons={row['reasons'] or '-'}")
     print(f"approved targets for next open: {row['approved_for_next_open']}")
-    print(f"paper NAV since {meta['since']}: {row['paper_nav']:.2f}  (SIMULATED; no orders sent)")
+    print(f"paper account NAV since {meta['since']}: {led['nav']:.2f} ({led['new']['orders']} new "
+          f"order(s), {led['late_orders']} late in total; recomputed strategy NAV "
+          f"{row['paper_nav']:.2f})  (SIMULATED; no orders sent)")
     return 0
+
+
+def _advance_ledger(cfg, folder, since, symbols, uni, weights, data, limits, msg) -> dict:
+    """Advance the persistent SIMULATED account: fills, positions, dividends, trade journal."""
+    import pandas as pd
+    from backtesting.costs import CostModel
+    from backtesting.validation import drop_incomplete_bars
+    from cqti.data.calendars import next_open_utc
+    from cqti.data.storage import Storage, wide_prices
+    from execution.paper import PaperAccount
+    from risk.engine import RiskEngine
+
+    pc, bt = cfg["paper"], cfg["backtest"]
+    long = drop_incomplete_bars(
+        Storage(resolve_path(cfg["paths"]["data_root"])).read_market(symbols))
+    bars = {f: wide_prices(long, f).reindex(index=data.close.index, columns=symbols)
+            for f in ("open", "close", "volume", "dividends", "splits")}
+    eng, ppy = RiskEngine(limits, uni.asset_class, msg), uni.ppy(cfg)
+    rets = data.close.pct_change(fill_method=None)
+    ac = uni.asset_class[symbols[0]]
+    grace = pd.Timedelta(hours=pc["late_grace_hours"][ac])
+    acct = PaperAccount(folder)
+    if not acct.exists:
+        acct.create(float(bt["initial_capital"]), since, symbols)
+    new = acct.advance(
+        bars, lambda t, s: eng.review(t, weights.loc[t], {
+            **s, "ppy": ppy, "asset_returns": rets.loc[:t].tail(252).reset_index(drop=True)}),
+        CostModel.from_config(cfg, [uni.asset_class[s] for s in symbols]), ppy,
+        pd.Timestamp.now(tz="UTC"), lambda t: next_open_utc(t, ac) + grace,
+        adv_window=int(bt["adv_window"]), max_adv=bt["max_adv_participation"],
+        min_trade_weight=pc["min_trade_weight"])
+    n, o = pd.read_csv(folder / "nav.csv").iloc[-1], pd.read_csv(folder / "orders.csv")
+    return {"nav": float(n["nav"]), "cash": float(n["cash"]), "drawdown": float(n["drawdown"]),
+            "gross_exposure": float(n["gross_exposure"]), "positions": acct.state["units"],
+            "pending_orders": acct.state["pending"], "last_bar": n["bar"], "new": new,
+            "late_orders": int(o["late"].sum()), "reconciliation": acct.check() or "OK"}
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -425,6 +769,19 @@ def build_parser() -> argparse.ArgumentParser:
     c = sub.add_parser("compare", help="multi-strategy research evaluation report")
     c.add_argument("--only", nargs="*", help="restrict to these strategy names")
     c.set_defaults(func=cmd_compare)
+    sub.add_parser("portfolio", help="multi-strategy portfolio research run").set_defaults(
+        func=cmd_portfolio)
+    da = sub.add_parser("dashboard", help="the one page: markets, economy, signals, strategies, risk")
+    da.add_argument("--no-ingest", action="store_true", help="use stored prices, and official data saved in the last three hours")
+    da.add_argument("--no-record", action="store_true", help="do not add this week's forecasts to the ledger")
+    da.add_argument("--record-trials", action="store_true", help="add the signal tests to the trial register")
+    da.add_argument("--pdf", action="store_true", help="also write the weekly market pages as a PDF")
+    da.set_defaults(func=cmd_dashboard)
+    fu = sub.add_parser("fundamentals", help="statement analysis, valuation ranges, screening")
+    fu.add_argument("--symbols", nargs="*")
+    fu.add_argument("--ingest", action="store_true", help="download the latest annual statements")
+    fu.add_argument("--as-of", help="use only periods assumed available by this date")
+    fu.set_defaults(func=cmd_fundamentals)
     pp = sub.add_parser("paper", help="paper trading: log today's simulated decision")
     pp.add_argument("--strategy", required=True)
     pp.add_argument("--symbols", nargs="*")
