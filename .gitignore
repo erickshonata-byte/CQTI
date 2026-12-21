@@ -54,5 +54,6 @@ reports/20*_*/
 reports/logs/
 reports/paper/
 reports/strategy_comparison/
-reports/dashboard/
+!reports/dashboard/
+!reports/dashboard/**
 

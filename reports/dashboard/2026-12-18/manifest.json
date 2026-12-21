@@ -1,0 +1,1066 @@
+{
+  "kind": "dashboard",
+  "created_utc": "2026-12-18T09:34:12Z",
+  "git_commit": "c2538d74bf089a5dcf758a30e8e37714894204db",
+  "git_dirty": true,
+  "software": {
+    "python": "3.12.10",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scipy": "1.18.1",
+    "statsmodels": "0.15.0",
+    "scikit-learn": "1.9.1",
+    "duckdb": "2.0.1",
+    "pyarrow": "26.0.1",
+    "yfinance": "1.8.0",
+    "PyYAML": "6.0.4"
+  },
+  "config": {
+    "cqti": {
+      "paths": {
+        "data_root": "data",
+        "duckdb": "data/cqti.duckdb",
+        "reports": "reports",
+        "logs": "reports/logs"
+      },
+      "tools": {
+        "rscript": "C:/Program Files/R/R-4.4.2/bin/Rscript.exe",
+        "stata": null
+      },
+      "data": {
+        "provider": "yfinance",
+        "interval": "1d",
+        "start": "2010-01-01",
+        "universe": {
+          "equity": [
+            "AAPL",
+            "MSFT",
+            "JPM",
+            "XOM",
+            "JNJ"
+          ],
+          "etf": [
+            "SPY",
+            "QQQ",
+            "IWM",
+            "TLT",
+            "IEF",
+            "GLD",
+            "XLE",
+            "XLK",
+            "HYG",
+            "LQD",
+            "TIP",
+            "UUP"
+          ],
+          "index": [
+            "^GSPC",
+            "^VIX",
+            "^TNX",
+            "^IRX"
+          ],
+          "crypto": [
+            "BTC-USD",
+            "ETH-USD"
+          ]
+        }
+      },
+      "validation": {
+        "extreme_return_threshold": {
+          "equity": 0.25,
+          "etf": 0.25,
+          "index": 0.25,
+          "crypto": 0.5
+        },
+        "stale_run_length": 5,
+        "max_missing_session_ratio": 0.01
+      },
+      "research": {
+        "seed": 20261204,
+        "annualization": {
+          "equity": 252,
+          "etf": 252,
+          "index": 252,
+          "crypto": 365
+        },
+        "trial_register": "research/trials/register.jsonl"
+      },
+      "fundamentals": {
+        "provider": "yfinance",
+        "reporting_lag_days": 90,
+        "sector": {
+          "AAPL": "technology",
+          "MSFT": "technology",
+          "JPM": "financial",
+          "XOM": "energy",
+          "JNJ": "healthcare"
+        },
+        "beta": {
+          "benchmark": "SPY",
+          "years": 5,
+          "min_weeks": 104,
+          "raw_weight": 0.6667
+        },
+        "min_peers": 3,
+        "valuation": {
+          "equity_risk_premium": 0.05,
+          "risk_free_fallback": 0.04,
+          "terminal_growth": 0.025,
+          "forecast_years": 10,
+          "growth_bounds": [
+            -0.05,
+            0.15
+          ],
+          "scenario_growth_shift": 0.03,
+          "scenario_wacc_shift": 0.01,
+          "default_tax_rate": 0.21,
+          "default_cost_of_debt": 0.05,
+          "max_cost_of_debt": 0.15,
+          "min_wacc_spread": 0.02
+        },
+        "screen": [
+          {
+            "metric": "roe",
+            "op": ">=",
+            "value": 0.12,
+            "area": "quality"
+          },
+          {
+            "metric": "net_margin",
+            "op": ">=",
+            "value": 0.08,
+            "area": "quality"
+          },
+          {
+            "metric": "cash_conversion",
+            "op": ">=",
+            "value": 0.8,
+            "skip_financial": true,
+            "area": "quality"
+          },
+          {
+            "metric": "net_debt_to_ebitda",
+            "op": "<=",
+            "value": 3.0,
+            "skip_financial": true,
+            "area": "health"
+          },
+          {
+            "metric": "revenue_cagr",
+            "op": ">=",
+            "value": 0.0,
+            "area": "quality"
+          },
+          {
+            "metric": "pe",
+            "op": "<=",
+            "value": 30.0,
+            "area": "valuation"
+          }
+        ],
+        "margin_of_safety": 0.2,
+        "flags": {
+          "terminal_share": 0.6,
+          "min_periods": 4,
+          "low_beta": 0.5
+        }
+      },
+      "costs": {
+        "commission_bps": {
+          "equity": 1.0,
+          "etf": 1.0,
+          "index": 1.0,
+          "crypto": 10.0
+        },
+        "half_spread_bps": {
+          "equity": 2.0,
+          "etf": 1.0,
+          "index": 1.0,
+          "crypto": 5.0
+        },
+        "slippage_bps": {
+          "equity": 2.0,
+          "etf": 2.0,
+          "index": 2.0,
+          "crypto": 5.0
+        },
+        "impact_k": 0.1,
+        "short_borrow_bps_annual": 50.0,
+        "cash_rate_annual": 0.0
+      },
+      "backtest": {
+        "initial_capital": 1000000,
+        "execution": "next_open",
+        "cost_stress_multiplier": 2.0,
+        "non_tradable_asset_classes": [
+          "index"
+        ],
+        "max_adv_participation": 0.05,
+        "adv_window": 20,
+        "benchmark": "SPY",
+        "oos_start": "2021-01-01",
+        "walk_forward": {
+          "train_bars": 756,
+          "test_bars": 126
+        }
+      },
+      "strategies": {
+        "ts_momentum": {
+          "symbols": [
+            "SPY",
+            "QQQ",
+            "IWM",
+            "TLT",
+            "IEF",
+            "GLD",
+            "XLE",
+            "XLK"
+          ],
+          "grid": {
+            "lookback": [
+              126,
+              252
+            ],
+            "entry_t": [
+              0.5,
+              1.0
+            ]
+          }
+        },
+        "xs_momentum": {
+          "symbols": [
+            "SPY",
+            "QQQ",
+            "IWM",
+            "TLT",
+            "IEF",
+            "GLD",
+            "XLE",
+            "XLK"
+          ],
+          "grid": {
+            "lookback": [
+              126,
+              252
+            ],
+            "top_frac": [
+              0.3,
+              0.5
+            ]
+          }
+        },
+        "trend_following": {
+          "symbols": [
+            "SPY",
+            "QQQ",
+            "IWM",
+            "TLT",
+            "IEF",
+            "GLD",
+            "XLE",
+            "XLK"
+          ],
+          "grid": {
+            "fast": [
+              20,
+              50
+            ],
+            "slow": [
+              100,
+              200
+            ]
+          }
+        },
+        "mean_reversion": {
+          "symbols": [
+            "SPY",
+            "QQQ",
+            "IWM",
+            "TLT",
+            "IEF",
+            "GLD",
+            "XLE",
+            "XLK"
+          ],
+          "grid": {
+            "entry_z": [
+              1.5,
+              2.0
+            ],
+            "window": [
+              10,
+              20
+            ]
+          }
+        },
+        "pairs_stat_arb": {
+          "symbols": [
+            "XOM",
+            "XLE"
+          ],
+          "params": {
+            "y": "XOM",
+            "x": "XLE"
+          },
+          "grid": {
+            "entry_z": [
+              1.5,
+              2.0
+            ],
+            "formation": [
+              126,
+              252
+            ]
+          }
+        },
+        "factor_mom_lowvol": {
+          "symbols": [
+            "AAPL",
+            "MSFT",
+            "JPM",
+            "XOM",
+            "JNJ"
+          ],
+          "grid": {
+            "top_n": [
+              2,
+              3
+            ],
+            "vol_window": [
+              126,
+              252
+            ]
+          }
+        },
+        "vol_managed": {
+          "symbols": [
+            "SPY"
+          ],
+          "grid": {
+            "target_vol": [
+              0.1,
+              0.15
+            ],
+            "lam": [
+              0.94,
+              0.97
+            ]
+          },
+          "sensitivity": {
+            "target_vol": [
+              0.08,
+              0.12,
+              0.16,
+              0.2
+            ],
+            "lam": [
+              0.9,
+              0.94,
+              0.97
+            ],
+            "trend_window": [
+              63,
+              126,
+              252
+            ],
+            "crash_filter": [
+              -0.1,
+              -0.2,
+              -0.3,
+              -10.0
+            ],
+            "band": [
+              0.05,
+              0.1,
+              0.2
+            ]
+          }
+        }
+      },
+      "comparison": {
+        "runs": [
+          {
+            "strategy": "ts_momentum",
+            "label": "ETF8",
+            "secondary": "SPY"
+          },
+          {
+            "strategy": "ts_momentum",
+            "label": "BTC",
+            "symbols": [
+              "BTC-USD"
+            ],
+            "secondary": "SPY"
+          },
+          {
+            "strategy": "xs_momentum",
+            "label": "ETF8",
+            "secondary": "SPY"
+          },
+          {
+            "strategy": "trend_following",
+            "label": "ETF8",
+            "secondary": "SPY"
+          },
+          {
+            "strategy": "trend_following",
+            "label": "BTC",
+            "symbols": [
+              "BTC-USD"
+            ],
+            "secondary": "SPY"
+          },
+          {
+            "strategy": "mean_reversion",
+            "label": "ETF8",
+            "secondary": "SPY"
+          },
+          {
+            "strategy": "pairs_stat_arb",
+            "label": "XOM-XLE",
+            "secondary": "SPY"
+          },
+          {
+            "strategy": "factor_mom_lowvol",
+            "label": "STOCK5",
+            "secondary": "SPY",
+            "hindsight_universe": true
+          },
+          {
+            "strategy": "vol_managed",
+            "label": "SPY",
+            "secondary": "SPY"
+          },
+          {
+            "strategy": "vol_managed",
+            "label": "BTC",
+            "symbols": [
+              "BTC-USD"
+            ],
+            "secondary": "SPY"
+          }
+        ],
+        "bootstrap": {
+          "n_boot": 2000,
+          "mean_block": 20
+        }
+      },
+      "macro": {
+        "trend_window": 63,
+        "percentile_window": 1260,
+        "vol_bands": [
+          0.2,
+          0.8
+        ],
+        "max_stale_days": 7
+      },
+      "paper": {
+        "min_trade_weight": 0.005,
+        "late_grace_hours": {
+          "equity": 0,
+          "etf": 0,
+          "crypto": 24
+        }
+      },
+      "groups": {
+        "SPY": "equity",
+        "QQQ": "equity",
+        "IWM": "equity",
+        "XLE": "equity",
+        "XLK": "equity",
+        "TLT": "rates",
+        "IEF": "rates",
+        "GLD": "gold",
+        "AAPL": "equity",
+        "MSFT": "equity",
+        "JPM": "equity",
+        "XOM": "equity",
+        "JNJ": "equity",
+        "HYG": "credit",
+        "LQD": "credit",
+        "TIP": "rates",
+        "UUP": "currency",
+        "BTC-USD": "crypto",
+        "ETH-USD": "crypto"
+      },
+      "portfolio": {
+        "strategies": [
+          "ts_momentum",
+          "xs_momentum",
+          "trend_following",
+          "mean_reversion",
+          "vol_managed"
+        ],
+        "method": "inverse_vol",
+        "variants": [
+          "equal",
+          "inverse_vol",
+          "risk_parity"
+        ],
+        "alloc_window": 252,
+        "min_obs": 126,
+        "min_active_share": 0.25,
+        "cov_window": 63,
+        "target_vol": 0.1,
+        "max_weight": 0.35,
+        "max_gross": 1.0,
+        "group_caps": {
+          "equity": 0.7,
+          "rates": 0.7,
+          "gold": 0.3
+        }
+      }
+    },
+    "insights": {
+      "assets": {
+        "SPY": {
+          "name": "S&P 500",
+          "class": "etf",
+          "dec": 2
+        },
+        "QQQ": {
+          "name": "Nasdaq 100",
+          "class": "etf",
+          "dec": 2
+        },
+        "SMH": {
+          "name": "Semiconductors",
+          "class": "etf",
+          "dec": 2
+        },
+        "XLE": {
+          "name": "Energy stocks",
+          "class": "etf",
+          "dec": 2
+        },
+        "IEF": {
+          "name": "US Treasuries 7-10y",
+          "class": "etf",
+          "dec": 2
+        },
+        "GLD": {
+          "name": "Gold",
+          "class": "etf",
+          "dec": 2
+        },
+        "UUP": {
+          "name": "US dollar",
+          "class": "etf",
+          "dec": 2
+        },
+        "BTC-USD": {
+          "name": "Bitcoin",
+          "class": "crypto",
+          "dec": 0
+        },
+        "ETH-USD": {
+          "name": "Ethereum",
+          "class": "crypto",
+          "dec": 0
+        }
+      },
+      "signals": {
+        "trend": {
+          "fast": 50,
+          "slow": 200
+        },
+        "momentum": {
+          "months": 12,
+          "skip_months": 1,
+          "vol_bars": 60,
+          "min_t": 1.0
+        },
+        "breakout": {
+          "entry": 55,
+          "exit": 20
+        },
+        "stretch": {
+          "window": 20,
+          "entry_z": 2.0,
+          "exit_z": 0.5,
+          "max_hold": 10
+        },
+        "relative": {
+          "top": 0.333,
+          "min_names": 6
+        }
+      },
+      "horizon_days": {
+        "trend": 21,
+        "momentum": 21,
+        "breakout": 21,
+        "relative": 21,
+        "stretch": 5
+      },
+      "crypto_horizon_days": {
+        "trend": 30,
+        "momentum": 30,
+        "breakout": 30,
+        "relative": 30,
+        "stretch": 7
+      },
+      "test": {
+        "oos_start": "2021-01-01",
+        "fdr_q": 0.1,
+        "weak_p": 0.1,
+        "min_episodes": 10,
+        "cost_multiplier": 2.0
+      },
+      "volatility": {
+        "ewma_lambda": 0.94,
+        "rolling": 21,
+        "burn_in": 252,
+        "regime_window_years": 5,
+        "low": 0.2,
+        "high": 0.8
+      },
+      "var": {
+        "window": 1000,
+        "min_window": 500,
+        "var_level": 0.95,
+        "es_level": 0.975
+      },
+      "sizing": {
+        "target_vol": 0.1,
+        "atr_bars": 14,
+        "stop_atr": 2.5
+      },
+      "regime": {
+        "ma": 200,
+        "ts_bars": 63,
+        "ts_c": 0.5,
+        "bull_dd": 0.1,
+        "bear_dd": 0.1
+      },
+      "correlation_bars": 63
+    },
+    "market_report": {
+      "universe": {
+        "index": [
+          "^GSPC",
+          "^NDX",
+          "^DJI",
+          "^RUT",
+          "^VIX",
+          "^TNX",
+          "^IRX",
+          "DX-Y.NYB"
+        ],
+        "etf": [
+          "SPY",
+          "RSP",
+          "SMH",
+          "XLK",
+          "XLF",
+          "XLV",
+          "XLY",
+          "XLP",
+          "XLI",
+          "XLC",
+          "XLU",
+          "XLB",
+          "XLRE",
+          "XLE",
+          "HYG",
+          "IEF",
+          "TIP",
+          "UUP",
+          "DIA",
+          "USO"
+        ],
+        "futures": [
+          "GC=F",
+          "CL=F"
+        ],
+        "fx": [
+          "JPY=X"
+        ],
+        "crypto": [
+          "BTC-USD",
+          "ETH-USD"
+        ]
+      },
+      "validation_thresholds": {
+        "futures": 0.25,
+        "fx": 0.1
+      },
+      "assets": {
+        "^GSPC": {
+          "name": "S&P 500",
+          "dec": 0
+        },
+        "^NDX": {
+          "name": "Nasdaq 100",
+          "dec": 0
+        },
+        "^DJI": {
+          "name": "Dow Jones",
+          "dec": 0
+        },
+        "^RUT": {
+          "name": "Russell 2000",
+          "dec": 0
+        },
+        "US10Y": {
+          "name": "US 10-year yield",
+          "dec": 2,
+          "unit": "yield"
+        },
+        "DX-Y.NYB": {
+          "name": "Dollar index",
+          "dec": 2
+        },
+        "GC=F": {
+          "name": "Gold",
+          "dec": 0
+        },
+        "CL=F": {
+          "name": "WTI crude",
+          "dec": 2
+        },
+        "BTC-USD": {
+          "name": "Bitcoin",
+          "dec": 0
+        },
+        "ETH-USD": {
+          "name": "Ethereum",
+          "dec": 0
+        }
+      },
+      "sectors": {
+        "SMH": "Semiconductors",
+        "XLK": "Technology",
+        "XLF": "Financials",
+        "XLV": "Health care",
+        "XLY": "Consumer cyclical",
+        "XLP": "Consumer staples",
+        "XLI": "Industrials",
+        "XLC": "Communication",
+        "XLU": "Utilities",
+        "XLB": "Materials",
+        "XLRE": "Real estate",
+        "XLE": "Energy"
+      },
+      "scenarios": {
+        "assets": [
+          "^GSPC",
+          "^NDX",
+          "^DJI",
+          "US10Y",
+          "DX-Y.NYB",
+          "GC=F",
+          "CL=F",
+          "BTC-USD",
+          "ETH-USD"
+        ],
+        "horizon": {
+          "default": 5,
+          "crypto": 7
+        },
+        "ewma_lambda": 0.94,
+        "window": 1260,
+        "min_window": 750,
+        "level_band": [
+          0.5,
+          1.5
+        ],
+        "publish_gate": {
+          "min_weeks": 200,
+          "max_frequency_gap": 0.05,
+          "coverage_80": [
+            0.75,
+            0.85
+          ]
+        }
+      },
+      "ledger": "research/market_reports/forecasts.jsonl",
+      "risk_impact": {
+        "inflation": 3,
+        "central_banks": 3,
+        "geopolitics": 3,
+        "liquidity": 2,
+        "concentration": 2,
+        "volatility": 2,
+        "recession": 3,
+        "events": 2
+      },
+      "live_charts": {
+        "script": "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js",
+        "page": "https://www.tradingview.com/symbols/",
+        "interval": "15",
+        "symbols": {
+          "^GSPC": [
+            "FOREXCOM:SPXUSD",
+            "A CFD on the index, so the price can differ slightly."
+          ],
+          "^NDX": [
+            "FOREXCOM:NSXUSD",
+            "A CFD on the index, so the price can differ slightly."
+          ],
+          "^DJI": [
+            "FOREXCOM:DJI",
+            "A CFD on the index, so the price can differ slightly."
+          ],
+          "BTC-USD": [
+            "BINANCE:BTCUSDT",
+            "Binance price in USDT."
+          ],
+          "ETH-USD": [
+            "BINANCE:ETHUSDT",
+            "Binance price in USDT."
+          ],
+          "GC=F": [
+            "TVC:GOLD",
+            "Spot gold. The forecast uses the futures price, so levels differ."
+          ],
+          "CL=F": [
+            "TVC:USOIL",
+            "A CFD on WTI crude, so the price can differ from the futures."
+          ],
+          "DX-Y.NYB": [
+            "CAPITALCOM:DXY",
+            "A CFD on the index, so the price can differ slightly."
+          ],
+          "US10Y": [
+            "NASDAQ:IEF",
+            "The free chart has no 10-year yield. This is the IEF bond fund, delayed. It falls when yields rise."
+          ]
+        }
+      }
+    },
+    "forecasting": {
+      "version": "fc-1.1",
+      "assets": {
+        "^GSPC": {
+          "name": "S&P 500",
+          "trade": "SPY",
+          "side": 1,
+          "class": "etf",
+          "dec": 0
+        },
+        "^NDX": {
+          "name": "Nasdaq 100",
+          "trade": "QQQ",
+          "side": 1,
+          "class": "etf",
+          "dec": 0
+        },
+        "^DJI": {
+          "name": "Dow Jones",
+          "trade": "DIA",
+          "side": 1,
+          "class": "etf",
+          "dec": 0
+        },
+        "BTC-USD": {
+          "name": "Bitcoin",
+          "trade": "BTC-USD",
+          "side": 1,
+          "class": "crypto",
+          "dec": 0
+        },
+        "ETH-USD": {
+          "name": "Ethereum",
+          "trade": "ETH-USD",
+          "side": 1,
+          "class": "crypto",
+          "dec": 0
+        },
+        "GC=F": {
+          "name": "Gold",
+          "trade": "GLD",
+          "side": 1,
+          "class": "etf",
+          "dec": 0
+        },
+        "CL=F": {
+          "name": "WTI crude",
+          "trade": "USO",
+          "side": 1,
+          "class": "etf",
+          "dec": 2
+        },
+        "DX-Y.NYB": {
+          "name": "Dollar index",
+          "trade": "UUP",
+          "side": 1,
+          "class": "etf",
+          "dec": 2
+        },
+        "US10Y": {
+          "name": "US 10-year yield",
+          "trade": "IEF",
+          "side": -1,
+          "class": "etf",
+          "dec": 2,
+          "unit": "yield",
+          "duration": 7.5
+        }
+      },
+      "horizons": {
+        "default": [
+          1,
+          5,
+          10,
+          20
+        ],
+        "crypto": [
+          1,
+          7,
+          14,
+          30
+        ]
+      },
+      "main": 1,
+      "features": {
+        "ewma_lambda": 0.94,
+        "mom": [
+          12,
+          1
+        ],
+        "ma": [
+          50,
+          200
+        ],
+        "channel": 55,
+        "persist": 3,
+        "z": 20,
+        "band": 2.0,
+        "rsi": 14,
+        "reversal": 5,
+        "clip": 4.0
+      },
+      "models": {
+        "logit_c": 0.1,
+        "ridge_alpha": 100.0,
+        "boosting": {
+          "max_iter": 60,
+          "max_depth": 2,
+          "learning_rate": 0.05,
+          "min_samples_leaf": 150
+        },
+        "seed": 20261218
+      },
+      "walk_forward": {
+        "min_train": {
+          "default": 756,
+          "crypto": 500
+        },
+        "refit": 126,
+        "test_start": "2021-01-01",
+        "min_validation": 200
+      },
+      "ensemble": {
+        "min_history": 250,
+        "min_regime": 150
+      },
+      "distribution": {
+        "window": 1260,
+        "min_window": 750,
+        "levels": [
+          0.5,
+          0.8,
+          0.95
+        ],
+        "neutral_band": 0.25,
+        "gate": {
+          "0.5": [
+            0.45,
+            0.55
+          ],
+          "0.8": [
+            0.75,
+            0.85
+          ],
+          "0.95": [
+            0.92,
+            0.98
+          ]
+        }
+      },
+      "regime": {
+        "bars": 63,
+        "range": 0.35,
+        "strong": 1.0,
+        "vol_bars": 21,
+        "vol_years": 5
+      },
+      "support": {
+        "fdr_q": 0.1,
+        "weak_p": 0.1,
+        "min_dsr": 0.95,
+        "max_pbo": 0.5,
+        "max_calibration_error": 0.05,
+        "cost_multiplier": 2.0
+      },
+      "decision": {
+        "stop_atr": 2.5,
+        "atr_bars": 14,
+        "reward_risk": 1.5,
+        "target_vol": 0.1,
+        "risk_per_trade": 0.01
+      },
+      "pbo_blocks": 10,
+      "ledger": "research/forecasting/forecasts.jsonl",
+      "outcomes": "research/forecasting/outcomes.jsonl"
+    }
+  },
+  "official_data": "C:\\Users\\erick\\Documents\\CQTI\\data\\raw\\official\\2026-12-18T093250Z",
+  "close_hash": "fa74725291c44e1cf06582e41d68b8a0c5fa0515f7bba7bf1f773a2116b91158",
+  "last_close": {
+    "SPY": "2026-12-17",
+    "QQQ": "2026-12-17",
+    "SMH": "2026-12-17",
+    "XLE": "2026-12-17",
+    "IEF": "2026-12-17",
+    "GLD": "2026-12-17",
+    "UUP": "2026-12-17",
+    "BTC-USD": "2026-12-17",
+    "ETH-USD": "2026-12-17"
+  },
+  "market_sha256": {
+    "BTC-USD.parquet": "fffbd26d15da97c1a63dbfd429f4296d27625bfa3842971dd39ccd45de05c510",
+    "ETH-USD.parquet": "d24f7321b4344425a6960ed971031435e1492fe5d9469c1a21fe37a3a38f4e98",
+    "AAPL.parquet": "2d28da87118b2bb9ebfc79ea38f03aa5540382a4cdcd796090a0a4d44a8b4666",
+    "JNJ.parquet": "bc84fdece71b499348a31b61ad8f539d55e70403dd0b1da3ac99babff528f4c1",
+    "JPM.parquet": "2ffe7e1210220d0ec3c81cd0737e92386689a30c28eae42a588c7b4804a576da",
+    "MSFT.parquet": "7d566a6bff76f2af0898780d90ee49b56139b9a368ad0e440b975bb7bff28c58",
+    "XOM.parquet": "756341bdc535b40c35259337693cd6ff2fa474df1486ff4b3a2841dde04f2ebd",
+    "DIA.parquet": "48b4943b0f556ce29cd1ff6cdef1b5c850663bd0e0b0457f7d89db824d7cf7e7",
+    "GLD.parquet": "74350edcef5c5c56fdae79ceb87d5fbbe773f4ecb97aaf3a18907f87425bafdc",
+    "HYG.parquet": "3847323086b3b7592ee2c69deaff4033740e00bce4ec0148f0cff6a3abd4e1e0",
+    "IEF.parquet": "4bc5105fd77fe368f4d14de04847689bd7b7c5403d25d8c1a39af77adee1941b",
+    "IWM.parquet": "fe3bfcd4100d5dab0d24cc5bf2eb209e3af1fd982ac560ac12028bf39d980cb1",
+    "LQD.parquet": "49bd6dd815227c959bb4ce44f16c332ddbc2f5fe0f3abc30eed5f67b12b706c5",
+    "QQQ.parquet": "d846c86c0c42dc7660fc4a01b1652603c31fbe3234255a02ba393c733cc03348",
+    "RSP.parquet": "dacff7096f00ce638dadd2ccff7396f27664d8cd31757e8bd6e1cb7700d62c58",
+    "SMH.parquet": "c6eb8c13ca551c5ae956ee950a5729d37ec0bf131c356f5267f44b2e06a7bc15",
+    "SPY.parquet": "7086097a2e75320f96e911097d40231711fd9f59e5dcb18b18f6e216e9475a7d",
+    "TIP.parquet": "e5f232fa836d8a1d957de8e377bea3f1c0da6faaede4545de1868a6495b1913c",
+    "TLT.parquet": "1585e7557bae5cac79737df82fe16124626118014d682a41568d2e5e42218557",
+    "USO.parquet": "d0ad3bf9c12d25a7fb2ab934fec8ed233cef1ec9bdaa35cb39b74ee75f7057f6",
+    "UUP.parquet": "638c093da844a942a0f8e67651300c8a7e851f64643edfb69cddaf9c494a33ef",
+    "XLB.parquet": "b7418984870775c82af535bd69c96cc2198184e368c654b180f2b3747969608a",
+    "XLC.parquet": "884224d055de74494d4585c2081ab82fecda597d25aec9259114356cfef48310",
+    "XLE.parquet": "703a9c90bb4e1b9cdaa84a83f4aaa09d93ed86fdffab6c1d933ce9a5964b2e26",
+    "XLF.parquet": "ede9a02f119890134aa117434e0503330c8a651f12bcf8f849228ff30f3c3605",
+    "XLI.parquet": "263e37a635ea857f0f161f3a95e62dc6eed6f499279691746aa4ca346ac1d747",
+    "XLK.parquet": "f6d0a9c5f3033d44312a7041e61a9f6e3cec5eb10bd082cef1e20e8d95bbde8e",
+    "XLP.parquet": "734a0a98429cf37df86b8339b7a6cdf4c3292fe35e8317576e1f52986bb6f4ee",
+    "XLRE.parquet": "11275eb81af3a710afa27109fce285709cdbdca283f3d803e9d4df3e8d93800e",
+    "XLU.parquet": "bda34de3b6fec137620f4ff7694cb045bb6e3c9006876c63b226820cae423ff6",
+    "XLV.parquet": "b40c7527ad9ee9768367e8228032acd94a7aae523e1da87c9976003b38521d6f",
+    "XLY.parquet": "054b39177924761a5398dffc995072806e35c7d41aea71f61ffa4e0e60480756",
+    "CL_F.parquet": "81d7a16e61a7206b30d26ae618a395e8b1e98abaa069335753bc6f57a5a66fc0",
+    "GC_F.parquet": "66fe671803bed48dc7d66da46a3629f821e0e1abb930cdd235fa9052a62b7f52",
+    "JPY_X.parquet": "d53c88aa5aa15c2b281400cb9e3a8074cb9b339286ace7929d7e7739d9c42a46",
+    "_DJI.parquet": "21d0b57212a24636ca4e486ab4605b4d53981db6f99e07771a9d02472ea26399",
+    "_GSPC.parquet": "c3cd6d7c07ab99fe63800a664312424806923ef5f2015deb3f9836fd9d3205e1",
+    "_IRX.parquet": "6a62a250d44f8a41d6523ecf4e48f9aaa823a4115954043e50153068f2adf87f",
+    "_NDX.parquet": "883f8efcd8501bccfd464032a2a6382f6a332c981c194307fab2d1eea5d19467",
+    "_RUT.parquet": "8056d8c821e08d7f6ddbc93d0381e8d07df0ca5ce70a3d73431aad3b3033102a",
+    "_TNX.parquet": "106facc6d4511abbbb52c9a15647be0f04a483998d619643d6b98a3e292239d9",
+    "_VIX.parquet": "ec0ead6d52a0a051abf4997dc75364e3fa2fcaabf61a67fd70cba41fb4bc9a42",
+    "DX-Y.NYB.parquet": "3dcff79429329b9a8757cf579b2251586d4d9f74a14d62fd8c7d3c40c60a797a"
+  }
+}
