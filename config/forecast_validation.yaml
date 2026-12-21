@@ -1,0 +1,25 @@
+# Measurement of the fc-1.1 forecasts: calibration, barriers, attribution and events. Fixed on 2026-12-21 before the first run and not tuned.
+# Rules: research/forecasting/VALIDATION_PLAN.md. Nothing here changes a forecast, a decision or a risk limit.
+version: fv-1.1                          # 1.1, after the first run: two measurement errors corrected, see VALIDATION_PLAN.md section 7
+seed: 20261221
+bootstrap: {n: 2000, min_block: 10}      # block: max(min_block, 2 x horizon) days
+bins: 5
+rolling: {step: 5}                       # window: one year of forecasts
+barrier:
+  history: 2520                          # past days that paths are drawn from
+  block: 5
+  paths: 20000
+  replay: {step: 5, paths: 1000, window: 1260, min_past: 60}
+  stops: [1.5, 2.0, 2.5, 3.0]            # multiples of the average range, for the explorer
+  rewards: [1.0, 1.5, 2.0, 3.0]          # target as a multiple of the stop
+attribution: {permutations: 200, background: 200}
+events:
+  since: 2012
+  min_events: 24
+  cut_bp: 3.0                            # 2-year yield move that counts as a hawkish or dovish surprise
+  early_close: {GC=F: [fed, minutes]}    # gold settles at 13:30 New York, before the 14:00 release: use the next session
+  kinds:                                 # event type: pattern in the calendar name. Order decides which one counts on a shared day
+    fed: {name: Fed decision, match: "^Fed decision"}
+    pce: {name: PCE inflation, match: "PCE inflation"}
+    gdp: {name: US GDP, match: "^US GDP"}
+    minutes: {name: Fed minutes, match: "^Fed minutes"}

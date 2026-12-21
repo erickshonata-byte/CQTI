@@ -19,6 +19,7 @@ from ..research.signal_lab import SIGNALS
 from . import brief, overview, quality
 from . import desk_view as dv
 from . import forecast_view as fv
+from . import intel_view as iv
 from . import lab_view as lv
 from . import report as rp
 from .fmt import esc, num
@@ -31,9 +32,9 @@ LINK = {"SPY": "^GSPC", "QQQ": "^NDX", "IEF": "US10Y", "GLD": "GC=F", "UUP": "DX
         "ETH-USD": "ETH-USD"}                          # traded asset -> market in the weekly outlook
 NAV = (("Overview", (("summary", "Overview"),)),
        ("Macro Intelligence", (("economy", "Global macro"), ("week", "Calendar"), ("geopolitics", "Geopolitics"), ("liquidity", "Liquidity and credit"))),
-       ("Market Intelligence", (("markets", "Markets"), ("breadth", "Breadth"), ("sectors", "Sectors"), ("factors", "Styles"), ("volatility", "Volatility"), ("flows", "Flows and positions"))),
+       ("Market Intelligence", (("markets", "Markets"), ("breadth", "Breadth"), ("sectors", "Sectors"), ("factors", "Styles"), ("volatility", "Volatility"), ("regimes", "Regimes"), ("flows", "Flows and positions"))),
        ("Cross-Asset", (("relations", "Links between markets"), ("contagion", "Contagion"))),
-       ("Quantitative Forecasts", (("forecast", "Forecasts"), ("disagreement", "Model disagreement"), ("simulations", "Simulations"), ("regimes", "Regimes"))),
+       ("Quantitative Forecasts", (("forecast", "Forecast overview"), ("explorer", "Forecast explorer"), ("modellab", "Model laboratory"), ("simulations", "Scenarios and simulations"), ("validation", "Forecast validation"))),
        ("Fundamental Research", (("valuation", "Valuation"), ("earnings", "Earnings"), ("companies", "Company research"))),
        ("Strategy Laboratory", (("lab", "Strategy comparison"), ("evidence", "Signals and portfolios"))),
        ("Investment Opportunities", (("theses", "Investment theses"), ("changes", "Thesis changes"), ("catalysts", "Catalysts"), ("decision", "Decision matrix"), ("insights", "Insights"))),
@@ -197,9 +198,9 @@ def economy(m: dict[str, Any], T: Any, board: str = "") -> str:
     return sec("economy", "Global macro", "What drives every other market", f'{board}{cards}{note}<div class="rp three figs">{figs}</div>' + more("All US indicators", rep(rp._macro_table(m["macro"]))))
 
 
-def evidence(d: dict[str, Any], r: dict[str, Any], fx: dict[str, Any] | None = None) -> str:
+def evidence(d: dict[str, Any], r: dict[str, Any], models: bool = False) -> str:
     n = len(d["tests"])
-    out = (fv.evidence(fx) if fx else "") + f"""<h3 class="grp">Signals: t-statistic since 2021</h3><div class="two"><div class="scroll"><table id="heat" class="heat"></table></div><div>
+    out = ("<p>The forecast models have their own tests in <a href='#modellab'>Model laboratory</a>.</p>" if models else "") + f"""<h3 class="grp">Signals: t-statistic since 2021</h3><div class="two"><div class="scroll"><table id="heat" class="heat"></table></div><div>
 <p>Green means prices later moved the way the signal pointed. Red means they moved the other way. Strong, consistent skill would fill a column with dark green. Above about 2 would suggest real skill. \u25CB weak, \u2605 supported.</p>
 <p style="margin-top:8px">A signal is supported only if it worked before and after 2021, survives the correction for {n} tests, and beats holding the asset after double costs. These rules were written down before the first run.</p>
 <p style="margin-top:8px">The test removes each asset's own average return, so a signal gets no credit because the asset rose.</p></div></div>"""
@@ -329,6 +330,7 @@ def render(d: dict[str, Any], q: dict[str, Any], m: dict[str, Any] | None, r: di
     dates = sorted({v["date"] for v in d["assets"]})
     closes = day(dates[-1]) if len(dates) == 1 else f"{pd.Timestamp(dates[0]).day} to {day(dates[-1])}" if dates[0][:7] == dates[-1][:7] else f"{day(dates[0])} to {day(dates[-1])}"
     both = fx and m
+    intel = bool(both and fx.get("intel"))
     charts: dict[str, Any] = {}
     N, L = (R or {}).get("notes") or {}, (R or {}).get("lab") or {}
 
@@ -346,11 +348,12 @@ def render(d: dict[str, Any], q: dict[str, Any], m: dict[str, Any] | None, r: di
              desk("factors", "Investment styles", "Value, momentum, quality and others", lambda: dv.factors(R, charts)),
              desk("earnings", "Earnings", "Results, estimates and price", lambda: dv.earnings(R, N, T) + lv.depth(L)),
              desk("regimes", "Market regimes", "Which market are we in?", lambda: dv.regimes(R, m)),
-             desk("simulations", "Simulations", "Ranges from five methods", lambda: dv.simulations(R)),
+             desk("simulations", "Scenarios and simulations", "Targets, stops, events and simulated paths", lambda: iv.scenarios(fx, m, dv.simulations(R)) if intel else dv.simulations(R)),
              desk("stress", "Stress tests", "What if?", lambda: dv.stress(R)),
              desk("liquidity", "Liquidity and credit", "Is money getting easier or tighter?", lambda: lv.liquidity(L, R, charts)),
              desk("contagion", "Contagion", "How a shock travels", lambda: lv.contagion(L, R, charts)),
-             desk("disagreement", "Model disagreement monitor", "Six kinds of model, shown apart", lambda: lv.disagreement(L, R)),
+             desk("modellab", "Model laboratory", "Every model, its skill and what it relies on",
+                  lambda: iv.lab(fx, lv.disagreement(L, R)) if intel else f'{fv.evidence(fx) if fx else ""}<section id="disagreement">{lv.disagreement(L, R)}</section>'),
              desk("valuation", "Valuation and market expectations", "What is already in the price", lambda: lv.valuation(L, R, charts)),
              desk("lab", "Strategy research laboratory", "Same data, same costs, same tests", lambda: lv.lab(L, charts, R)),
              desk("changes", "Thesis change detector", "Previous thesis, new evidence, verdict", lambda: lv.changes(L, R, T)),
@@ -359,9 +362,11 @@ def render(d: dict[str, Any], q: dict[str, Any], m: dict[str, Any] | None, r: di
              desk("concentration", "Risk concentration and tail risk", "Where the danger gathers", lambda: lv.concentration(L, R, charts)),
              desk("attribution", "Performance attribution", "Where results came from", lambda: dv.attribution(R, r)),
              ("decision", sec("decision", "Decision matrix", "One week ahead", brief.matrix(fx, m, T) + more("Scenario levels for the week", rep(fv.decision_table(fx, m, T, lean=False)))) if both else ""),
-             ("forecast", sec("forecast", "Forecasts", "Choose a market", fv.forecast(fx, m, T)) if both else ""), ("risk", risk(d, q, m, r, T, fx)),
+             ("forecast", sec("forecast", "Forecast overview", "Every market, and how far to trust the number", iv.overview(fx, m) if intel else brief.matrix(fx, m, T)) if both else ""),
+             ("explorer", sec("explorer", "Forecast explorer", "Choose a market", fv.forecast(fx, m, T, iv.explore if intel else None)) if both else ""),
+             ("validation", sec("validation", "Forecast validation", "Were past forecasts right, and how sure are we?", iv.validation(fx, charts)) if intel else ""), ("risk", risk(d, q, m, r, T, fx)),
              ("economy", economy(m, T, dv.macro_board(R, m, N, T, charts) if R else "") if m else ""), ("week", week(m, T) if m else ""), ("markets", markets(m)), ("insights", insight_grid(d, m)), ("companies", companies(r)),
-             ("evidence", evidence(d, r, fx)), ("record", sec("record", "Forecast track record", "Recorded before the outcome, never changed", (dv.accuracy(R) if R else "") + brief.record(fx)) if both else ""),
+             ("evidence", evidence(d, r, bool(both and R))), ("record", sec("record", "Forecast track record", "Recorded before the outcome, never changed", (dv.accuracy(R) if R else "") + brief.record(fx)) if both else ""),
              ("quality", sec("quality", "Data checks", "Computed at every build", brief.quality_table(quality.checks(m, r, d, fx))) if m else ""), ("method", sources(d, m, T))]
     have = {k: x for k, x in parts if x}
     group = {i: g for g, xs in NAV for i, _ in xs}

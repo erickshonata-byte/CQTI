@@ -87,9 +87,9 @@ def state(R: Row, m: Row) -> str:
     g = L.get("disagreement")
     if g:
         n = sum(x["state"] == "Split" for x in g["rows"])
-        add("disagreement", "Model disagreement", f"{n} of {len(g['rows'])} markets split" if n else "No deep split", "models are shown apart, not averaged")
+        add("modellab", "Model disagreement", f"{n} of {len(g['rows'])} markets split" if n else "No deep split", "models are shown apart, not averaged")
     else:
-        add("disagreement", "Model disagreement", *none)
+        add("modellab", "Model disagreement", *none)
     return f'<div class="state">{"".join(out)}</div>'
 
 

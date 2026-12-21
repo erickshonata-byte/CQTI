@@ -309,6 +309,18 @@ def _forecast_study(prices: dict, bars: dict, macro, cfg: dict, fcfg: dict, root
                    lambda: forecasts.study(prices, bars, macro, fcfg, cfg["costs"], workers=_workers()))
 
 
+def _forecast_intel(st: dict, macro, days: dict, y2, cfg: dict, fcfg: dict, vcfg: dict, root: Path) -> dict:
+    """Calibration, barriers, attribution and event reactions of the forecast study, cached. Changes no forecast."""
+    from cqti.config import REPO_ROOT
+    from cqti.intelligence import forecast_intel
+
+    frames = {f"p{s}": a["m"] for s, a in st["assets"].items()} | {"macro": macro} | {f"b{s}{k}": x for s, a in st["assets"].items() for k, x in a["bars"].items()}
+    code = [*(REPO_ROOT / f"models/{x}.py" for x in ("forecasting", "calibration", "first_passage", "attribution", "event_study")),
+            REPO_ROOT / "python/cqti/intelligence/forecast_intel.py", REPO_ROOT / "python/cqti/research/signal_lab.py"]
+    return _cached(root, "forecast_intel", [vcfg, fcfg, cfg["costs"], days], frames if y2 is None else frames | {"y2": y2}, code,
+                   lambda: forecast_intel.study(st, macro, days, y2, fcfg, vcfg, cfg["costs"], workers=_workers()))
+
+
 def cmd_dashboard(args: argparse.Namespace, cfg: dict) -> int:
     """The one CQTI page: markets, economy, signals, strategies, risk. Research only; sends no orders."""
     import pandas as pd
@@ -318,7 +330,7 @@ def cmd_dashboard(args: argparse.Namespace, cfg: dict) -> int:
     from cqti.data.pipeline import ingest
     from cqti.data.providers import get_provider
     from cqti.data.storage import Storage, wide_prices
-    from cqti.intelligence import dashboard, desk_build, desk_data, forecasts, lab_build, official, quant_insights, report
+    from cqti.intelligence import dashboard, desk_build, desk_data, forecast_intel, forecasts, lab_build, official, quant_insights, report
     from models.forecasting import cost_per_side
     from cqti.intelligence import market_report as mk
     from cqti.manifest import build_manifest, sha256_file, write_json
@@ -330,7 +342,7 @@ def cmd_dashboard(args: argparse.Namespace, cfg: dict) -> int:
     now = pd.Timestamp.now(tz="UTC")
     day = now.tz_convert("Asia/Jakarta").date()
     q, mr = yaml.safe_load((REPO_ROOT / "config" / "insights.yaml").read_text(encoding="utf-8")), mk.load_config()
-    fcfg, rcfg, lcfg = (yaml.safe_load((REPO_ROOT / "config" / n).read_text(encoding="utf-8")) for n in ("forecasting.yaml", "research_desk.yaml", "research_lab.yaml"))
+    fcfg, vcfg, rcfg, lcfg = (yaml.safe_load((REPO_ROOT / "config" / n).read_text(encoding="utf-8")) for n in ("forecasting.yaml", "forecast_validation.yaml", "research_desk.yaml", "research_lab.yaml"))
     try:
         analyst = mk.load_analyst(day)
     except SystemExit as e:                                # numbers still build; old words never meet new data
@@ -355,6 +367,7 @@ def cmd_dashboard(args: argparse.Namespace, cfg: dict) -> int:
 
     f = official.Fetcher(root / "raw", reuse_minutes=180 if args.no_ingest else 0)
     data = official.collect(f, now.tz_localize(None))
+    days = forecast_intel.event_dates(f, root / "processed" / "event_dates.json", vcfg["events"]["since"], day.year)
     raw = desk_data.collect(f, rcfg, root / "processed" / "desk", now, 12 if args.no_ingest else 0)
     long = have[have["symbol"].isin([x for v in mr["universe"].values() for x in v])]
     m = mk.assemble(cfg, mr, analyst, wide_prices(long, "close"), wide_prices(long, "adj_close"), data, f, now,
@@ -369,7 +382,8 @@ def cmd_dashboard(args: argparse.Namespace, cfg: dict) -> int:
     trade = {a["trade"]: a["class"] for a in fcfg["assets"].values()}
     tmd = MarketData.from_long(drop_incomplete_bars(have[have["symbol"].isin(list(trade))]))
     tb = {s: quant_insights.bars(tmd, s) for s in trade if s in tmd.close}
-    st_f = _forecast_study(m["prices"], tb, forecasts.macro_features(m["close"], data), cfg, fcfg, root)
+    macro = forecasts.macro_features(m["close"], data)
+    st_f = _forecast_study(m["prices"], tb, macro, cfg, fcfg, root)
     limits, msg = load_limits()
     V = forecasts.publish(st_f, fcfg, cfg["costs"], RiskEngine(limits, trade, msg), cfg["backtest"]["initial_capital"])
     led, done = REPO_ROOT / fcfg["ledger"], REPO_ROOT / fcfg["outcomes"]
@@ -379,6 +393,8 @@ def cmd_dashboard(args: argparse.Namespace, cfg: dict) -> int:
     fx = {"views": V, "study": {k: st_f[k] for k in ("regime_table", "calibration", "version")}, "conclusion": forecasts.conclusion(V),
           "live": forecasts.settle(led, done, m["prices"], now, write=not args.no_record),
           "drivers": forecasts.drivers(m["macro"]["facts"], m["rows"]), "cfg": fcfg}
+    fx["intel"] = forecast_intel.today(_forecast_intel(st_f, macro, {k: days[k] for k in vcfg["events"]["kinds"]}, data.get("DGS2"), cfg, fcfg, vcfg, root),
+                                       st_f, V, m["ahead"], days, led, done, REPO_ROOT / lcfg["theses"]["ledger"], fcfg, vcfg, now)
 
     out = resolve_path(cfg["paths"]["reports"]) / "dashboard" / str(day)
     out.mkdir(parents=True, exist_ok=True)
@@ -398,9 +414,9 @@ def cmd_dashboard(args: argparse.Namespace, cfg: dict) -> int:
     write_json(out / "data.json", {"market": mk.snapshot(m), "signals": dashboard.clean(
         {k: d[k] for k in ("findings", "tests", "pooled", "corr")} | {"assets": [
             {k: x for k, x in v.items() if k != "_series"} for v in d["assets"]]}), "forecasts": dashboard.clean({k: fx[k] for k in (
-                "views", "study", "conclusion", "live", "drivers")}), "research": dashboard.clean(desk_build.snapshot(R))})
+                "views", "study", "conclusion", "live", "drivers", "intel")}), "research": dashboard.clean(desk_build.snapshot(R))})
     write_json(out / "manifest.json", build_manifest(
-        "dashboard", config={"cqti": cfg, "insights": q, "market_report": mr, "forecasting": fcfg, "research_desk": rcfg, "research_lab": lcfg}, official_data=str(f.dir), close_hash=close_hash,
+        "dashboard", config={"cqti": cfg, "insights": q, "market_report": mr, "forecasting": fcfg, "forecast_validation": vcfg, "research_desk": rcfg, "research_lab": lcfg}, official_data=str(f.dir), close_hash=close_hash,
         last_close={v["symbol"]: v["date"] for v in d["assets"]},
         market_sha256={p.name: sha256_file(p) for p in sorted((root / "market").rglob("*.parquet"))}))
     if args.record_trials:

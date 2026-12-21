@@ -88,7 +88,7 @@ function overview() {
 document.querySelectorAll('.filt').forEach(f => { const B = [...f.querySelectorAll('button')], T = document.getElementById(f.dataset.for); B.forEach(b => { b.onclick = () => { B.forEach(x => x.setAttribute('aria-pressed', x === b)); T.querySelectorAll('[data-k]').forEach(r => { r.hidden = !!b.dataset.f && r.dataset.k !== b.dataset.f; }); }; }); });
 /* ---- one chapter at a time. The address keeps the chapter, so links and the back button work ---- */
 const links = [...document.querySelectorAll('.links a')], caps = [...document.querySelectorAll('.cp')];
-const DRAW = {summary: overview, markets: () => { detail(); const c = $('#mcompare'); if (c && D.px) { if (cmp.page) { cmp.page = null; cmp.on = null; } compare(c); } }, risk, evidence: portfolio, forecast: () => { forecasts(); document.querySelectorAll('.fpanel:not([hidden]) .fan').forEach(e => { const h = e.closest('.fpanel').querySelector('.chead'); if (h) toolbox(h, e.closest('.fpanel'), {}); }); }};
+const DRAW = {summary: overview, markets: () => { detail(); const c = $('#mcompare'); if (c && D.px) { if (cmp.page) { cmp.page = null; cmp.on = null; } compare(c); } }, risk, evidence: portfolio, explorer: () => { forecasts(); document.querySelectorAll('.fpanel:not([hidden]) .fan').forEach(e => { const h = e.closest('.fpanel').querySelector('.chead'); if (h) toolbox(h, e.closest('.fpanel'), {}); }); }};
 const ink = c => { const k = c.id.slice(2); if (c.dataset.a) assetPage(c); else if (DRAW[k]) DRAW[k](); autos(c); tables(c); feeds(c); };
 const here = () => { let e = null; try { e = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (_) { /* not an element name */ } return e; };
 function open(first) {
@@ -106,6 +106,12 @@ document.querySelectorAll('.mcs button').forEach(b => { b.onclick = () => {
   b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
   document.querySelectorAll('.mcp').forEach(p => { p.hidden = p.dataset.m !== b.dataset.m; });
 }; });
+document.querySelectorAll('.sw button').forEach(b => { b.onclick = () => {
+  const i = [...b.parentElement.children].indexOf(b);
+  [...b.parentElement.children].forEach(x => x.setAttribute('aria-pressed', x === b));
+  b.closest('.swbox').querySelectorAll(':scope > .swp').forEach((p, k) => { p.hidden = k !== i; });
+}; });
+document.querySelectorAll('[data-mk]').forEach(a => { a.addEventListener('click', () => { fs.sym = a.dataset.mk; forecasts(); }); });
 /* ---- settings ---- */
 function prefs() {
   root.dataset.theme = store.get('theme', 'dark'); root.dataset.density = store.get('density', 'comfortable'); root.dataset.live = store.get('live', 'on');

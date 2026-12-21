@@ -111,8 +111,10 @@ def scenario_cards(v: Row, w: Row | None, fx: Row, m: Row) -> str:
             "Assumptions and catalysts are our judgement.</p>")
 
 
-def outputs(v: Row) -> str:
-    """Three separate answers: direction, price range, and target before stop. Each with its record since 2021."""
+def outputs(v: Row, closes: bool = True) -> str:
+    """Three separate answers: direction, price range, and target before stop. Each with its record since 2021.
+
+    `closes`: show the target and stop table from past closes. The page with simulated paths shows that one instead."""
     H = [h for h in v["horizons"] if h in v["forecast"]]
     when = lambda h: f"<b>{horizon(v, h)}</b><br><span class='na nw'>{pd.Timestamp(v['forecast'][h]['target']):%d %b}</span>"
     A, B, C, p = [], [], [], v["plan"]
@@ -130,11 +132,11 @@ def outputs(v: Row) -> str:
                   f"{o('stop_first', 'forecast')} / {o('stop_first', 'observed')}", rp.delta(100 * q["payoff"], 2) if q else rp.NA])
     src = "Past moves scaled to today's volatility" if all(v["forecast"][h]["source"] == "history" for h in H) else "A tested model where one passed, otherwise past moves"
     dist = rp.n(100 * p["distance"], 1, "%")
+    third = f'''<h3 class="grp">C. Target or stop: which comes first?</h3><div class="rp scroll">{rp.table(["Within", "Target first", "Stop first", "Neither", "Target first, forecast / happened", "Stop first, forecast / happened", "Average result"], C)}</div>
+<p class="mut">For a long position in {esc(v["meta"]["trade"])} from today's close: target {rp.n(100 * p["distance"] * p["reward_risk"], 1, "%")} up, stop {dist} down, measured on daily closes. Average result is after double costs. A lower Brier score is better.</p>'''
     return (f'''<h3 class="grp">A. Direction: will it fall, stay flat or rise?</h3><p class="mut">{src}. These shares carry past drift, not a view on direction.</p>
 <div class="rp scroll">{rp.table(["Horizon", "Fall, flat, rise", "Forecast since 2021", "Happened since 2021", "Brier score / even thirds"], A, (0, 1))}</div>
-<h3 class="grp">B. Price range: how far can it move?</h3><div class="rp scroll">{rp.table(["Horizon", "Middle", "Average move", "Volatility", "50% range", "80% range", "95% range", "Held since 2021, 50 / 80 / 95%"], B)}</div>
-<h3 class="grp">C. Target or stop: which comes first?</h3><div class="rp scroll">{rp.table(["Within", "Target first", "Stop first", "Neither", "Target first, forecast / happened", "Stop first, forecast / happened", "Average result"], C)}</div>
-<p class="mut">For a long position in {esc(v["meta"]["trade"])} from today's close: target {rp.n(100 * p["distance"] * p["reward_risk"], 1, "%")} up, stop {dist} down, measured on daily closes. Average result is after double costs. A lower Brier score is better.</p>''')
+<h3 class="grp">B. Price range: how far can it move?</h3><div class="rp scroll">{rp.table(["Horizon", "Middle", "Average move", "Volatility", "50% range", "80% range", "95% range", "Held since 2021, 50 / 80 / 95%"], B)}</div>''' + (third if closes else '<p class="mut">A lower Brier score is better. The chances of reaching a target before a stop are in <a href="#barriers">Scenarios</a>.</p>'))
 
 
 def detail_rows(v: Row, fx: Row, m: Row) -> str:
@@ -210,7 +212,7 @@ def votes(v: Row) -> str:
             f"{len(xs) - up} at or below it. None of them sets the forecast unless it passed the tests.</p>")
 
 
-def market_panel(v: Row, w: Row | None, fx: Row, m: Row, T: Any) -> str:
+def market_panel(v: Row, w: Row | None, fx: Row, m: Row, T: Any, extra: Any = None) -> str:
     s = v["scores"][v["main"]]
     cov = ", ".join(f"{100 * float(k):.0f}% range held {prob(x)}" for k, x in s["coverage"].items()) or "too little history to test"
     live = f"Central forecast error is {rp.n(s['mae_ratio'], 2)} times that of assuming no change." if "mae_ratio" in s else ""
@@ -219,16 +221,17 @@ def market_panel(v: Row, w: Row | None, fx: Row, m: Row, T: Any) -> str:
 <p class="mut">{esc(v['decision']['why'])}</p><div class="live" hidden></div><div class="fkey"></div><div class="ch fan"></div>
 <p class="mut fnote">Solid: closes. Dashed: the middle of the forecast. Shaded: ranges. Numbers mark the events listed below. Test since 2021: {cov}. {live}</p>
 <h3 class="grp">Next week: three scenarios</h3>{scenario_cards(v, w, fx, m)}
-{outputs(v)}
+{outputs(v, extra is None)}
+{extra(v, fx) if extra else ""}
 <div class="two"><div><h3 class="grp">Decision record</h3>{detail_rows(v, fx, m)}</div><div><h3 class="grp">Do the models agree? Chance of a rise in one week</h3><div class="rp small">{votes(v)}</div>
 <h3 class="grp">Forecast against outcome, last 60 weeks (replay)</h3><div class="ch rep"></div><p class="mut">Band: the 80% range set one week earlier. Dots: what happened. This replays the method on past data. It is not a live record.</p></div></div>
 <h3 class="grp">How the economy reaches this market</h3><div class="rp scroll">{driver_table(v, fx)}</div>
 <h3 class="grp">Events on this timeline</h3><div class="rp scroll">{event_rows(v, m, T)}</div></div>"""
 
 
-def forecast(fx: Row, m: Row, T: Any) -> str:
+def forecast(fx: Row, m: Row, T: Any, extra: Any = None) -> str:
     weekly = {f["symbol"]: f for f in m["forecasts"]}
-    return '<div class="row" id="ftabs"></div>' + "".join(market_panel(v, weekly.get(v["symbol"]), fx, m, T) for v in fx["views"])
+    return '<div class="row" id="ftabs"></div>' + "".join(market_panel(v, weekly.get(v["symbol"]), fx, m, T, extra) for v in fx["views"])
 
 
 def live_symbols(m: Row) -> Row:
@@ -376,15 +379,17 @@ def live(fx: Row) -> str:
         '<p class="mut">Fewer than 100 outcomes cannot separate skill from luck.</p>' if L["scored"] < 100 else "")
 
 
-def evidence(fx: Row) -> str:
+def evidence(fx: Row, side: str = "") -> str:
+    """Model tests. `side` replaces the calibration chart when the page shows fuller calibration elsewhere."""
     C, more = fx["conclusion"], lambda t, b: f"<details><summary>{t}</summary><div class='rp scroll'>{b}</div></details>"
     verdict = (f"{C['supported']} of {C['tests']} tests passed. " + ("No model earns the right to drive a decision." if not C["supported"] else "Only those models can drive a decision."))
+    side = side or ("<h3 class='grp'>Can the chances be trusted?</h3><div class='key'><span><i class='box' style='background:var(--s1)'></i>Published method</span>"
+                    f"<span><i class='box' style='background:var(--s2)'></i>Models chosen before 2021</span></div><div class='rp small'>{calibration_chart(fx)}</div><p class='mut'>Points on the line are well calibrated. One week ahead, since 2021.</p>")
     return (f'<h3 class="grp">Forecast models: are they better than the base rate?</h3><p>{verdict}</p><div class="scroll">{model_heat(fx)}</div>'
             '<p class="mut">One week ahead, since 2021. Each cell is a t-statistic: green is better than simply using the past share of rising weeks, red is worse. About 2 or more would suggest skill. '
             "● marks the model chosen on data before 2021, the only one that counts as a test. The others are for information.</p>"
             f'<div class="two"><div><h3 class="grp">Models by market regime</h3><div class="scroll">{regime_heat(fx)}</div><p class="mut">All markets together, t-statistic since 2021. With {len(CANDIDATES) * 7} cells, '
-            "a few high values are expected by luck.</p></div><div><h3 class='grp'>Can the chances be trusted?</h3><div class='key'><span><i class='box' style='background:var(--s1)'></i>Published method</span>"
-            f"<span><i class='box' style='background:var(--s2)'></i>Models chosen before 2021</span></div><div class='rp small'>{calibration_chart(fx)}</div><p class='mut'>Points on the line are well calibrated. One week ahead, since 2021.</p></div></div>"
+            f"a few high values are expected by luck.</p></div><div>{side}</div></div>"
             + more(f"All {C['tests']} tests, with every score", test_table(fx)) + more("Hits, misses and payoff at one week", more_scores(fx))
             + more("Best model by market, with hindsight", best_table(fx)) + more("How often the ranges held", coverage_table(fx)))
 

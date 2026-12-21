@@ -81,6 +81,7 @@ data/cqti.duckdb : VIEW ohlcv  (read from Python, R via duckdb/arrow, Stata via 
 | Deribit, OKX | implied volatility, funding, open futures | public market data only, no account |
 | DefiLlama | dollar stablecoins in circulation | aggregated by the site |
 | Office for National Statistics, Bank of England, ECB | UK and euro area figures | latest revisions |
+| Federal Reserve, Bureau of Economic Analysis | past dates of Fed decisions, minutes, PCE and GDP releases | dates only, kept in `data/processed/event_dates.json`; BLS refuses automated requests, so past CPI and payroll dates are missing |
 | FRED | US production, housing, debt, spreads | one request at a time; stops at the first refusal |
 | Robert Shiller (shillerdata.com) | US prices, profits and CAPE since 1871 | monthly, old Excel format |
 | Aswath Damodaran (NYU) | implied equity risk premium | monthly; the file counts dates from 1904 |

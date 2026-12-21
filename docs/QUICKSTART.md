@@ -92,6 +92,12 @@ a time. The menu on the left has 12 parts, and tabs under each title lead to its
 - The website https://erickshonata-byte.github.io/CQTI/ opens the newest dashboard that you pushed. Each build updates `index.html` in the project folder for it.
 - Click a market in the top strip to open its own page. Press `/` or Ctrl+K to search. Settings holds light and dark, and how tight the tables are.
 - Charts have time ranges, full screen and a download button. **Compare markets** puts up to four on one scale. The star on a market page adds it to the watchlist.
+- **Quantitative Forecasts** has five chapters:
+  - *Forecast overview*: every market in one table, with how far to trust each number. "Descriptive" means that no test supports a direction.
+  - *Forecast explorer*: one market in detail, what its number is made of, event days, and recorded forecasts against prices.
+  - *Model laboratory*: every model against the base rate, and whether different kinds of model agree.
+  - *Scenarios and simulations*: target or stop first, event ranges and Monte Carlo paths.
+  - *Forecast validation*: whether past chances and ranges were right, with 95% intervals.
 - **Thesis changes** compares each thesis with the last recorded report and with four weeks ago. A normal run adds one line a day to
   `research/theses/history.jsonl`. Do not edit it.
 

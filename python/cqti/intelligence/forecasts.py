@@ -132,7 +132,7 @@ def study(prices: dict[str, pd.Series], bars: dict[str, dict[str, pd.Series]], m
     table = regime_table(A, i)
     for a in A.values():
         for r in a["runs"]:
-            for k in ("regime_gain", "test_pairs", "net"):
+            for k in ("regime_gain", "net"):                              # `test_pairs` stay for forecast_intel
                 r.pop(k, None)
     return {"assets": A, "regime_table": table, "calibration": cal, "version": cfg["version"]}
 

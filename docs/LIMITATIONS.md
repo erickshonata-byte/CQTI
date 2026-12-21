@@ -109,13 +109,25 @@ CQTI is **not production-ready**. It is a tested research and simulation platfor
   before 2026-12-21 were not affected.
 - **Saved pages in git:** `reports/dashboard/` is committed. The pages hold prices from Yahoo, whose terms cover personal use only.
 
+## Forecast validation (2026-12-21)
+
+- Status: PROTOTYPE. It measures the frozen `fc-1.1` forecasts and changes none of them. Rules: `research/forecasting/VALIDATION_PLAN.md`.
+- **Reused test period:** the years since 2021 have been looked at several times. Good figures there describe the past. They prove no edge.
+- **Effective sample size** is an estimate from the autocorrelation of errors. It is imprecise for monthly horizons.
+- **Target or stop:** daily bars do not show whether the high or the low came first, so the stop counts first. The simulation has no drift,
+  no overnight news and no change of regime beyond what past days contain.
+- **Attribution** explains a model, not the market. Inputs that move together share credit in ways that are partly arbitrary.
+- **Events:** only four kinds have official dates we can read. The surprise is the same-day move of the US 2-year yield, not a survey.
+  There is no history of consensus forecasts, so none is shown.
+- **Thesis against result** covers only days of history so far. It says nothing yet about the quality of the judgement.
+
 ## Forecasts and decisions (2026-12-18)
 
 - Status: PROTOTYPE. No model beat the base rate in its test, so every decision is WAIT. Details: `research/forecasting/RESULTS.md`.
 - Trigger, target and invalidation levels are arithmetic for a long position. They have not been tested as a trading rule.
-- Chances of target before stop use daily closes. A price can touch a level within the day without counting.
+- The recorded chances of target before stop use daily closes. The newer simulation uses highs and lows, so it finds more hits. The two are shown as separate methods.
 - HOLD only means that no tested model argues for selling. CQTI does not know what the owner holds.
-- The live record has no outcomes yet. Every accuracy figure on the page comes from a replay of past data.
+- The live record has very few outcomes (11 on 2026-12-21). Every accuracy figure on the page comes from a replay of past data.
 - Macro inputs are latest revisions, not first releases. Economic surprises are not modelled.
 - Live Bitcoin and Ethereum prices come from Binance's public stream, in USDT, and show only in the browser. They are never stored. They can differ
   from the Yahoo dollar closes. Some networks block Binance; the page then says that it cannot connect. TradingView and Binance see the visitor's internet address.

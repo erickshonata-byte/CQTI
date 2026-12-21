@@ -1,5 +1,59 @@
 # Forecasting and decision engine: results
 
+## Forecast validation, `fv-1.1` (2026-12-21)
+
+Measures the frozen `fc-1.1` forecasts. It changes none of them, and every decision stays WAIT. Status: **PROTOTYPE**. Rules and corrections:
+`VALIDATION_PLAN.md`. Test period since 2021, nine markets. Intervals are 95%, from a block bootstrap. Reproduce:
+`python run_cqti.py dashboard --no-ingest --no-record`; the figures are under `intel` in `reports/dashboard/2026-12-21/data.json`.
+
+**Chance of a rise against the base rate**
+
+| Horizon | Forecasts | Independent, about | Skill, published method | Skill, models chosen before 2021 |
+|---|---|---|---|---|
+| 1 day | 14,837 | 5,596 | +0.06% (-0.04 to 0.18) | -0.06% (-0.18 to 0.05) |
+| 1 week | 14,797 | 1,395 | +0.08% (-0.27 to 0.44) | -0.21% (-0.43 to -0.00), worse |
+| 2 weeks | 14,748 | 674 | -0.18% (-0.86 to 0.51) | -0.42% (-1.09 to 0.28) |
+| 1 month | 14,646 | 300 | -0.33% (-1.69 to 1.01) | -0.56% (-1.01 to -0.13), worse |
+
+- No model beat the base rate at any horizon with all markets together. Of 76 pairs, 23 were clearly worse. The 13 basic models act like
+  about four independent opinions.
+- Of 88 splits by market, trend and volatility, 1 was clearly better (Bitcoin, one day) and 7 clearly worse. About 2 good ones are expected by luck.
+
+**Price ranges**
+
+- On average they held at the stated rate: the 80% range held 79.3% to 79.8% of the time at the four horizons. One of 12 checks failed: the
+  50% range at one day (48.7%, 47.6 to 49.8).
+- **They are not right in every state.** One week ahead, the 80% range held 73% in calm markets (70 to 77) and 87% in turbulent ones (85 to 90).
+  So ranges are too narrow when volatility is low and too wide when it is high. This is the clearest thing to improve, and needs a new version
+  with its own plan.
+- Scaling to current volatility beat fixed-width ranges at one day (+2.4%) and one week (+0.9%), not clearly at longer horizons.
+
+**Target or stop first** (about 2,950 tests a horizon)
+
+| Within | Target, forecast / happened | Stop, forecast / happened | Skill against past frequencies |
+|---|---|---|---|
+| 1 day | 0.2% / 0.1% | 1.2% / 0.9% | +0.0% (-0.6 to 0.5) |
+| 1 week | 4.5% / 4.4% | 15.9% / 14.2% | -1.5% (-2.9 to -0.3), worse |
+| 2 weeks | 12.4% / 13.1% | 29.6% / 27.3% | -1.8% (-3.5 to -0.1), worse |
+| 1 month | 24.5% / 28.9% | 44.1% / 40.8% | -1.2% (-3.3 to 1.1) |
+
+- The averages are close, but the simulation does not beat simple past frequencies. It puts stops slightly too high and, at one month, targets too low,
+  partly because it assumes no drift.
+- After double costs no market has a positive average result over one week.
+
+**Events**
+
+- Only 5 of 36 market and event pairs show clearly larger moves. The largest: gold after a Fed decision, 1.9 times a normal move (1.6 to 2.2).
+- Ranges that widen on event days were not clearly better: +0.04% at one day (-0.03 to 0.12), +0.02% at one week (-0.04 to 0.08). Not adopted.
+
+**Attribution**
+
+- Between 49% and 57% of the inputs of the four multi-input models reduced their error since 2021. That is near a coin flip.
+
+**First run and corrections.** The first run (`fv-1.0`) had two errors. Its simulation contained a hidden gain, so gold and oil looked profitable over one week, and
+gold was measured before the Fed news instead of after it (0.75 times a normal move). After the first repair, turbulent paths still lost too much, so a second
+one followed. Calibration, ranges and splits did not change. Barrier skill at one week was -1.5% in both versions.
+
 ## Second run, `fc-1.1` (2026-12-18)
 
 One candidate was added, a volatility-adjusted ensemble, and three outputs: fall, flat or rise; target before stop; and separate

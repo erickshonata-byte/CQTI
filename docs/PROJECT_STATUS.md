@@ -25,6 +25,7 @@ Last updated: 2026-12-17.
 | 12d Decision views and data checks | Built 2026-12-18 | `python/cqti/intelligence/brief.py`, `quality.py` | executive brief, decision matrix, risk ladder, company verdicts, forecast record. 0 approved positions |
 | 12e Research desk | Built 2026-12-19 | `desk_data.py`, `desk.py`, `desk_build.py`, `desk_view.py` in `python/cqti/intelligence/`; `models/market_regimes.py`, `monte_carlo.py`, `macro_stress.py`; `config/research_desk.yaml` | breadth, cross-asset links, flows, volatility, sectors, styles, earnings, geopolitics, regimes, simulations, stress, theses, attribution. Four regime rules tested, none helps (`research/market_regimes/RESULTS.md`). ETF flows cover one fund family |
 | 12f Research lab and new design | Built 2026-12-21 | `lab_build.py`, `lab_view.py`, `overview.py`, `assets/` in `python/cqti/intelligence/`; `models/strategy_lab.py`, `allocation.py`, `contagion.py`, `valuation.py`; `config/research_lab.yaml` | allocation, valuation, contagion, catalysts, strategy lab, thesis changes, model disagreement, liquidity; 12-part menu, asset pages, search, comparison. Nothing is supported (`research/strategy_lab/RESULTS.md`) |
+| 12g Forecast validation | Built 2026-12-21 | `models/calibration.py`, `first_passage.py`, `attribution.py`, `event_study.py`; `forecast_intel.py`, `intel_view.py` in `python/cqti/intelligence/`; `config/forecast_validation.yaml` | five forecast chapters: overview, explorer, model laboratory, scenarios and simulations, validation. Measures `fc-1.1`, changes no forecast (`research/forecasting/RESULTS.md`) |
 | 12b Market report | Built 2026-12-18 | `python/cqti/intelligence/`, CLI `report` | no live forecast track record yet; consensus, ISM, CME and ETF-flow data have no free automatic source |
 
 **Next task:** the owner reviews `config/risk_limits.example.yaml` and creates
@@ -247,7 +248,7 @@ Documentation: [ARCHITECTURE](ARCHITECTURE.md), [SETUP](SETUP.md), [OPERATIONS](
 
 ```powershell
 .venv\Scripts\Activate.ps1
-python -m unittest discover -s tests -t .          # 319 tests
+python -m unittest discover -s tests -t .          # 351 tests
 python run_cqti.py ingest                          # or: ingest --symbols SPY QQQ --start 2015-01-01
 python run_cqti.py status
 python run_cqti.py strategies

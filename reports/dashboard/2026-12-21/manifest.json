@@ -1,7 +1,7 @@
 {
   "kind": "dashboard",
-  "created_utc": "2026-12-21T05:26:44Z",
-  "git_commit": "7b10c6de54ee2f1324d59693435d6c6b0112a026",
+  "created_utc": "2026-12-21T06:46:28Z",
+  "git_commit": "03ad1659fe7320d6c0610033e4b86c309050aa36",
   "git_dirty": true,
   "software": {
     "python": "3.12.10",
@@ -787,6 +787,15 @@
       "live_charts": {
         "script": "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js",
         "page": "https://www.tradingview.com/symbols/",
+        "strip": "https://s3.tradingview.com/external-embedding/embed-widget-tickers.js",
+        "stream": {
+          "url": "wss://data-stream.binance.vision/stream?streams=",
+          "source": "Binance",
+          "symbols": {
+            "BTC-USD": "btcusdt",
+            "ETH-USD": "ethusdt"
+          }
+        },
         "interval": "15",
         "symbols": {
           "^GSPC": [
@@ -1003,6 +1012,74 @@
       "pbo_blocks": 10,
       "ledger": "research/forecasting/forecasts.jsonl",
       "outcomes": "research/forecasting/outcomes.jsonl"
+    },
+    "forecast_validation": {
+      "version": "fv-1.1",
+      "seed": 20261221,
+      "bootstrap": {
+        "n": 2000,
+        "min_block": 10
+      },
+      "bins": 5,
+      "rolling": {
+        "step": 5
+      },
+      "barrier": {
+        "history": 2520,
+        "block": 5,
+        "paths": 20000,
+        "replay": {
+          "step": 5,
+          "paths": 1000,
+          "window": 1260,
+          "min_past": 60
+        },
+        "stops": [
+          1.5,
+          2.0,
+          2.5,
+          3.0
+        ],
+        "rewards": [
+          1.0,
+          1.5,
+          2.0,
+          3.0
+        ]
+      },
+      "attribution": {
+        "permutations": 200,
+        "background": 200
+      },
+      "events": {
+        "since": 2012,
+        "min_events": 24,
+        "cut_bp": 3.0,
+        "early_close": {
+          "GC=F": [
+            "fed",
+            "minutes"
+          ]
+        },
+        "kinds": {
+          "fed": {
+            "name": "Fed decision",
+            "match": "^Fed decision"
+          },
+          "pce": {
+            "name": "PCE inflation",
+            "match": "PCE inflation"
+          },
+          "gdp": {
+            "name": "US GDP",
+            "match": "^US GDP"
+          },
+          "minutes": {
+            "name": "Fed minutes",
+            "match": "^Fed minutes"
+          }
+        }
+      }
     },
     "research_desk": {
       "version": "rd-1.0",
@@ -2105,7 +2182,7 @@
       }
     }
   },
-  "official_data": "C:\\Users\\erick\\Documents\\CQTI\\data\\raw\\official\\2026-12-21T051823Z",
+  "official_data": "C:\\Users\\erick\\Documents\\CQTI\\data\\raw\\official\\2026-12-21T064433Z",
   "close_hash": "aa820b3168b22d968bcc9cbdd896fc6cbe3fb050112a3f344fa4b941f8eb67b8",
   "last_close": {
     "SPY": "2026-12-18",
