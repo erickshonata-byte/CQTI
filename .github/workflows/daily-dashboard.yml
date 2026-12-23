@@ -1,0 +1,68 @@
+# Daily CQTI dashboard, built on GitHub's machines so no personal computer has to be on.
+# Same steps as daily_update.ps1: build from the latest daily closes, then commit only the dashboard pages,
+# the start page and the append-only ledgers. Research only: nothing here trades or touches a broker.
+name: Daily dashboard
+
+on:
+  schedule:
+    - cron: "0 22 * * *"          # 22:00 UTC = 05.00 WIB, after the US close
+  workflow_dispatch: {}            # "Run workflow" button on the Actions tab
+  push:
+    branches: [master]
+    paths: [".github/workflows/daily-dashboard.yml"]    # one run whenever this file changes
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-dashboard
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      PYTHONIOENCODING: utf8
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install pinned packages
+        run: pip install -r requirements.txt
+
+      # Prices are downloaded again from 2010 on every run. The cache only keeps the event calendar and
+      # the copies of research sources, so a source that fails one morning can fall back to its last copy.
+      - name: Restore saved research data
+        uses: actions/cache/restore@v4
+        with:
+          path: data/processed
+          key: cqti-processed-${{ github.run_id }}
+          restore-keys: cqti-processed-
+
+      - name: Build the dashboard
+        run: python -W ignore run_cqti.py dashboard
+
+      - name: Save research data
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data/processed
+          key: cqti-processed-${{ github.run_id }}
+
+      - name: Publish
+        run: |
+          set -e
+          files="reports/dashboard index.html research/forecasting/forecasts.jsonl research/forecasting/outcomes.jsonl research/market_reports/forecasts.jsonl research/theses/history.jsonl"
+          git config user.name "CQTI daily build"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- $files
+          if git diff --cached --quiet -- $files; then echo "nothing new to publish"; exit 0; fi
+          git commit -m "Daily dashboard $(TZ=Asia/Jakarta date +%F)" -- $files
+          git pull --rebase origin master
+          git push origin HEAD:master

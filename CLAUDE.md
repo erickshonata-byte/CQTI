@@ -77,6 +77,7 @@ Each directory has a single responsibility.
 ```
 CQTI/
 ├── CLAUDE.md            # this charter
+├── .github/workflows/  # daily-dashboard.yml: GitHub builds and publishes the dashboard at 05.00 WIB
 ├── .claude/
 │   ├── agents/          # specialized Claude Code sub-agent definitions (*.md)
 │   └── skills/          # reusable Claude Code skills (SKILL.md + resources)
@@ -99,7 +100,8 @@ CQTI/
 ├── docs/                # project documentation; PROJECT_STATUS.md tracks the build roadmap
 ├── tests/               # unittest suite, pytest-compatible (plus R/Stata validation harnesses)
 ├── index.html           # generated start page: opens the newest dashboard on the website
-├── daily_update.ps1     # daily build and publish, run by the Windows task "CQTI daily dashboard"
+├── requirements.txt     # pinned Python packages (direct imports), used by the GitHub build
+├── daily_update.ps1     # the same daily build and publish, run by hand on the laptop as a fallback
 └── run_cqti.py          # CLI entry point (sets import paths; no live trading commands)
 ```
 
@@ -123,7 +125,7 @@ Observed state of this machine at the time of writing (re-check before relying o
 | Component | Status | Notes |
 |---|---|---|
 | Python | 3.12.10 in `.venv/` | Activate: `.venv\Scripts\Activate.ps1` (PowerShell) |
-| Python packages (already in `.venv`) | numpy, pandas, scipy, statsmodels, scikit-learn, numba, pyarrow, duckdb, vectorbt, formulaic/patsy, matplotlib, seaborn, plotly, yfinance, jupyter, pyyaml, tqdm | No `requirements`/lock file exists yet |
+| Python packages (already in `.venv`) | numpy, pandas, scipy, statsmodels, scikit-learn, numba, pyarrow, duckdb, vectorbt, formulaic/patsy, matplotlib, seaborn, plotly, yfinance, jupyter, pyyaml, tqdm | Direct imports pinned in `requirements.txt` (2026-12-23) |
 | R | 4.4.2 at `C:\Program Files\R\R-4.4.2`, 165 packages (not base-only; see `docs/SETUP.md`) | **Not on PATH**; call `Rscript` by full path or add to PATH. sandwich, rugarch, urca, tseries, plm, fixest, vars, MSwM, arrow, duckdb are not installed |
 | Stata 18 | **Not detected** in standard locations | Path must be configured in `config/` before Stata steps run |
 | DuckDB / Parquet | via Python `duckdb` + `pyarrow` | Shared analytical layer for all three languages |
@@ -451,7 +453,7 @@ As of 2026-12-21 (detail and run instructions: `docs/PROJECT_STATUS.md`):
 - No mandate or active risk-limit file. `config/risk_limits.example.yaml` is an unapproved
   template only. Every proposal is vetoed until the owner creates the active file (§15).
 - R 4.4.2 with 165 packages (30 in the system library, including MASS, Matrix, nlme, boot; 135 in the user library, including lmtest, zoo, quadprog, data.table, digest). The econometrics packages sandwich, rugarch, urca, tseries, plm, fixest, strucchange, vars, MSwM, arrow and duckdb are NOT installed; installing them needs owner approval. R is not on PATH; it is called through the config path. Stata 18 is not located, so its bridge skips.
-- Git on `master`. The owner pushes to a public GitHub repository, including `reports/dashboard/`. Claude does not push unless asked. Python dependencies are not yet pinned.
+- Git on `master`. The owner pushes to a public GitHub repository, including `reports/dashboard/`. Claude does not push unless asked. The GitHub Actions workflow `daily-dashboard.yml` builds and pushes the dashboard every day at 05.00 WIB (22:00 UTC); it commits only dashboard pages, the start page and the append-only ledgers. Python packages are pinned in `requirements.txt`.
 
 - **Audit (2026-12-05):** research- and paper-simulation-ready, NOT production-ready. See
   `docs/PROJECT_STATUS.md` and `docs/LIMITATIONS.md`.

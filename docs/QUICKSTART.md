@@ -111,11 +111,13 @@ a time. The menu on the left has 12 parts, and tabs under each title lead to its
 - **Live prices** need internet and are for viewing only: forecasts and decisions use daily closes. TradingView fills the strip at the top and a
   chart on every market page. Bitcoin and Ethereum also show a live Binance price against today's forecast range and the levels of the last build.
   Settings turns all of it off. Symbols are in `live_charts` in `config/market_report.yaml`.
-- **Daily update:** the Windows task "CQTI daily dashboard" runs `daily_update.ps1` at 05.00 WIB, after the US close. It builds the
-  dashboard, then commits and pushes only the dashboard pages, the start page and the forecast and thesis ledgers. If the laptop is off,
-  it runs once it is on again. Logs: `reports/logs/daily_*.log`. Run it by hand, without pushing:
-  `powershell -NoProfile -ExecutionPolicy Bypass -File daily_update.ps1 -NoPush`. Stop it: `Disable-ScheduledTask "CQTI daily dashboard"`.
-  It writes no commentary: today's `analyst.yaml` and `desk.yaml` are still yours to add, otherwise the page shows numbers only.
+- **Daily update:** GitHub builds the dashboard every day at 05.00 WIB (22:00 UTC), after the US close, with the workflow
+  `.github/workflows/daily-dashboard.yml`. No computer of yours has to be on. It downloads prices again, builds, then commits and
+  pushes only the dashboard pages, the start page and the forecast and thesis ledgers. Run it at once with **Run workflow** on the
+  Actions tab of the repository. GitHub emails you when a run fails.
+  - It writes no commentary: add today's `analyst.yaml` and `desk.yaml` yourself (the GitHub website works, also from a phone), or the page shows numbers only.
+  - Fallback on the laptop: `powershell -NoProfile -ExecutionPolicy Bypass -File daily_update.ps1` does the same build and push.
+    Pull first (`git pull`), because GitHub adds a commit every day.
 - `--pdf` also writes the weekly market pages as a PDF. A warning names any page whose text does not fit.
 - `--record-trials` adds the signal and forecast tests to the trial register.
 - The first run with new prices takes a few minutes. Later runs with the same prices reuse both studies.

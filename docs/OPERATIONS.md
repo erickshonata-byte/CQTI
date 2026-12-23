@@ -6,8 +6,8 @@ All procedures are **research and simulation only**. No step sends an order or c
 
 Run these steps after the US close, once data for the day is final (after 21:00 UTC in winter, 20:00 UTC in summer).
 
-The dashboard needs no manual step: the Windows task "CQTI daily dashboard" runs `daily_update.ps1` at 05.00 WIB (22:00 UTC), and
-pushes the result. Check `reports/logs/daily_*.log` for a line with `FAILED`.
+The dashboard needs no manual step: the GitHub Actions workflow `daily-dashboard.yml` builds and pushes it at 05.00 WIB (22:00 UTC).
+A failed run shows red on the Actions tab, and GitHub emails the owner. `git pull` before working locally, because it adds a commit daily.
 
 1. **Ingest:** `python run_cqti.py ingest --start <today minus ~10 days>`
    - Every ingest writes a new immutable raw snapshot.
