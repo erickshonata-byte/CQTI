@@ -99,6 +99,7 @@ CQTI/
 ├── docs/                # project documentation; PROJECT_STATUS.md tracks the build roadmap
 ├── tests/               # unittest suite, pytest-compatible (plus R/Stata validation harnesses)
 ├── index.html           # generated start page: opens the newest dashboard on the website
+├── daily_update.ps1     # daily build and publish, run by the Windows task "CQTI daily dashboard"
 └── run_cqti.py          # CLI entry point (sets import paths; no live trading commands)
 ```
 
