@@ -9,3 +9,11 @@
 {"actual": 4.98, "hash": "8ff3b2cbec56de6796c57486519b6b76a364d242e239e2d12ab1d478a8655ef1", "horizon": 1, "made_on": "2026-12-17", "settled_utc": "2026-12-19T16:22:14Z", "symbol": "US10Y"}
 {"actual": 47046.83984375, "hash": "9bb8d9c5f00e9918b99c949c4e3212d2e008a9a397f880b1b2cfb84326393d1e", "horizon": 1, "made_on": "2026-12-18", "settled_utc": "2026-12-21T05:15:33Z", "symbol": "BTC-USD"}
 {"actual": 1563.358154296875, "hash": "5adc5cb355ae1491e26b22a5aa5fa13d7da74860eb344af6cc7620fe2b593c79", "horizon": 1, "made_on": "2026-12-18", "settled_utc": "2026-12-21T05:15:33Z", "symbol": "ETH-USD"}
+{"actual": 7349.16015625, "hash": "a4850ce7d71da5ee44156b873729f0a857f1bd0455b97f152b34194b27eaa288", "horizon": 1, "made_on": "2026-12-18", "settled_utc": "2026-12-23T06:54:48Z", "symbol": "^GSPC"}
+{"actual": 27897.919921875, "hash": "f282ac5820d497d32c09ea20c70059ee55601b9cd797c23737260bdd601630f3", "horizon": 1, "made_on": "2026-12-18", "settled_utc": "2026-12-23T06:54:48Z", "symbol": "^NDX"}
+{"actual": 49799.828125, "hash": "7448c916d9db279772541a7a141e31bd9c40543bd4bb5bb610ca415dc9256b0c", "horizon": 1, "made_on": "2026-12-18", "settled_utc": "2026-12-23T06:54:48Z", "symbol": "^DJI"}
+{"actual": 3635.89990234375, "hash": "13bf8b0e4022fdb98191ee5ebf240a9fd3aad740a966d2fd6b181c25a51a3ab1", "horizon": 1, "made_on": "2026-12-18", "settled_utc": "2026-12-23T06:54:48Z", "symbol": "GC=F"}
+{"actual": 81.94000244140625, "hash": "bed50357093ea9de3a1a6d8b514389ebf8c34a308214351a6ac471945c7c05c8", "horizon": 1, "made_on": "2026-12-18", "settled_utc": "2026-12-23T06:54:48Z", "symbol": "CL=F"}
+{"actual": 106.16000366210938, "hash": "a01c4b1308aadb3255b3c725eb05e732f0b7c179c2b8ce86c816940a4b1d0540", "horizon": 1, "made_on": "2026-12-18", "settled_utc": "2026-12-23T06:54:48Z", "symbol": "DX-Y.NYB"}
+{"actual": 44984.3203125, "hash": "02e0d4843ec1fff10e941a5d94bf63da1fdec605858a010854e8ee2f297c976d", "horizon": 1, "made_on": "2026-12-20", "settled_utc": "2026-12-23T06:54:48Z", "symbol": "BTC-USD"}
+{"actual": 1485.6739501953125, "hash": "d0974bb376eac41673b4b698a2ffb46f4c1590d104ca3182e15daac901fb9ef9", "horizon": 1, "made_on": "2026-12-20", "settled_utc": "2026-12-23T06:54:48Z", "symbol": "ETH-USD"}
