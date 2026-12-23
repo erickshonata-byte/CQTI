@@ -15,7 +15,8 @@ New-Item -ItemType Directory -Force $Logs | Out-Null
 $Log = Join-Path $Logs ("daily_{0:yyyy-MM-dd_HHmm}.log" -f (Get-Date))
 $Publish = @('reports/dashboard', 'index.html',
              'research/forecasting/forecasts.jsonl', 'research/forecasting/outcomes.jsonl',
-             'research/market_reports/forecasts.jsonl', 'research/theses/history.jsonl')
+             'research/market_reports/forecasts.jsonl', 'research/theses/history.jsonl',
+             'research/implied/ledger.jsonl', 'research/implied/outcomes.jsonl')
 
 function Write-Log([string]$Text) {
     $line = "{0:yyyy-MM-dd HH:mm:ss}  {1}" -f (Get-Date), $Text
@@ -52,6 +53,7 @@ try {
     $branch = git rev-parse --abbrev-ref HEAD
     if ($branch -ne 'master') { throw "on branch '$branch', not master; built but not committed" }
 
+    $Publish = @($Publish | Where-Object { Test-Path (Join-Path $Repo $_) })   # a ledger appears only after its first row
     $null = Invoke-Logged 'git' (@('add', '--') + $Publish)
     $changed = git diff --cached --name-only -- @Publish
     if (-not $changed) { Write-Log 'nothing new to publish'; exit 0 }

@@ -58,7 +58,8 @@ jobs:
       - name: Publish
         run: |
           set -e
-          files="reports/dashboard index.html research/forecasting/forecasts.jsonl research/forecasting/outcomes.jsonl research/market_reports/forecasts.jsonl research/theses/history.jsonl"
+          files="reports/dashboard index.html research/forecasting/forecasts.jsonl research/forecasting/outcomes.jsonl research/market_reports/forecasts.jsonl research/theses/history.jsonl research/implied/ledger.jsonl research/implied/outcomes.jsonl"
+          files=$(for x in $files; do if [ -e "$x" ]; then echo "$x"; fi; done)   # a ledger appears only after its first row
           git config user.name "CQTI daily build"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -- $files

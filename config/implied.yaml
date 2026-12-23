@@ -1,0 +1,27 @@
+# Market-implied outlook (CLAUDE.md §16). What prices that are bets on the future say: options on Deribit and event
+# markets on Kalshi. Shown next to CQTI's own forecasts; never fed into a CQTI model. Public data, no keys, no accounts.
+# Rules and scoring: research/implied/README.md. Do not tune after looking at scores.
+version: im-1.0
+
+deribit:
+  base: https://www.deribit.com/api/v2/public/
+  assets: {BTC-USD: BTC, ETH-USD: ETH}     # CQTI symbol -> Deribit currency
+  horizons: [1, 7, 14, 30]                 # days; the listed expiry closest to each is used, never interpolated
+  tolerance: 0.5                           # an expiry counts for horizon h if it is within h * (1 +/- tolerance) days
+  min_days: 0.5                            # expiries closer than this are too noisy
+  min_strikes: 6                           # out-of-the-money strikes needed, with some on each side of the forward
+  expiry_hour_utc: 8
+
+kalshi:
+  base: https://api.elections.kalshi.com/trade-api/v2/
+  decision: KXFEDDECISION                  # Fed decision per meeting, outcomes exclude each other
+  rate: KXFED                              # Fed funds upper bound after each meeting, "above x" ladder
+  cpi: KXCPI                               # headline CPI, month on month, "above x" ladder
+  cpi_yoy: KXCPIYOY                        # headline CPI, year on year, "above x" ladder
+  meetings: 3                              # Fed meetings shown
+  releases: 1                              # CPI releases shown per series
+  max_spread: 0.10                         # a market whose bid-ask gap is wider than 10 cents has no usable price
+
+ledger: research/implied/ledger.jsonl      # append-only, never edited
+outcomes: research/implied/outcomes.jsonl  # append-only, never edited
+min_scored: 20                             # fewer settled forecasts than this: "too few to judge"

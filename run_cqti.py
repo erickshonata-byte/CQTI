@@ -330,7 +330,7 @@ def cmd_dashboard(args: argparse.Namespace, cfg: dict) -> int:
     from cqti.data.pipeline import ingest
     from cqti.data.providers import get_provider
     from cqti.data.storage import Storage, wide_prices
-    from cqti.intelligence import dashboard, desk_build, desk_data, forecast_intel, forecasts, lab_build, official, quant_insights, report
+    from cqti.intelligence import dashboard, desk_build, desk_data, forecast_intel, forecasts, implied, lab_build, official, quant_insights, report
     from models.forecasting import cost_per_side
     from cqti.intelligence import market_report as mk
     from cqti.manifest import build_manifest, sha256_file, write_json
@@ -393,6 +393,8 @@ def cmd_dashboard(args: argparse.Namespace, cfg: dict) -> int:
     fx = {"views": V, "study": {k: st_f[k] for k in ("regime_table", "calibration", "version")}, "conclusion": forecasts.conclusion(V),
           "live": forecasts.settle(led, done, m["prices"], now, write=not args.no_record),
           "drivers": forecasts.drivers(m["macro"]["facts"], m["rows"]), "cfg": fcfg}
+    icfg = yaml.safe_load((REPO_ROOT / "config" / "implied.yaml").read_text(encoding="utf-8"))
+    fx["implied"] = implied.today(f.text, f.reused.get, icfg, now, REPO_ROOT, write=not args.no_record)
     fx["intel"] = forecast_intel.today(_forecast_intel(st_f, macro, {k: days[k] for k in vcfg["events"]["kinds"]}, data.get("DGS2"), cfg, fcfg, vcfg, root),
                                        st_f, V, m["ahead"], days, led, done, REPO_ROOT / lcfg["theses"]["ledger"], fcfg, vcfg, now)
 
@@ -414,9 +416,9 @@ def cmd_dashboard(args: argparse.Namespace, cfg: dict) -> int:
     write_json(out / "data.json", {"market": mk.snapshot(m), "signals": dashboard.clean(
         {k: d[k] for k in ("findings", "tests", "pooled", "corr")} | {"assets": [
             {k: x for k, x in v.items() if k != "_series"} for v in d["assets"]]}), "forecasts": dashboard.clean({k: fx[k] for k in (
-                "views", "study", "conclusion", "live", "drivers", "intel")}), "research": dashboard.clean(desk_build.snapshot(R))})
+                "views", "study", "conclusion", "live", "drivers", "intel", "implied")}), "research": dashboard.clean(desk_build.snapshot(R))})
     write_json(out / "manifest.json", build_manifest(
-        "dashboard", config={"cqti": cfg, "insights": q, "market_report": mr, "forecasting": fcfg, "forecast_validation": vcfg, "research_desk": rcfg, "research_lab": lcfg}, official_data=str(f.dir), close_hash=close_hash,
+        "dashboard", config={"cqti": cfg, "insights": q, "market_report": mr, "forecasting": fcfg, "forecast_validation": vcfg, "research_desk": rcfg, "research_lab": lcfg, "implied": icfg}, official_data=str(f.dir), close_hash=close_hash,
         last_close={v["symbol"]: v["date"] for v in d["assets"]},
         market_sha256={p.name: sha256_file(p) for p in sorted((root / "market").rglob("*.parquet"))}))
     if args.record_trials:

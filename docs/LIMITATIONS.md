@@ -109,6 +109,16 @@ CQTI is **not production-ready**. It is a tested research and simulation platfor
   before 2026-12-21 were not affected.
 - **Saved pages in git:** `reports/dashboard/` is committed. The pages hold prices from Yahoo, whose terms cover personal use only.
 
+## Market-implied outlook (2026-12-23)
+
+- Status: PROTOTYPE. Rules and scoring: `research/implied/README.md`.
+- **Risk-neutral chances:** option prices include what traders pay for protection, so falls look likelier than they turn out.
+- **Expiries are not CQTI horizons:** the listed expiry closest to each horizon is used and its date shown. Nothing is interpolated,
+  and nothing beyond the listed strikes is extrapolated.
+- **Event markets** include a spread and fee and can be thin. Contracts with a gap wider than 10 cents get no price.
+- **Snapshot time:** prices are read once at build time. Overlapping daily snapshots make the effective sample smaller than the count.
+- Only Bitcoin and Ethereum options so far; no stock-index options or Fed funds futures.
+
 ## Forecast validation (2026-12-21)
 
 - Status: PROTOTYPE. It measures the frozen `fc-1.1` forecasts and changes none of them. Rules: `research/forecasting/VALIDATION_PLAN.md`.

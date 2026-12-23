@@ -79,6 +79,7 @@ data/cqti.duckdb : VIEW ohlcv  (read from Python, R via duckdb/arrow, Stata via 
 | State Street fund files | fund shares and value, so flows | one fund family; splits are removed |
 | Kenneth French data library | academic factors | published with a delay of weeks |
 | Deribit, OKX | implied volatility, funding, open futures | public market data only, no account |
+| Deribit (options, index, delivery prices), Kalshi | market-implied chances: option-implied outcomes for BTC and ETH, Fed decision, Fed rate and CPI event markets | public market data only, no account or key; research display, never a model input |
 | DefiLlama | dollar stablecoins in circulation | aggregated by the site |
 | Office for National Statistics, Bank of England, ECB | UK and euro area figures | latest revisions |
 | Federal Reserve, Bureau of Economic Analysis | past dates of Fed decisions, minutes, PCE and GDP releases | dates only, kept in `data/processed/event_dates.json`; BLS refuses automated requests, so past CPI and payroll dates are missing |
