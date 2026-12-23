@@ -1,5 +1,6 @@
 # Daily CQTI update: build the dashboard from the latest daily closes, then publish it to GitHub.
-# Run by the Windows task "CQTI daily dashboard" (05.00 WIB). Can also be run by hand:
+# GitHub Actions does this every day at 05.00 WIB (.github/workflows/daily-dashboard.yml). This script is the
+# fallback on the laptop, run by hand:
 #     powershell -NoProfile -ExecutionPolicy Bypass -File daily_update.ps1            # build and push
 #     powershell -NoProfile -ExecutionPolicy Bypass -File daily_update.ps1 -NoPush    # build only
 # It commits only files the build writes: the dashboard pages, the start page and the append-only ledgers.
@@ -39,6 +40,10 @@ try {
     if (Test-Path (Join-Path $Repo '.git\index.lock')) { throw 'git is busy (index.lock exists); nothing done' }
     if (-not (Test-Path $Py)) { throw "Python not found at $Py" }
 
+    if (-not $NoPush) {
+        $code = Invoke-Logged 'git' @('pull', '--rebase', 'origin', 'master')   # GitHub adds a commit every day
+        if ($code -ne 0) { throw "git pull failed with exit code $code; nothing built" }
+    }
     $code = Invoke-Logged $Py @('-W', 'ignore', 'run_cqti.py', 'dashboard')
     if ($code -ne 0) { throw "dashboard build failed with exit code $code" }
     Write-Log 'dashboard built'
