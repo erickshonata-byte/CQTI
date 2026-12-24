@@ -71,6 +71,29 @@ def options(S: Row, fx: Row) -> str:
                    "Usual move: one standard deviation implied by options. Implied volatility is yearly. Gap: options minus CQTI, in percentage points."))
 
 
+def positions(S: Row) -> str:
+    """Open interest per expiry, max pain and walls, with the touch chances option prices imply."""
+    rows = []
+    for sym, o in S["options"].items():
+        for r in o.get("positions", []):
+            wall = lambda k, oi, t: (f"{money(r[k])}<br><span class='na nw'>{rp.n(r[oi], 0)} open · {p(r[t])} touch</span>" if ok(r[k]) else rp.NA)  # noqa: E731
+            rows.append([f"<b class='nw'>{NAME.get(sym, esc(sym))}</b>", f"<span class='nw'>{date(r['expiry'])}</span><br><span class='na'>{rp.n(r['days'], 1)} days</span>",
+                         f"{'<b>' if r['big'] else ''}{p(r['share'])}{'</b>' if r['big'] else ''}<br><span class='na nw'>≈ ${rp.n(r['notional'] / 1e6, 0)}m</span>",
+                         rp.n(r["put_call"], 2) if ok(r["put_call"]) else rp.NA, f"{money(r['max_pain'])}<br><span class='na'>{rp.delta(100 * r['pain_gap'], 0, '%', False)}</span>",
+                         wall("put_wall", "put_wall_oi", "touch_put"), wall("call_wall", "call_wall_oi", "touch_call")])
+    if not rows:
+        return missing(S, [k for k in S["errors"] if k.startswith("options")], "Option open interest")
+    pin = S.get("pins") or {"n": 0}
+    sc = ("too few settled expiries to judge" if not pin.get("enough") else
+          f"settled closer to max pain {p(pin['pin']['closer'])} of the time (p = {rp.n(pin['pin']['p_value'], 3)}); walls touched {p(pin.get('sweep', {}).get('touched'))} "
+          f"against {p(pin.get('sweep', {}).get('implied'))} implied")
+    return ('<div class="rp scroll wide">' + rp.table(["Market", "Expiry", "Share of open interest", "Put/call", "Max pain, gap to index", "Put wall below", "Call wall above"], rows, (0,)) + "</div>"
+            + note("Share: this expiry's open interest out of all listed options; bold when at least 5%, the expiries that are tested. Max pain: the strike where option holders would be paid least. "
+                   "Walls: the put strike below and the call strike above today's index price with the most open interest. Touch: option-implied chance of trading there before expiry "
+                   "(twice the chance of ending beyond it). Max pain far from the index usually means old options bought at other prices, not a target.")
+            + note(f"<b>Untested.</b> Whether expiries pull prices to max pain or sweep the walls is a pre-registered test in research/implied/README.md; {pin['n']} expiries scored so far, {sc}."))
+
+
 def fed(S: Row) -> str:
     if not S["fed"]:
         return missing(S, ["kalshi KXFEDDECISION"], "Fed decision market")
@@ -135,6 +158,7 @@ def chapter(fx: Row) -> str:
         t.append(("Next CPI, " + ("month" if c0["series"].endswith("CPI") else "year"), f"{esc(c0['likely'])}%", f"most likely; 80% range {rp.n(c0['q10'], 1)} to {rp.n(c0['q90'], 1, '%')}"))
     out += tile(t) if t else ""
     out += grp("Crypto options against CQTI") + options(S, fx)
+    out += grp("Crypto option positioning at expiry") + positions(S)
     out += grp("Fed decisions") + fed(S)
     out += grp("Inflation") + cpi(S)
     out += grp("Track record of market-implied chances") + record(S)

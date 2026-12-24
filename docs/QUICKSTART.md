@@ -94,12 +94,19 @@ a time. The menu on the left has 12 parts, and tabs under each title lead to its
 - Charts have time ranges, full screen and a download button. **Compare markets** puts up to four on one scale. The star on a market page adds it to the watchlist.
 - **Quantitative Forecasts** has six chapters:
   - *Forecast overview*: every market in one table, with how far to trust each number. "Descriptive" means that no test supports a direction.
+  - The overview opens with a **conclusion and key takeaways** written by code from the day's results, each linked to its evidence.
+    Analyst commentary, if written, is shown separately as judgement.
   - *Market-implied outlook*: what option prices (Bitcoin, Ethereum) and event markets (Fed, CPI) expect, next to CQTI's own chances.
     Snapshots go to `research/implied/ledger.jsonl` and are scored later. Do not edit it.
+    It also shows open interest per expiry, max pain and the largest put and call strikes; whether expiries pin or sweep is an untested question being recorded.
   - *Forecast explorer*: one market in detail, what its number is made of, event days, and recorded forecasts against prices.
   - *Model laboratory*: every model against the base rate, and whether different kinds of model agree.
   - *Scenarios and simulations*: target or stop first, event ranges and Monte Carlo paths.
   - *Forecast validation*: whether past chances and ranges were right, with 95% intervals.
+- **Quant trade plans** (Investment Opportunities): for each market, the six gates a position must pass (enough data, a model that passed
+  out-of-sample tests, an expected move above double costs, a stop and target that paid after costs, risk limits, risk-engine approval),
+  the levels and size a trade would use, and what would change the call. Until a model passes and `config/risk_limits.yaml` exists,
+  every plan is WAIT or NO TRADE. Only the owner creates that file.
 - **Thesis changes** compares each thesis with the last recorded report and with four weeks ago. A normal run adds one line a day to
   `research/theses/history.jsonl`. Do not edit it.
 

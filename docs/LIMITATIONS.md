@@ -109,7 +109,18 @@ CQTI is **not production-ready**. It is a tested research and simulation platfor
   before 2026-12-21 were not affected.
 - **Saved pages in git:** `reports/dashboard/` is committed. The pages hold prices from Yahoo, whose terms cover personal use only.
 
+## Conclusion, takeaways and trade plans (2026-12-23)
+
+- **Fixed wording:** takeaways are templates filled with computed numbers. They describe results; they add no judgement and no edge.
+- **Past payoff of a stop and target** is in sample since 2021. A positive value without a passing model mostly reflects drift, and the
+  page says so. It never turns a call into BUY or SELL; only `forecasts.decide` does, after every gate.
+- **Levels are for the next open** and assume the stop fills at its level. Gaps through a stop lose more than the stated loss.
+
 ## Market-implied outlook (2026-12-23)
+
+- **Positioning at expiry (im-1.1):** max pain and "walls" are descriptions of open interest, not forecasts. Whether
+  expiries pin prices or sweep walls is untested until 20 large expiries have settled (README). Touch chances use a
+  driftless reflection approximation; path highs and lows come from the perpetual future, not the index.
 
 - Status: PROTOTYPE. Rules and scoring: `research/implied/README.md`.
 - **Risk-neutral chances:** option prices include what traders pay for protection, so falls look likelier than they turn out.

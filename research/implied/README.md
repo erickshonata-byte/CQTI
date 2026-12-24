@@ -1,4 +1,4 @@
-# Market-implied outlook (im-1.0)
+# Market-implied outlook (im-1.1)
 
 **Status: PROTOTYPE.** First snapshot recorded 2026-12-23. No result yet: too few settled forecasts.
 CFA areas: Derivatives (implied distributions, Black-76), Economics (policy and inflation expectations), Quantitative Methods (scoring).
@@ -47,7 +47,36 @@ Config: `config/implied.yaml`. Page: `implied_view.py`, chapter "Market-implied 
   and nearest horizon. The question is whether market prices are better calibrated than CQTI; no strategy is built on it
   without its own pre-registered test.
 
-## Limits
+## Positioning at expiry (added 2026-12-23, im-1.1)
+
+Question from the owner: do crypto option expiries pull the price toward "max pain", or produce "liquidity sweeps"
+through the strikes with the most open interest? Neither idea has been tested in CQTI. Nothing below is a signal.
+
+**Recorded daily** (ledger rows of kind `pin`, one per market, expiry and day), for the five nearest BTC and ETH
+expiries with open interest:
+- open interest in coins and its share of all open interest; put/call ratio of open interest;
+- max pain: the listed strike at which option holders of that expiry would be paid least at settlement;
+- walls: the put strike below the index price and the call strike above it with the most open interest;
+- option-implied chance of touching each wall before expiry: twice the risk-neutral chance of ending beyond it
+  (reflection principle, no drift). This is an approximation and is risk-neutral, so it overstates falls a little.
+
+**Settled** with the Deribit delivery price on the expiry day, and hourly highs and lows of the perpetual future
+between the snapshot and expiry (the perpetual trades a little away from the index; the gap is ignored).
+
+**Tests, fixed now, before any of these expiries has settled:**
+- Sample: only expiries holding at least 5% of all open interest (`positioning.min_share`); one snapshot per expiry,
+  the latest taken at least 24 hours before it. Daily expiries are therefore excluded; quarterly and large monthly
+  and weekly expiries are included.
+- **Pin test.** Share of expiries whose settlement is closer (in percent) to max pain than to the index price at the
+  snapshot. No effect = 50%. One-sided binomial test, alpha 0.05. Supported only if the share is above 50% with p < 0.05.
+- **Sweep test.** Share of walls touched before expiry, against the average option-implied touch chance. z = (touched -
+  implied) / sqrt(sum p(1-p)). Supported only if z > 1.96 (walls touched more often than option prices imply).
+- No judgement before 20 expiries (`min_scored`). With about one large expiry a week per coin, that is roughly a
+  quarter of a year. Expiries overlap in time and BTC and ETH move together, so the effective sample is smaller.
+- If a test is supported, it is only evidence that the pattern existed; a strategy built on it needs its own
+  pre-registered test with costs.
+
+
 
 Research only. Nothing here feeds a CQTI model, proposes a position or sends an order. Only BTC and ETH options in im-1.0;
 stock-index options (SPY, QQQ) and Fed funds futures are not included yet.

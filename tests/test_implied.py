@@ -18,7 +18,8 @@ from cqti.intelligence import scenarios
 
 NOW = pd.Timestamp("2026-12-23T22:00:00Z")
 CFG = {"version": "im-test", "ledger": "led.jsonl", "outcomes": "out.jsonl", "min_scored": 3,
-       "deribit": {"base": "D/", "assets": {"BTC-USD": "BTC"}, "horizons": [1, 7, 30], "tolerance": 0.5, "min_days": 0.5, "min_strikes": 6, "expiry_hour_utc": 8},
+       "deribit": {"base": "D/", "assets": {"BTC-USD": "BTC"}, "horizons": [1, 7, 30], "tolerance": 0.5, "min_days": 0.5, "min_strikes": 6, "expiry_hour_utc": 8,
+                   "positioning": {"expiries": 5, "min_share": 0.05, "top": 3}},
        "kalshi": {"base": "K/", "decision": "DEC", "rate": "RATE", "cpi": "CPI", "cpi_yoy": "CPIYOY", "meetings": 2, "releases": 1, "max_spread": 0.10}}
 
 
@@ -173,6 +174,65 @@ class TestLedger(unittest.TestCase):
             again = im.today(fake_get(P), lambda u: None, CFG, pd.Timestamp("2027-03-02T00:00:00Z"), root, write=True)
             self.assertEqual(len(scenarios.read_ledger(root / "out.jsonl")), len(out))   # outcomes are appended once
             self.assertEqual(again["scores"]["option"]["n"], S["scores"]["option"]["n"])
+
+
+def oi_rows(spec: dict[tuple[float, str], float], day: str = "25DEC26") -> list[dict]:
+    """SYNTHETIC open interest for one expiry: {(strike, side): coins}."""
+    return [{"instrument_name": f"BTC-{day}-{k:.0f}-{t}", "mark_iv": 60.0, "underlying_price": 100.0, "open_interest": oi} for (k, t), oi in spec.items()]
+
+
+class TestPositioning(unittest.TestCase):
+    def test_max_pain_by_hand(self):
+        d = im.open_interest(oi_rows({(90, "P"): 10, (100, "C"): 1, (110, "C"): 10}))
+        # payouts: 0 at 90, 0 at 100, 10 at 110; ties go to the lowest strike
+        pay = {x: sum(o * max(0, x - k) if t == "C" else o * max(0, k - x) for (k, t), o in {(90, "P"): 10, (100, "C"): 1, (110, "C"): 10}.items()) for x in (90, 100, 110)}
+        self.assertEqual(pay, {90: 0, 100: 0, 110: 10})
+        self.assertEqual(im.max_pain(d), 90.0)
+        d2 = im.open_interest(oi_rows({(80, "P"): 50, (120, "C"): 5, (100, "C"): 1}))
+        self.assertEqual(im.max_pain(d2), 80.0)   # at 80 no put pays and calls are out of the money
+
+    def test_walls_shares_and_touch(self):
+        strikes = np.arange(60, 160, 5.0)
+        rows = book(100.0, lambda k: 0.6, [2, 31], strikes)
+        for r in rows:
+            if r["instrument_name"].endswith("-85-P") or r["instrument_name"].endswith("-120-C"):
+                r["open_interest"] = 40.0
+        P = im.positioning(rows, 100.0, NOW, CFG["deribit"])
+        self.assertEqual(len(P), 2)
+        self.assertAlmostEqual(sum(r["share"] for r in P), 1.0)
+        self.assertEqual((P[0]["put_wall"], P[0]["call_wall"]), (85.0, 120.0))
+        self.assertTrue(all(r["big"] for r in P))
+        self.assertLess(P[0]["touch_put"], P[1]["touch_put"])     # more time, likelier touch
+        self.assertGreater(P[0]["touch_put"], 0)
+
+    def test_pin_settlement_and_pre_registered_scoring(self):
+        made = "2026-12-20"
+        led = [{"kind": "pin", "id": f"BTC-USD 2027-01-{i:02d}", "symbol": "BTC-USD", "made_on": made, "observed_utc": "2026-12-20T22:00:00Z",
+                "target_utc": f"2027-01-{i:02d}T08:00:00+00:00", "spot": 100.0, "share": 0.3, "max_pain": 110.0, "put_wall": 90.0, "call_wall": 130.0,
+                "touch_put": 0.2, "touch_call": 0.1} for i in range(1, 5)]
+        led.append(led[0] | {"id": "BTC-USD 2027-01-09", "target_utc": "2027-01-09T08:00:00+00:00", "share": 0.01})          # too small: not scored
+        led.append(led[0] | {"made_on": "2026-12-31", "observed_utc": "2026-12-31T22:00:00Z"})                                  # under 24 h before: not used
+        bars = pd.DataFrame({"high": [108.0, 131.0], "low": [89.0, 95.0]}, index=pd.to_datetime(["2026-12-25T00:00Z", "2026-12-29T00:00Z"], utc=True))
+        dl = {"BTC-USD": {f"2027-01-{i:02d}": 107.0 for i in range(1, 10)}}
+        out = im.settle_pins(led, set(), dl, {"BTC-USD": bars}, pd.Timestamp("2027-01-10T00:00Z"))
+        self.assertTrue(all(o["closer_pain"] for o in out))                   # 107 is 3% from max pain, 7% from spot
+        self.assertTrue(out[0]["hit_put"] and out[0]["hit_call"])
+        sc = im.pin_scores(led, out, 3, 0.05)
+        self.assertEqual(sc["n"], 4)
+        self.assertEqual(sc["pin"]["closer"], 1.0)
+        self.assertGreater(sc["sweep"]["z"], 1.96)
+        self.assertTrue(sc["enough"])
+        self.assertFalse(im.pin_scores(led, out, 20, 0.05)["enough"])
+
+    def test_pins_are_recorded_with_the_snapshot(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            S = im.today(fake_get(pages()), lambda u: None, CFG, NOW, root, write=True)
+            led = scenarios.read_ledger(root / "led.jsonl")
+            self.assertTrue(S["options"]["BTC-USD"]["positions"])
+            self.assertEqual(len([r for r in led if r["kind"] == "pin"]), len(S["options"]["BTC-USD"]["positions"]))
+            self.assertEqual(S["pins"]["n"], 0)
+            self.assertIn("Untested", mv.chapter({"implied": S, "views": []}))
 
 
 class TestChapter(unittest.TestCase):

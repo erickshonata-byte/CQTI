@@ -102,6 +102,67 @@ def option_outlook(d: pd.DataFrame, spot: float, now: pd.Timestamp, cfg: Row) ->
     return out
 
 
+# ------------------------------------------------------------------ positioning at expiry
+def open_interest(rows: list[Row], hour: int = 8) -> pd.DataFrame:
+    """Deribit book summary -> expiry, strike, side and open interest (in coins), for every listed option with open interest."""
+    out = []
+    for r in rows:
+        parts = str(r.get("instrument_name", "")).split("-")
+        oi = float(r.get("open_interest") or 0)
+        if len(parts) == 4 and parts[3] in ("C", "P") and oi > 0:
+            out.append({"expiry": pd.Timestamp(pd.to_datetime(parts[1], format="%d%b%y")).tz_localize("UTC") + pd.Timedelta(hours=hour),
+                        "strike": float(parts[2]), "side": parts[3], "oi": oi})
+    return pd.DataFrame(out, columns=["expiry", "strike", "side", "oi"])
+
+
+def max_pain(d: pd.DataFrame) -> float:
+    """Listed strike at which option holders of one expiry would be paid least at settlement (payout in dollars, OI in coins)."""
+    k = d["strike"].to_numpy(float)
+    call, oi = (d["side"] == "C").to_numpy(), d["oi"].to_numpy(float)
+    cand = np.unique(k)
+    pay = [(oi * np.where(call, np.maximum(x - k, 0), np.maximum(k - x, 0))).sum() for x in cand]
+    return float(cand[int(np.argmin(pay))])
+
+
+def touch(f: float, s: pd.Series, t: float, barrier: float, below: bool) -> float | None:
+    """Risk-neutral chance of touching `barrier` before expiry: twice the chance of ending beyond it (reflection, no drift), at most 1.
+    None when the barrier lies outside the listed strikes."""
+    grid, above = distribution(f, s, t)
+    if not grid[0] <= barrier <= grid[-1]:
+        return None
+    end = float(np.interp(barrier, grid, above))
+    return min(1.0, 2 * ((1 - end) if below else end))
+
+
+def positioning(book: list[Row], spot: float, now: pd.Timestamp, D: Row) -> list[Row]:
+    """Per upcoming expiry: open interest, its share of all open interest, put/call ratio, max pain, the largest put strike
+    below the index price and call strike above it ("walls"), and option-implied chances of touching each wall before expiry."""
+    P = D["positioning"]
+    d = open_interest(book, D["expiry_hour_utc"])
+    d = d[d["expiry"] > now]
+    if d.empty:
+        return []
+    total = float(d["oi"].sum())
+    iv = parse_options(book, D["expiry_hour_utc"])
+    out = []
+    for e in sorted(d["expiry"].unique())[: P["expiries"]]:
+        x = d[d["expiry"] == e]
+        oi, calls = float(x["oi"].sum()), float(x.loc[x["side"] == "C", "oi"].sum())
+        puts = x[(x["side"] == "P") & (x["strike"] < spot)].groupby("strike")["oi"].sum()
+        cs = x[(x["side"] == "C") & (x["strike"] > spot)].groupby("strike")["oi"].sum()
+        pw, cw = (float(puts.idxmax()) if len(puts) else None), (float(cs.idxmax()) if len(cs) else None)
+        t = (e - now) / pd.Timedelta(days=DAY)
+        f, sm = smile(iv[iv["expiry"] == e]) if (iv["expiry"] == e).any() else (None, pd.Series(dtype=float))
+        usable = f is not None and len(sm) >= D["min_strikes"] and sm.index.min() < f < sm.index.max()
+        mp = max_pain(x)
+        out.append({"expiry": e.isoformat(), "days": round((e - now) / pd.Timedelta(days=1), 2), "spot": spot, "oi": oi, "notional": oi * spot, "share": oi / total,
+                    "put_call": (oi - calls) / calls if calls else None, "max_pain": mp, "pain_gap": mp / spot - 1, "big": oi / total >= P["min_share"],
+                    "put_wall": pw, "put_wall_oi": float(puts.max()) if len(puts) else None, "call_wall": cw, "call_wall_oi": float(cs.max()) if len(cs) else None,
+                    "touch_put": touch(f, sm, t, pw, True) if usable and pw else None, "touch_call": touch(f, sm, t, cw, False) if usable and cw else None,
+                    "top": [[float(r.strike), r.side, float(r.oi)] for r in x.nlargest(P["top"], "oi").itertuples()]})
+    return out
+
+
 # ------------------------------------------------------------------ event markets
 def mid(m: Row, max_spread: float) -> float | None:
     """Middle of bid and ask in dollars, or None when either is missing or the gap is too wide."""
@@ -182,7 +243,8 @@ def collect(get: Callable[[str], str], stale: Callable[[str], str | None], cfg: 
         idx = fetch(f"index {c}", f"{D['base']}get_index_price?index_name={c.lower()}_usd")
         if book and idx:
             d = parse_options(book["result"], D["expiry_hour_utc"])
-            out["options"][sym] = {"spot": float(idx["result"]["index_price"]), "rows": option_outlook(d, float(idx["result"]["index_price"]), now, D),
+            spot = float(idx["result"]["index_price"])
+            out["options"][sym] = {"spot": spot, "rows": option_outlook(d, spot, now, D), "positions": positioning(book["result"], spot, now, D),
                                    "stale": out["stale"].get(f"options {c}") or out["stale"].get(f"index {c}")}
 
     def events(series: str) -> list[Row]:
@@ -201,6 +263,10 @@ def records(snap: Row) -> list[Row]:
     rows = [{"kind": "option", "id": f"{sym} {r['expiry'][:10]}", "symbol": sym, "made_on": made, "observed_utc": seen, "target_utc": r["expiry"], "spot": r["spot"],
              "p_up": r["p_up"], "median": r["median"], "q10": r["q10"], "q90": r["q90"], "atm_iv": r["atm_iv"], "version": snap["version"]}
             for sym, o in snap["options"].items() if not o.get("stale") for r in o["rows"] if r["p_up"] is not None]
+    rows += [{"kind": "pin", "id": f"{sym} {r['expiry'][:10]}", "symbol": sym, "made_on": made, "observed_utc": seen, "target_utc": r["expiry"], "spot": r["spot"],
+              "oi": r["oi"], "share": r["share"], "max_pain": r["max_pain"], "put_wall": r["put_wall"], "call_wall": r["call_wall"],
+              "touch_put": r["touch_put"], "touch_call": r["touch_call"], "version": snap["version"]}
+             for sym, o in snap["options"].items() if not o.get("stale") for r in o.get("positions", [])]
     if not any(k.startswith("kalshi") for k in snap["stale"]):
         for e in snap["fed"]:
             rows += [{"kind": "event", "id": o["market"], "event": e["event"], "label": o["label"], "made_on": made, "observed_utc": seen, "target_utc": e["date"], "p": o["p"], "version": snap["version"]}
@@ -228,6 +294,58 @@ def settle_options(led: list[Row], have: set[tuple[str, str, str]], delivery: di
         inside = None if r["q10"] is None or r["q90"] is None else bool(r["q10"] <= px <= r["q90"])
         new.append({"kind": "option", "id": r["id"], "made_on": r["made_on"], "settled": px, "up": bool(px > r["spot"]), "p": r["p_up"], "inside80": inside})
     return new
+
+
+def settle_pins(led: list[Row], have: set[tuple[str, str, str]], delivery: dict[str, dict[str, float]], path: dict[str, pd.DataFrame], now: pd.Timestamp) -> list[Row]:
+    """Outcome of each matured positioning row: the delivery price, whether it ended closer to max pain than to the index price
+    when recorded, and whether the price traded through each wall between the snapshot and expiry (hourly highs and lows)."""
+    new = []
+    for r in led:
+        if r["kind"] != "pin" or (r["kind"], r["id"], r["made_on"]) in have or pd.Timestamp(r["target_utc"]) > now:
+            continue
+        px, bars = delivery.get(r["symbol"], {}).get(r["target_utc"][:10]), path.get(r["symbol"])
+        if px is None or bars is None:
+            continue
+        w = bars[(bars.index >= pd.Timestamp(r["observed_utc"])) & (bars.index < pd.Timestamp(r["target_utc"]))]
+        if w.empty:
+            continue
+        lo, hi = float(w["low"].min()), float(w["high"].max())
+        new.append({"kind": "pin", "id": r["id"], "made_on": r["made_on"], "settled": px, "low": lo, "high": hi,
+                    "closer_pain": bool(abs(px / r["max_pain"] - 1) < abs(px / r["spot"] - 1)),
+                    "hit_put": None if r["put_wall"] is None else bool(lo <= r["put_wall"]), "hit_call": None if r["call_wall"] is None else bool(hi >= r["call_wall"])})
+    return new
+
+
+def pin_scores(led: list[Row], done: list[Row], min_n: int, min_share: float) -> Row:
+    """Pre-registered tests (research/implied/README.md). One snapshot per expiry: the latest taken at least 24 hours before it,
+    only expiries holding at least `min_share` of open interest. Pin: settlement closer to max pain than to the index price,
+    against 50%. Sweep: walls touched, against the option-implied touch chances."""
+    from scipy.stats import binomtest
+    out = {r["id"] + "|" + r["made_on"]: r for r in done if r["kind"] == "pin"}
+    pick: dict[str, Row] = {}
+    for r in led:
+        if r["kind"] != "pin" or r["share"] < min_share or pd.Timestamp(r["target_utc"]) - pd.Timestamp(r["observed_utc"]) < pd.Timedelta(hours=24):
+            continue
+        if r["id"] not in pick or r["observed_utc"] > pick[r["id"]]["observed_utc"]:
+            pick[r["id"]] = r
+    got = [(r, out[r["id"] + "|" + r["made_on"]]) for r in pick.values() if r["id"] + "|" + r["made_on"] in out]
+    n = len(got)
+    res: Row = {"n": n, "enough": n >= min_n}
+    if not n:
+        return res
+    k = sum(o["closer_pain"] for _, o in got)
+    res["pin"] = {"closer": k / n, "p_value": float(binomtest(k, n, 0.5, alternative="greater").pvalue)}
+    hits, probs = [], []
+    for r, o in got:
+        for side in ("put", "call"):
+            if o[f"hit_{side}"] is not None and r[f"touch_{side}"] is not None:
+                hits.append(float(o[f"hit_{side}"]))
+                probs.append(r[f"touch_{side}"])
+    if hits:
+        h, q = np.array(hits), np.array(probs)
+        sd = math.sqrt(float((q * (1 - q)).sum())) or float("nan")
+        res["sweep"] = {"n": len(h), "touched": float(h.mean()), "implied": float(q.mean()), "z": float((h.sum() - q.sum()) / sd)}
+    return res
 
 
 def settle_events(led: list[Row], have: set[tuple[str, str, str]], results: dict[str, str]) -> list[Row]:
@@ -266,20 +384,32 @@ def today(get: Callable[[str], str], stale: Callable[[str], str | None], cfg: Ro
         D, K = cfg["deribit"], cfg["kalshi"]
         dl: dict[str, dict[str, float]] = {}
         for sym, c in D["assets"].items():
-            if any(r["kind"] == "option" and r["symbol"] == sym for r in due):
+            if any(r["kind"] in ("option", "pin") and r["symbol"] == sym for r in due):
                 try:
                     dl[sym] = {x["date"]: float(x["delivery_price"]) for x in json.loads(get(f"{D['base']}get_delivery_prices?index_name={c.lower()}_usd&count=120"))["result"]["data"]}
                 except Exception as e:  # noqa: BLE001
                     snap["errors"][f"delivery {c}"] = f"{type(e).__name__}: {e}"[:200]
+        path: dict[str, pd.DataFrame] = {}
+        for sym, c in D["assets"].items():
+            mine = [r for r in due if r["kind"] == "pin" and r["symbol"] == sym]
+            if mine:
+                a = int(min(pd.Timestamp(r["observed_utc"]) for r in mine).timestamp() * 1000)
+                b = int(min(now, max(pd.Timestamp(r["target_utc"]) for r in mine)).timestamp() * 1000)
+                try:
+                    x = json.loads(get(f"{D['base']}get_tradingview_chart_data?instrument_name={c}-PERPETUAL&resolution=60&start_timestamp={a}&end_timestamp={b}"))["result"]
+                    path[sym] = pd.DataFrame({"high": x["high"], "low": x["low"]}, index=pd.to_datetime(x["ticks"], unit="ms", utc=True))
+                except Exception as e:  # noqa: BLE001
+                    snap["errors"][f"path {c}"] = f"{type(e).__name__}: {e}"[:200]
         res: dict[str, str] = {}
         for ev in sorted({r["event"] for r in due if r["kind"] == "event"}):
             try:
                 res |= {m["ticker"]: m.get("result", "") for m in json.loads(get(f"{K['base']}markets?event_ticker={ev}&limit=200"))["markets"]}
             except Exception as e:  # noqa: BLE001
                 snap["errors"][f"settle {ev}"] = f"{type(e).__name__}: {e}"[:200]
-        new = settle_options(due, have, dl, now) + settle_events(due, have, res)
+        new = settle_options(due, have, dl, now) + settle_pins(due, have, dl, path, now) + settle_events(due, have, res)
         if write and new:
             scenarios.append(out_p, new, ("kind", "id", "made_on"))
     snap["scores"] = scores(done + new, cfg["min_scored"])
+    snap["pins"] = pin_scores(led, done + new, cfg["min_scored"], cfg["deribit"]["positioning"]["min_share"])
     snap["ledger_rows"] = len(led)
     return snap

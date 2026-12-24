@@ -1,7 +1,7 @@
 # Market-implied outlook (CLAUDE.md §16). What prices that are bets on the future say: options on Deribit and event
 # markets on Kalshi. Shown next to CQTI's own forecasts; never fed into a CQTI model. Public data, no keys, no accounts.
 # Rules and scoring: research/implied/README.md. Do not tune after looking at scores.
-version: im-1.0
+version: im-1.1                            # im-1.1 (2026-12-23): adds positioning at expiry; im-1.0 rows unchanged
 
 deribit:
   base: https://www.deribit.com/api/v2/public/
@@ -11,6 +11,10 @@ deribit:
   min_days: 0.5                            # expiries closer than this are too noisy
   min_strikes: 6                           # out-of-the-money strikes needed, with some on each side of the forward
   expiry_hour_utc: 8
+  positioning:                             # open interest per expiry, max pain and walls (README, "Positioning at expiry")
+    expiries: 5                            # nearest expiries with open interest that are shown and recorded
+    min_share: 0.05                        # only expiries holding at least 5% of all open interest are scored
+    top: 3                                 # largest strikes listed per expiry
 
 kalshi:
   base: https://api.elections.kalshi.com/trade-api/v2/
