@@ -86,6 +86,7 @@ data/market/ohlcv/asset_class=<class>/<symbol>.parquet + .lineage.json
 data/cqti.duckdb                                              view `ohlcv`
 reports/<date>_<strategy>/  report.md, metrics.json, manifest.json, nav.csv
 reports/paper/<strategy>/   paper_config.json, decisions.csv (append-only), latest.json, ledger/
+reports/preview/            index.html, the newest day in the other look
 reports/dashboard/<date>/   index.html, data.json (every number), manifest.json, optional PDF
 research/market_reports/    <date>/analyst.yaml, forecasts.jsonl (append-only, hash-chained)
 ```

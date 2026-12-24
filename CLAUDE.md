@@ -444,7 +444,7 @@ As of 2026-12-24 (detail and run instructions: `docs/PROJECT_STATUS.md`):
     - `premia_live.every_test` corrects all main tests on the page together
     - conclusion and plans: `takeaways.py` writes the overview's conclusion and key takeaways from computed results with fixed wording; `trade_plan.py` and `plan_view.py` show, per market, the six gates of `forecasts.decide` (data, tested model, double costs, stop and target payoff, risk limits, risk engine), conditional levels, size and what would change the call. They add no decision rule; research and paper simulation only
     - look: 12-part menu, `overview.py` (overview and asset pages), `assets/` (tokens, components, shell; core, views, live, app). Live prices (`live.js`, TradingView and Binance public stream) are display only: never store them or feed them to a model. Colours are only in `tokens.css`
-    - optional preview of another look: `python run_cqti.py preview` (`preview.py`, `assets/preview.css`, `assets/preview.js`) writes `reports/preview/index.html` (git-ignored): a range board and a workbench, chosen by the owner on 2026-12-24. It only reads the newest `data.json`; the dashboard stays the default and the daily build does not make the preview
+    - optional preview of another look: `python run_cqti.py preview` (`preview.py`, `assets/preview.css`, `assets/preview.js`) writes `reports/preview/index.html` (published by the daily build after the dashboard; a failure does not stop the dashboard): a range board and a workbench, chosen by the owner on 2026-12-24. It only reads the newest `data.json`; the dashboard stays the default
   - backtester with validation, attribution and reporting (`backtesting/`)
   - portfolio construction, constraints and multi-strategy backtest (`portfolio/`)
   - risk engine with veto (`risk/`)
@@ -460,7 +460,7 @@ As of 2026-12-24 (detail and run instructions: `docs/PROJECT_STATUS.md`):
 - No mandate or active risk-limit file. `config/risk_limits.example.yaml` is an unapproved
   template only. Every proposal is vetoed until the owner creates the active file (§15).
 - R 4.4.2 with 165 packages (30 in the system library, including MASS, Matrix, nlme, boot; 135 in the user library, including lmtest, zoo, quadprog, data.table, digest). The econometrics packages sandwich, rugarch, urca, tseries, plm, fixest, strucchange, vars, MSwM, arrow and duckdb are NOT installed; installing them needs owner approval. R is not on PATH; it is called through the config path. Stata 18 is not located, so its bridge skips.
-- Git on `master`. The owner pushes to a public GitHub repository, including `reports/dashboard/`. Claude does not push unless asked. The GitHub Actions workflow `daily-dashboard.yml` builds and pushes the dashboard every day at 05.00 WIB (22:00 UTC); it commits only dashboard pages, the start page and the append-only ledgers. Python packages are pinned in `requirements.txt`.
+- Git on `master`. The owner pushes to a public GitHub repository, including `reports/dashboard/`. Claude does not push unless asked. The GitHub Actions workflow `daily-dashboard.yml` builds and pushes the dashboard every day at 05.00 WIB (22:00 UTC); it commits only dashboard and preview pages, the start page and the append-only ledgers. Python packages are pinned in `requirements.txt`.
 
 - **Audit (2026-12-05):** research- and paper-simulation-ready, NOT production-ready. See
   `docs/PROJECT_STATUS.md` and `docs/LIMITATIONS.md`.

@@ -1,5 +1,5 @@
 # Daily CQTI dashboard, built on GitHub's machines so no personal computer has to be on.
-# Same steps as daily_update.ps1: build from the latest daily closes, then commit only the dashboard pages,
+# Same steps as daily_update.ps1: build from the latest daily closes, then commit only the dashboard and preview pages,
 # the start page and the append-only ledgers. Research only: nothing here trades or touches a broker.
 name: Daily dashboard
 
@@ -48,6 +48,11 @@ jobs:
       - name: Build the dashboard
         run: python -W ignore run_cqti.py dashboard
 
+      # The same results in another look. If it fails, the dashboard is still published and yesterday's preview stays.
+      - name: Build the preview
+        continue-on-error: true
+        run: python -W ignore run_cqti.py preview
+
       - name: Save research data
         if: always()
         uses: actions/cache/save@v4
@@ -58,7 +63,7 @@ jobs:
       - name: Publish
         run: |
           set -e
-          files="reports/dashboard index.html research/forecasting/forecasts.jsonl research/forecasting/outcomes.jsonl research/market_reports/forecasts.jsonl research/theses/history.jsonl research/implied/ledger.jsonl research/implied/outcomes.jsonl research/premia/ledger.jsonl"
+          files="reports/dashboard reports/preview index.html research/forecasting/forecasts.jsonl research/forecasting/outcomes.jsonl research/market_reports/forecasts.jsonl research/theses/history.jsonl research/implied/ledger.jsonl research/implied/outcomes.jsonl research/premia/ledger.jsonl"
           files=$(for x in $files; do if [ -e "$x" ]; then echo "$x"; fi; done)   # a ledger appears only after its first row
           git config user.name "CQTI daily build"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

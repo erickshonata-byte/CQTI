@@ -89,7 +89,8 @@ This updates prices and official data and builds `reports/dashboard/<date>/index
 a time. The menu on the left has 12 parts, and tabs under each title lead to its chapters. Printing prints the open chapter; Settings can print them all.
 
 To see the same saved results in another look (a range board and a workbench), run `python run_cqti.py preview` and open
-`reports/preview/index.html`. It changes nothing in the dashboard. Run it again after a new dashboard.
+`reports/preview/index.html`. It changes nothing in the dashboard. The daily GitHub build makes it too:
+https://erickshonata-byte.github.io/CQTI/reports/preview/
 
 - WAIT: open nothing. HOLD: keep what you already own. NO TRADE: too little data, or the risk engine blocks it. No word on the page is an approved order.
 - The website https://erickshonata-byte.github.io/CQTI/ opens the newest dashboard that you pushed. Each build updates `index.html` in the project folder for it.

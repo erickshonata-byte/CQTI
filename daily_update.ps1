@@ -3,7 +3,7 @@
 # fallback on the laptop, run by hand:
 #     powershell -NoProfile -ExecutionPolicy Bypass -File daily_update.ps1            # build and push
 #     powershell -NoProfile -ExecutionPolicy Bypass -File daily_update.ps1 -NoPush    # build only
-# It commits only files the build writes: the dashboard pages, the start page and the append-only ledgers.
+# It commits only files the build writes: the dashboard and preview pages, the start page and the append-only ledgers.
 # Other work in the folder is never committed. Nothing here trades or touches a broker.
 param([switch]$NoPush)
 
@@ -13,7 +13,7 @@ $Py = Join-Path $Repo '.venv\Scripts\python.exe'
 $Logs = Join-Path $Repo 'reports\logs'
 New-Item -ItemType Directory -Force $Logs | Out-Null
 $Log = Join-Path $Logs ("daily_{0:yyyy-MM-dd_HHmm}.log" -f (Get-Date))
-$Publish = @('reports/dashboard', 'index.html',
+$Publish = @('reports/dashboard', 'reports/preview', 'index.html',
              'research/forecasting/forecasts.jsonl', 'research/forecasting/outcomes.jsonl',
              'research/market_reports/forecasts.jsonl', 'research/theses/history.jsonl',
              'research/implied/ledger.jsonl', 'research/implied/outcomes.jsonl', 'research/premia/ledger.jsonl')
@@ -42,12 +42,15 @@ try {
     if (-not (Test-Path $Py)) { throw "Python not found at $Py" }
 
     if (-not $NoPush) {
+        $null = Invoke-Logged 'git' @('checkout', '--', 'reports/preview')      # generated again below; a changed copy would block the pull
         $code = Invoke-Logged 'git' @('pull', '--rebase', 'origin', 'master')   # GitHub adds a commit every day
         if ($code -ne 0) { throw "git pull failed with exit code $code; nothing built" }
     }
     $code = Invoke-Logged $Py @('-W', 'ignore', 'run_cqti.py', 'dashboard')
     if ($code -ne 0) { throw "dashboard build failed with exit code $code" }
     Write-Log 'dashboard built'
+    $code = Invoke-Logged $Py @('-W', 'ignore', 'run_cqti.py', 'preview')
+    if ($code -ne 0) { Write-Log "preview failed with exit code $code; the dashboard is published without a new one" }
 
     if ($NoPush) { Write-Log 'NoPush: not committed'; exit 0 }
     $branch = git rev-parse --abbrev-ref HEAD
