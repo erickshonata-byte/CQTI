@@ -476,13 +476,18 @@ def cmd_dashboard(args: argparse.Namespace, cfg: dict) -> int:
     for k, v in f.errors.items():
         print(f"unavailable: {k}: {v}")
     print(f"dashboard: {out / 'index.html'}")
+    try:
+        cmd_preview(args, cfg)
+    except Exception as e:                       # the start page then keeps opening the full dashboard
+        print(f"WARNING: the front page failed, so the start page opens the full dashboard: {type(e).__name__}: {e}")
     return 0
 
 
 def cmd_preview(args: argparse.Namespace, cfg: dict) -> int:
-    """Optional other look (range board and workbench) of the newest saved dashboard. Computes and records nothing."""
+    """The front page (range board and workbench) of the newest saved dashboard. Computes and records nothing."""
     import json
-    from cqti.intelligence import preview
+    from cqti.config import REPO_ROOT
+    from cqti.intelligence import dashboard, preview
     reports = resolve_path(cfg["paths"]["reports"])
     day = preview.newest(reports / "dashboard")
     if day is None:
@@ -490,7 +495,8 @@ def cmd_preview(args: argparse.Namespace, cfg: dict) -> int:
     out = reports / "preview" / "index.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(preview.render(json.loads((day / "data.json").read_text(encoding="utf-8")), day.name), encoding="utf-8")
-    print(f"preview: {out}")
+    dashboard.start_page(reports / "dashboard", REPO_ROOT, out.parent)
+    print(f"front page: {out}")
     return 0
 
 
@@ -883,7 +889,7 @@ def build_parser() -> argparse.ArgumentParser:
     da.add_argument("--record-trials", action="store_true", help="add the signal tests to the trial register")
     da.add_argument("--pdf", action="store_true", help="also write the weekly market pages as a PDF")
     da.set_defaults(func=cmd_dashboard)
-    sub.add_parser("preview", help="optional other look of the newest saved dashboard: range board and workbench").set_defaults(func=cmd_preview)
+    sub.add_parser("preview", help="rebuild only the front page (range board and workbench) from the newest saved dashboard").set_defaults(func=cmd_preview)
     pr = sub.add_parser("premia", help="tests of risk premia and coin rankings (about 20 minutes the first time)")
     pr.add_argument("--end", help="first UTC day left out, YYYY-MM-DD (default: today)")
     pr.add_argument("--record-trials", action="store_true", help="add every setting to the trial register")

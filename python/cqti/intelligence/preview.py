@@ -1,7 +1,7 @@
-"""Optional preview of another look for the dashboard: a range board (front page) and a workbench (one market in detail).
+"""The CQTI front page: a range board and a workbench (one market in detail). It was first built as a preview, hence the name.
 
 It reads the `data.json` that `run_cqti.py dashboard` saved and computes nothing new: no forecast, no decision, no
-download. The normal dashboard is not touched. The page makes no outside requests. A missing value is shown as n/a, and a
+download. The full dashboard stays one link away. The page makes no outside requests. A missing value is shown as n/a, and a
 range whose level was not published by the forecast rules is withheld here too."""
 from __future__ import annotations
 
@@ -108,7 +108,7 @@ def render(d: Row, day: str) -> str:
     css, js = ((ASSETS / f"preview.{x}").read_text(encoding="utf-8") for x in ("css", "js"))
     return ('<!DOCTYPE html><html lang="en" data-view="board"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; font-src data:">'
-            f'<title>CQTI preview</title><style>{face}{css}</style></head><body><header><b>CQTI</b><nav aria-label="Main"><a href="#board" data-to="board">Range board</a><a href="#workbench" data-to="workbench">Workbench</a>'
+            f'<title>CQTI</title><style>{face}{css}</style></head><body><header><b>CQTI</b><nav aria-label="Main"><a href="#board" data-to="board">Range board</a><a href="#workbench" data-to="workbench">Workbench</a>'
             f'<a href="{esc(P["full"])}">Full dashboard</a></nav><span class="asof">Closes of {pd.Timestamp(P["closes"]):%d %B %Y}</span></header><main id="app"><noscript><h1>{esc(P["headline"])}</h1><p>{esc(P["conclusion"])}</p></noscript></main>'
-            '<footer>Preview of another layout. Research and paper simulation only: no orders are sent, and nothing here is investment advice. Prices are daily closes, not live.</footer>'
+            '<footer>Research and paper simulation only: no orders are sent, and nothing here is investment advice. Prices are daily closes, not live.</footer>'
             f'<script type="application/json" id="data">{data}</script><script>{js}</script></body></html>')

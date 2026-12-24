@@ -1,4 +1,4 @@
-/* Optional preview (preview.py). Its own colours, so the normal dashboard's tokens.css is not involved. Orange always means "forecast". */
+/* The front page (preview.py). Its own colours; the full dashboard uses tokens.css. Orange always means "forecast". */
 :root{--page:#E9EAEC;--panel:#111213;--panelink:#F3F3F3;--panelink2:#C5C7CA;--ink:#111213;--ink2:#4C4F54;--line:#B9BCC1;--rule:#111213;--bar:#85898F;--on:#FFFFFF;--fc:#FF4F00;--link:#A83600;--up:#8FD3FF;--down:#FF9DB0;color-scheme:light}
 :root[data-view=workbench]{--page:#151617;--ink:#EDEDEE;--ink2:#A9ACB1;--line:#34363A;--rule:#34363A;--on:#2A2D30;--link:#FFA377;--plot:#1B1C1E;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:16px/1.45 Inter,"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}

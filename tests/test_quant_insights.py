@@ -133,6 +133,7 @@ class StartPage(unittest.TestCase):
             page = P.start_page(f, root).read_text(encoding="utf-8")
             self.assertIn("url=reports/dashboard/2026-12-21/", page)
             self.assertNotIn("2026-12-22", page)
+            self.assertIn("url=reports/preview/", P.start_page(f, root, root / "reports" / "preview").read_text(encoding="utf-8"))
             self.assertIsNone(P.start_page(f, root / "elsewhere"))
 
 

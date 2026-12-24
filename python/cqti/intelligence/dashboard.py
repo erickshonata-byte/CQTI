@@ -314,12 +314,13 @@ SETTINGS = ('<div id="prefs" role="dialog" aria-label="Settings"><h3>Theme</h3><
             '<h3>Keys</h3><p class="mut"><kbd>/</kbd> or <kbd>Ctrl K</kbd> search. <kbd>Esc</kbd> closes. Arrow keys read a selected chart.</p></div>')
 
 
-def start_page(folder: Path, root: Path) -> Path | None:
-    """Write `root`/index.html, which opens the newest dated dashboard in `folder`. The website's short address needs it."""
+def start_page(folder: Path, root: Path, front: Path | None = None) -> Path | None:
+    """Write `root`/index.html, which opens the page in folder `front`, or else the newest dated dashboard in `folder`.
+    The website's short address needs it."""
     days = sorted(p.parent.name for p in folder.glob("20??-??-??/index.html"))
     if not days or not folder.resolve().is_relative_to(root.resolve()):
         return None
-    to = f"{folder.resolve().relative_to(root.resolve()).as_posix()}/{days[-1]}/"
+    to = f"{front.resolve().relative_to(root.resolve()).as_posix()}/" if front else f"{folder.resolve().relative_to(root.resolve()).as_posix()}/{days[-1]}/"
     out = root / "index.html"
     out.write_text(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>CQTI</title><meta http-equiv="refresh" content="0; url={to}"></head>'
                    f'<body style="font:16px system-ui;margin:3rem;background:#101820;color:#F3F4F6"><a style="color:#D5B36A" href="{to}index.html">Open the CQTI dashboard of {days[-1]}</a></body></html>\n', encoding="utf-8")
@@ -421,7 +422,7 @@ def render(d: dict[str, Any], q: dict[str, Any], m: dict[str, Any] | None, r: di
            f'<div class="fact keep" title="{esc(stamp)}"><span>Closes of {closes}</span><span id="fresh" style="color:inherit;font-size:inherit"></span></div><button id="find" aria-label="Search">Search assets and topics<kbd>/</kbd></button><button id="gear" aria-expanded="false">Settings</button></div>')
     html = (f'<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>CQTI</title><style>{css}</style></head><body><nav aria-label="Main"><a class="brand" href="#summary">{mark}<div><b>CQTI</b><span>Quantitative research</span></div></a><div class="links">{nav}</div>'
-            f'<div class="wl"><h4>Watchlist</h4><div id="watch"></div></div><p class="side">Research only. No orders are sent.</p></nav><div class="page">{bar}{tape}{tick}<main>'
+            f'<div class="wl"><h4>Watchlist</h4><div id="watch"></div></div><p class="side"><a href="../../preview/index.html">Range board</a></p><p class="side">Research only. No orders are sent.</p></nav><div class="page">{bar}{tape}{tick}<main>'
             f'{body}</main></div>{SETTINGS}<div class="ov" role="dialog" aria-label="Search"><div><input id="q" type="search" placeholder="Search assets, companies and topics" autocomplete="off" aria-label="Search"><ul id="hits"></ul></div></div>'
             f'<div id="tip" role="status"></div><script type="application/json" id="data">{data}</script><script>{js}</script></body></html>')
     return html.replace("\u2011", "-")          # the wide non-breaking hyphen of the typeface reads as a gap

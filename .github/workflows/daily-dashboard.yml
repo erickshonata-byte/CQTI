@@ -48,8 +48,9 @@ jobs:
       - name: Build the dashboard
         run: python -W ignore run_cqti.py dashboard
 
-      # The same results in another look. If it fails, the dashboard is still published and yesterday's preview stays.
-      - name: Build the preview
+      # The dashboard command makes the front page too. This repeat shows its error here if it failed; the start page then
+      # opens the full dashboard, which is still published.
+      - name: Build the front page
         continue-on-error: true
         run: python -W ignore run_cqti.py preview
 

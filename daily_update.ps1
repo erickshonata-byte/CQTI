@@ -49,8 +49,6 @@ try {
     $code = Invoke-Logged $Py @('-W', 'ignore', 'run_cqti.py', 'dashboard')
     if ($code -ne 0) { throw "dashboard build failed with exit code $code" }
     Write-Log 'dashboard built'
-    $code = Invoke-Logged $Py @('-W', 'ignore', 'run_cqti.py', 'preview')
-    if ($code -ne 0) { Write-Log "preview failed with exit code $code; the dashboard is published without a new one" }
 
     if ($NoPush) { Write-Log 'NoPush: not committed'; exit 0 }
     $branch = git rev-parse --abbrev-ref HEAD

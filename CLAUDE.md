@@ -99,7 +99,7 @@ CQTI/
 ├── reports/             # generated research reports, tables, figures (outputs only)
 ├── docs/                # project documentation; PROJECT_STATUS.md tracks the build roadmap
 ├── tests/               # unittest suite, pytest-compatible (plus R/Stata validation harnesses)
-├── index.html           # generated start page: opens the newest dashboard on the website
+├── index.html           # generated start page: opens the front page (range board) on the website
 ├── requirements.txt     # pinned Python packages (direct imports), used by the GitHub build
 ├── daily_update.ps1     # the same daily build and publish, run by hand on the laptop as a fallback
 └── run_cqti.py          # CLI entry point (sets import paths; no live trading commands)
@@ -444,7 +444,7 @@ As of 2026-12-24 (detail and run instructions: `docs/PROJECT_STATUS.md`):
     - `premia_live.every_test` corrects all main tests on the page together
     - conclusion and plans: `takeaways.py` writes the overview's conclusion and key takeaways from computed results with fixed wording; `trade_plan.py` and `plan_view.py` show, per market, the six gates of `forecasts.decide` (data, tested model, double costs, stop and target payoff, risk limits, risk engine), conditional levels, size and what would change the call. They add no decision rule; research and paper simulation only
     - look: 12-part menu, `overview.py` (overview and asset pages), `assets/` (tokens, components, shell; core, views, live, app). Live prices (`live.js`, TradingView and Binance public stream) are display only: never store them or feed them to a model. Colours are only in `tokens.css`
-    - optional preview of another look: `python run_cqti.py preview` (`preview.py`, `assets/preview.css`, `assets/preview.js`) writes `reports/preview/index.html` (published by the daily build after the dashboard; a failure does not stop the dashboard): a range board and a workbench, chosen by the owner on 2026-12-24. It only reads the newest `data.json`; the dashboard stays the default
+    - front page, official since 2026-12-24: every `dashboard` run also makes it; `python run_cqti.py preview` rebuilds it alone (`preview.py`, `assets/preview.css`, `assets/preview.js`) writes `reports/preview/index.html` (published by the daily build; if it fails, the start page opens the full dashboard): a range board and a workbench, chosen by the owner on 2026-12-24. It only reads the newest `data.json` and links to the full dashboard
   - backtester with validation, attribution and reporting (`backtesting/`)
   - portfolio construction, constraints and multi-strategy backtest (`portfolio/`)
   - risk engine with veto (`risk/`)

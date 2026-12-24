@@ -255,8 +255,8 @@ python run_cqti.py strategies
 python run_cqti.py backtest --strategy ts_momentum # add --no-walk-forward for a quick run
 python run_cqti.py portfolio                       # multi-strategy portfolio report
 python run_cqti.py fundamentals --ingest           # company statements, valuation, screening
-python run_cqti.py dashboard                       # the one page: reports/dashboard/<date>/index.html
-python run_cqti.py preview                         # optional other look of the saved page: reports/preview/index.html
+python run_cqti.py dashboard                       # the full dashboard, and the front page
+python run_cqti.py preview                         # only the front page: reports/preview/index.html
 python run_cqti.py paper --strategy ts_momentum --since 2026-12-07   # first run; then daily without --since
 ```
 
