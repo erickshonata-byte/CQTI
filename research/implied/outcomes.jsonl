@@ -1,0 +1,4 @@
+{"hash": "9d937f3df3836620783dce4c827267c6096349b2f2441cdf664d2607c70f750c", "id": "BTC-USD 2026-12-24", "inside80": true, "kind": "option", "made_on": "2026-12-23", "p": 0.5122851071854768, "settled": 47772.01, "up": true}
+{"hash": "489e79f6bd7cb9b1087a908bbb261b5c08b24b2122ab9ecadf898006df8bc82c", "id": "ETH-USD 2026-12-24", "inside80": true, "kind": "option", "made_on": "2026-12-23", "p": 0.4885002640940817, "settled": 1550.11, "up": true}
+{"closer_pain": false, "hash": "2b6bf34d0d31301e9807f4df4c24ea9683f0e17ab84cdf72b66caeeb19f799b5", "high": 47936.5, "hit_call": false, "hit_put": false, "id": "BTC-USD 2026-12-24", "kind": "pin", "low": 46067.0, "made_on": "2026-12-23", "settled": 47772.01}
+{"closer_pain": false, "hash": "8646ed0607636b611709206f5c93d0b83341af83e0f8715158064b6ce2e4d868", "high": 1554.35, "hit_call": false, "hit_put": false, "id": "ETH-USD 2026-12-24", "kind": "pin", "low": 1481.9, "made_on": "2026-12-23", "settled": 1550.11}
