@@ -202,6 +202,9 @@ def every_test(d: Row, fx: Row, R: Row, S: Row | None, q: float, macro: Row | No
         X += [(fam, x["name"], gap(x.get("gap2"))) for x in (L.get(key) or {}).get("rows", [])]
     X += [("Risk premia", t["name"], t["p"]) for t in (S or {}).get("tests", []) if t["grade"] != "Too little data"]
     X += [("Macro indicators", f"{t['indicator']}, {t['market']}, {t['horizon']} months", t["p"]) for t in (macro or {}).get("tests", [])]
+    al = (fx.get("alpha") or {}).get("alpha")
+    if al:
+        X += [("Alpha", r["name"], r["p"]) for r in al["rows"]] + [("Alpha", "Sector alpha lasts", al["lasting"]["p"])]
     X = [x for x in X if x[2] is not None and np.isfinite(x[2])]
     keep = benjamini_hochberg([x[2] for x in X], q) if X else []
     fam = {}

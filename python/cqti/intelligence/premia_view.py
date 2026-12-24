@@ -128,7 +128,7 @@ def together(E: Row | None) -> str:
         return ""
     k = E["keep"]
     out = grp(f"All {E['n']} tests together")
-    out += f"<p>{E['low']} of {E['n']} tests look good on their own (p below 0.05). Luck alone would give about {rp.n(E['luck'], 0)}. After one correction for all of them, <b>{len(k) if k else 'none'}</b> {'survive' if len(k) != 1 else 'survives'}{': ' + esc('; '.join(k)) if k else ''}.</p>"
+    out += f"<p>{E['low']} of {E['n']} tests look good on their own (p below 0.05). Luck alone would give about {rp.n(E['luck'], 0)}. After one correction for all of them, <b>{len(k) if k else 'none'}</b> {'survive' if len(k) != 1 else 'survives'}{': ' + esc('; '.join(k)) if k else ''}.{' One strategy appears in two groups.' if len({x.split(': ', 1)[-1] for x in k}) < len(k) else ''}</p>"
     out += '<div class="rp scroll">' + rp.table(["Group", "Tests", "p below 0.05", "Survive"], [[esc(f), str(x["n"]), str(x["low"]), str(x["keep"])] for f, x in E["families"].items()]) + "</div>"
     out += more("The five strongest", rp.table(["Group", "Test", "p"], [[esc(a), esc(b), rp.n(c, 4)] for a, b, c in E["best"]], (0, 1)))
     return out + note(f"Benjamini-Hochberg, {p(E['q'])} false discovery rate, one-sided. Surviving this step alone is not a pass: each group also has its own checks. Discarded settings are not in this count; each group corrects for its own.")

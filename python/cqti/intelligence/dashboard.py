@@ -17,6 +17,7 @@ from ..config import load_config
 from ..data.calendars import NYSEApproxCalendar
 from ..research.signal_lab import SIGNALS
 from . import brief, overview, quality
+from . import alpha_view as av
 from . import desk_view as dv
 from . import forecast_view as fv
 from . import implied_view as mv
@@ -37,9 +38,9 @@ NAV = (("Overview", (("summary", "Overview"),)),
        ("Macro Intelligence", (("economy", "Global macro"), ("week", "Calendar"), ("geopolitics", "Geopolitics"), ("liquidity", "Liquidity and credit"))),
        ("Market Intelligence", (("markets", "Markets"), ("breadth", "Breadth"), ("sectors", "Sectors"), ("factors", "Styles"), ("volatility", "Volatility"), ("regimes", "Regimes"), ("flows", "Flows and positions"))),
        ("Cross-Asset", (("relations", "Links between markets"), ("contagion", "Contagion"))),
-       ("Quantitative Forecasts", (("forecast", "Forecast overview"), ("implied", "Market-implied outlook"), ("explorer", "Forecast explorer"), ("modellab", "Model laboratory"), ("simulations", "Scenarios and simulations"), ("validation", "Forecast validation"))),
+       ("Quantitative Forecasts", (("forecast", "Forecast overview"), ("implied", "Market-implied outlook"), ("explorer", "Forecast explorer"), ("regression", "Forecast against actual"), ("modellab", "Model laboratory"), ("simulations", "Scenarios and simulations"), ("validation", "Forecast validation"))),
        ("Fundamental Research", (("valuation", "Valuation"), ("earnings", "Earnings"), ("companies", "Company research"))),
-       ("Strategy Laboratory", (("lab", "Strategy comparison"), ("premia", "Risk premia and coins"), ("evidence", "Signals and all tests"))),
+       ("Strategy Laboratory", (("lab", "Strategy comparison"), ("premia", "Risk premia and coins"), ("alpha", "Alpha analysis"), ("evidence", "Signals and all tests"))),
        ("Investment Opportunities", (("theses", "Investment theses"), ("catalysts", "Catalysts"), ("decision", "Decision matrix"), ("plans", "Quant trade plans"))),
        ("Portfolio Intelligence", (("allocation", "Asset allocation"), ("attribution", "Attribution"))),
        ("Risk Monitor", (("risk", "Risk engine and losses"), ("stress", "Stress tests"))),
@@ -362,6 +363,8 @@ def render(d: dict[str, Any], q: dict[str, Any], m: dict[str, Any] | None, r: di
              desk("valuation", "Valuation and market expectations", "What is already in the price", lambda: lv.valuation(L, R, charts)),
              desk("lab", "Strategy research laboratory", "Same data, same costs, same tests", lambda: lv.lab(L, charts, R)),
              ("premia", sec("premia", "Risk premia and coin rankings", "Who gets paid for carrying a risk?", prv.chapter(fx["premia"]["study"], fx["premia"]["forward"], charts)) if both and fx.get("premia") else ""),
+             ("alpha", sec("alpha", "Alpha analysis", "What is left when the market's part is removed?", av.alpha(fx["alpha"], charts)) if both and fx.get("alpha") else ""),
+             ("regression", sec("regression", "Forecast against actual", "A linear regression, tested on data it had not seen", av.regression(fx["alpha"], charts)) if both and fx.get("alpha") else ""),
              desk("changes", "Thesis change detector", "Previous thesis, new evidence, verdict", lambda: lv.changes(L, R, T)),
              desk("catalysts", "Catalyst intelligence", "Dated events and what they can move", lambda: lv.catalysts(L, R, T)),
              desk("allocation", "Asset allocation", "Strategic, risk-based and tactical mixes", lambda: lv.allocation(L, R, charts)),
@@ -373,7 +376,7 @@ def render(d: dict[str, Any], q: dict[str, Any], m: dict[str, Any] | None, r: di
              ("implied", sec("implied", "Market-implied outlook", "What option and event prices expect, next to CQTI", mv.chapter(fx)) if both and fx.get("implied") else ""),
              ("explorer", sec("explorer", "Forecast explorer", "Choose a market", fv.forecast(fx, m, T, iv.explore if intel else None)) if both else ""),
              ("validation", sec("validation", "Forecast validation", "Were past forecasts right, and how sure are we?", iv.validation(fx, charts)) if intel else ""), ("risk", risk(d, q, m, r, T, fx)),
-             ("economy", economy(m, T, (dv.macro_board(R, m, N, T, charts) if R else "") + prv.macro((fx or {}).get("macro_study"))) if m else ""), ("week", week(m, T) if m else ""), ("markets", markets(m)), ("insights", insight_grid(d, m)), ("companies", companies(r)),
+             ("economy", economy(m, T, av.guide(m["macro"]["facts"], m["close"].get("^VIX")) + (dv.macro_board(R, m, N, T, charts) if R else "") + prv.macro((fx or {}).get("macro_study"))) if m else ""), ("week", week(m, T) if m else ""), ("markets", markets(m)), ("insights", insight_grid(d, m)), ("companies", companies(r)),
              ("evidence", evidence(d, r, bool(both and R), (fx or {}).get("every"))), ("record", sec("record", "Forecast track record", "Recorded before the outcome, never changed", (dv.accuracy(R) if R else "") + brief.record(fx)) if both else ""),
              ("quality", sec("quality", "Data checks", "Computed at every build", brief.quality_table(quality.checks(m, r, d, fx))) if m else ""), ("method", sources(d, m, T))]
     have = {k: x for k, x in parts if x}

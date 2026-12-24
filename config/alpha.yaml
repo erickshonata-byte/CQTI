@@ -1,0 +1,22 @@
+# Volatility regression, price trend line and alpha analysis. Rules fixed on 2026-12-24, before the first run. Do not tune.
+version: al-1.0
+volatility:
+  assets: {SPY: S&P 500 fund, QQQ: Nasdaq 100 fund, GLD: Gold fund, USO: Oil fund, TLT: Long Treasuries, BTC-USD: Bitcoin, ETH-USD: Ethereum}
+  horizons: {week: {fund: 5, crypto: 7}, month: {fund: 21, crypto: 30}}
+  windows: [1, 5, 22]        # sessions in each average of past volatility
+  min_train: 1000            # finished outcomes before the first forecast
+  refit: 21                  # sessions between two fits
+  range: 0.80
+  ewma: 0.94
+line: {symbol: ^GSPC, name: S&P 500, window: 756, horizon: 21}
+alpha:
+  fund_benchmarks: [SPY, IEF, GLD, USO]
+  coin_benchmarks: [BTC-USD, ETH-USD]
+  coin_rules: ["Funding carry, BTC and ETH", Coin momentum, Coin carry, Coin momentum and carry]
+  fund_rules: [Oil carry]
+  recent_weeks: 156
+  assets: {QQQ: Nasdaq 100, SMH: Chip makers, IWM: Small companies, XLK: Technology, XLC: Communication, XLY: Consumer cyclical, XLP: Consumer staples, XLE: Energy, XLF: Banks and finance, XLV: Health care, XLI: Industry, XLB: Materials, XLU: Utilities, XLRE: Real estate, GLD: Gold, TLT: Long Treasuries, BTC-USD: Bitcoin, ETH-USD: Ethereum, AAPL: Apple, MSFT: Microsoft, JPM: JPMorgan, JNJ: Johnson & Johnson, XOM: Exxon Mobil}
+  sectors: [XLK, XLC, XLY, XLP, XLE, XLF, XLV, XLI, XLB, XLU, XLRE]
+  past_weeks: 52
+  next_weeks: 13
+  fdr: 0.10

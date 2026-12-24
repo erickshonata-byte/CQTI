@@ -1,10 +1,10 @@
 {
   "kind": "dashboard",
-  "created_utc": "2026-12-24T13:48:14Z",
+  "created_utc": "2026-12-24T15:04:09Z",
   "git_commit": "fdfa79e7816661fa1eb85f39fa7310e3ec5263d8",
   "git_dirty": true,
   "software": {
-    "python": "3.12.16",
+    "python": "3.12.10",
     "numpy": "2.5.5",
     "pandas": "3.1.2",
     "scipy": "1.18.1",
@@ -2344,10 +2344,112 @@
         "review_weeks": 52
       },
       "results": "research/premia/results.json"
+    },
+    "alpha": {
+      "version": "al-1.0",
+      "volatility": {
+        "assets": {
+          "SPY": "S&P 500 fund",
+          "QQQ": "Nasdaq 100 fund",
+          "GLD": "Gold fund",
+          "USO": "Oil fund",
+          "TLT": "Long Treasuries",
+          "BTC-USD": "Bitcoin",
+          "ETH-USD": "Ethereum"
+        },
+        "horizons": {
+          "week": {
+            "fund": 5,
+            "crypto": 7
+          },
+          "month": {
+            "fund": 21,
+            "crypto": 30
+          }
+        },
+        "windows": [
+          1,
+          5,
+          22
+        ],
+        "min_train": 1000,
+        "refit": 21,
+        "range": 0.8,
+        "ewma": 0.94
+      },
+      "line": {
+        "symbol": "^GSPC",
+        "name": "S&P 500",
+        "window": 756,
+        "horizon": 21
+      },
+      "alpha": {
+        "fund_benchmarks": [
+          "SPY",
+          "IEF",
+          "GLD",
+          "USO"
+        ],
+        "coin_benchmarks": [
+          "BTC-USD",
+          "ETH-USD"
+        ],
+        "coin_rules": [
+          "Funding carry, BTC and ETH",
+          "Coin momentum",
+          "Coin carry",
+          "Coin momentum and carry"
+        ],
+        "fund_rules": [
+          "Oil carry"
+        ],
+        "recent_weeks": 156,
+        "assets": {
+          "QQQ": "Nasdaq 100",
+          "SMH": "Chip makers",
+          "IWM": "Small companies",
+          "XLK": "Technology",
+          "XLC": "Communication",
+          "XLY": "Consumer cyclical",
+          "XLP": "Consumer staples",
+          "XLE": "Energy",
+          "XLF": "Banks and finance",
+          "XLV": "Health care",
+          "XLI": "Industry",
+          "XLB": "Materials",
+          "XLU": "Utilities",
+          "XLRE": "Real estate",
+          "GLD": "Gold",
+          "TLT": "Long Treasuries",
+          "BTC-USD": "Bitcoin",
+          "ETH-USD": "Ethereum",
+          "AAPL": "Apple",
+          "MSFT": "Microsoft",
+          "JPM": "JPMorgan",
+          "JNJ": "Johnson & Johnson",
+          "XOM": "Exxon Mobil"
+        },
+        "sectors": [
+          "XLK",
+          "XLC",
+          "XLY",
+          "XLP",
+          "XLE",
+          "XLF",
+          "XLV",
+          "XLI",
+          "XLB",
+          "XLU",
+          "XLRE"
+        ],
+        "past_weeks": 52,
+        "next_weeks": 13,
+        "fdr": 0.1
+      }
     }
   },
-  "official_data": "/home/runner/work/CQTI/CQTI/data/raw/official/2026-12-24T134339Z",
-  "close_hash": "0b0f2a0c0a4592e8328fa1ac5887a3bdc343152bc3da1b255a05b47155261e03",
+  "official_data": "C:\\Users\\erick\\Documents\\CQTI\\data\\raw\\official\\2026-12-24T150254Z",
+  "close_hash": "de30657e7ace6a66d9a34650967241f4f9e928dcbcf822588065e89425ff8b49",
   "last_close": {
     "SPY": "2026-12-23",
     "QQQ": "2026-12-23",
@@ -2362,46 +2464,46 @@
   "market_sha256": {
     "BTC-USD.parquet": "793b09e0ed767b86d471400098b556b3d1186f014d0de38cfbfe31678e32e92d",
     "ETH-USD.parquet": "271eecc4a21a7d96777027eba46fe9977ac66a1f4f4eb8e0d7987e7cee8787be",
-    "AAPL.parquet": "9e9ca1b063a09c40f61d366d62181b92b96e238855270d3ea6ed1f94c6ed8bb4",
-    "JNJ.parquet": "b3c9d4aa177571fcad6e932bb2903e88821b39d86dce219422efd5a357a45e05",
-    "JPM.parquet": "68b7815185a7da344e2704d6f5db3e9a187b2999cb531c0524e83adcc0c005a9",
-    "MSFT.parquet": "71f17d32c68efc5f6f237b0518655167bba0d795f6a955a1d7ec5cfaa8dd562b",
-    "XOM.parquet": "fe654ec41a054981fb9c69d86227a039acfefacbd1a48b3a5fb56c999280bd4a",
-    "DIA.parquet": "cbbad5efa0d67110658dd4d94d47d10af147e58c004b3c435232cd07d5ce0f31",
+    "AAPL.parquet": "a7248a68ba1d59c95cc56282316b801719cc0cbd6158384f8190fcf240dd1ccf",
+    "JNJ.parquet": "835185d62425b95596ba7771e7108b3c5c5faeec6aa476d921ca54d9a4be67c4",
+    "JPM.parquet": "045741fe60e4cc5e9de64bb2a8c7d73f7fca7734ebe043f4266cf7c3c311352c",
+    "MSFT.parquet": "d305bf4ca51cdf3c016e894ce7e3d530027aff0c92edeaa14e221621129af12f",
+    "XOM.parquet": "ec01c6ee5573da731166c1f5a49372b2721524a36cb2c80c88c058749c71031b",
+    "DIA.parquet": "da5946d0226a9e1cd6ff8cf56ec288a9016b5f61f7010bae35e117edaea8d907",
     "GLD.parquet": "9f78ba618c0b0ee7b066ce720726b1cdb5e35c322070d1cf4fbaa6571871ba4a",
-    "HYG.parquet": "78fd43dd17d0dd4960d723ab0e29a4dfe06df9e37c96089b5208d6fd9f74bf09",
-    "IEF.parquet": "be03c20b426e1c533c1289163a5ec2155291ac13df6d30bdc7361d03783ad656",
-    "IWM.parquet": "79aa226702be4857db5ca9d32f02cacaa682e75eab712fda119f5089b06dfaf2",
-    "LQD.parquet": "32f06a514cb1c9e3a6c16f1e586a9e4a1a18626863186bca617ff9e6d41333a1",
-    "QQQ.parquet": "b1fd0c7b8387c6540f406987462b2c0d4b9db95257471367ec0c7af5b376472b",
-    "RSP.parquet": "b8ca4ddc1fcb2bbd80fe7c257be8fd89c947e90d61fa9011dd3ee1fe2c3a5a14",
-    "SMH.parquet": "a0392a7533ddb3a60d4780b4be9c191b8e37369f67e39bd2b28ac97b3cc8e02a",
-    "SPY.parquet": "ded00ac2ce7c6ec99fa39cab33034c564e718b5183f7cbfde0c5fbb1af8ea3f7",
-    "TIP.parquet": "3d54bca2d224649e9817ceee620e3b23752d3a3660f5c1d7c46bfc6b6e09b6a4",
-    "TLT.parquet": "23d35c5a90eb6245943595e552f415db98966a8619f8e2a0a610a54588abbe5a",
+    "HYG.parquet": "8c7809ed5832969bdc55f63beff526cfd13b62fb96d025a34bcc5fed2e3fd6eb",
+    "IEF.parquet": "709f82938fe29f49484efb7b55bff76f915cf0fa54a62d9acbd0ad5b9ff615d3",
+    "IWM.parquet": "69fc76309086879d4254ba65e6563b1fb55f8ff4aadb9ac5f3cc0b691555a39e",
+    "LQD.parquet": "cb3f75997c27751cfa57a3028210d9c0d6eebe54a28240631e9ab1c0e7a1a376",
+    "QQQ.parquet": "eda86df451efb1166e1282c159d781217a9b25f50ef97cffe70f9e486e18d306",
+    "RSP.parquet": "888033b20e64065ba881a7ce4983e55ac06059c6f4f628c73f3388d912459684",
+    "SMH.parquet": "8e9265eb215fadfda7c25b5ea26b96b12358434f0c2a6fefdd2dffa69b133640",
+    "SPY.parquet": "84128c33ff668dd519d8a1ce2ae70bc512caebdd4c6ec4bc9cac74355aa36e38",
+    "TIP.parquet": "3f4d128d73557506adb0756b72e99a4a92b4a6883c47feb820ad2d088f499d7d",
+    "TLT.parquet": "586a873e235b6615286f44ff6b11e703f24394d4c3161f4784536627e24bd2b0",
     "USO.parquet": "59d0eedd91279167145e3b6049c0bd36dd55f097a7989c1563cf69f2364623dd",
-    "UUP.parquet": "b9c894e79583fda0a1f9f121fce61a1c6df71499318b96c612951bfe836736a3",
-    "XLB.parquet": "36b7604dac52a71093fc21d3bd4813ecdb5a5ec91d4230c35a30c8a794e5968f",
-    "XLC.parquet": "b93d4a5f00cd679cc0ff413de8334825a340ce7bd10353eb35aeba3b95f46fa1",
-    "XLE.parquet": "5d7858489c23a30bdc7fa8b87766df6e72daaf48aa636afe9e85c667b96f1785",
-    "XLF.parquet": "12d497de4ae5786dfc0e08aeafed24bf3e14c98bfee20b0111afa11b22cc0291",
-    "XLI.parquet": "0225aa01f0506a168e53d9ccb78190e308f118f0f6f967c47b6aa880b2305a94",
-    "XLK.parquet": "853ff255a10677b33ea80ab05a6d12554b8aba2dd2ff4250d25284157ed04a3b",
-    "XLP.parquet": "4e84f08749fbf2a3d281a7f760e6f40ec6eb680c304a546e3338a5f06570b985",
-    "XLRE.parquet": "1b640f3b86346dba95a024319fac34558454104d65bb346f5f772b095da58470",
-    "XLU.parquet": "91e363c4fbc49ab616ace8b92dd3506214cf58df874d040867aeecbe81ab0a4c",
-    "XLV.parquet": "2856ff6396b6ddf9ffa1f5709f187d7f627ee7879d7840b5bc8057cc9b22fb22",
-    "XLY.parquet": "87167a6f87915b2e7181c11b437d0c0d947452ccc65ae1a1e21cd83fd57ef595",
+    "UUP.parquet": "8ed96b0b90d5c758abb35e4280858c18ae1155dc76a84f81b852f25d29389573",
+    "XLB.parquet": "cfc125311c93f2a261fde95feb2a6d714bbb58e636dc06f71fe8d3c0cc0eefc8",
+    "XLC.parquet": "dc90750ab5d09ce984746c9b14a11ae7db1775e2ff5d56dbfa07050202b35791",
+    "XLE.parquet": "b9a0c73e0c52db57cfbe2098d90c189f9941bfa6850df226cb33ddceea9f94c5",
+    "XLF.parquet": "8569d7bc3c48955fcfae2d738adb3602616a8bb08b3cee3213ee587ab58f451c",
+    "XLI.parquet": "ed9e8607a4e9c3b99b0c3e17fc2c68673327b16e047da5efb836e88792ff897d",
+    "XLK.parquet": "736040943c4514525aef7869fdde695fabce008a9245ef7c5d2d9d57caa9ddff",
+    "XLP.parquet": "a81f273ba25869d6ee5f62cdbd758740845564a10af637bb886ed4f0ff928b8c",
+    "XLRE.parquet": "291042be2e80630a3541d9bac5d0aa337073e2f73a4b68939d916f0c93dbaa05",
+    "XLU.parquet": "3f6b216f5231db9c3d155f6163703e602b6e0b23d5c35581946b4067d0a93147",
+    "XLV.parquet": "7a406d746ea16aaf615f8c1f3fcc696f61eb47f2ad7bba0060f49e22eba9da0b",
+    "XLY.parquet": "7585d604d131dcd1e3c34d740aedd575a656d616d44a39784a14d6b09a5e5e0e",
     "CL_F.parquet": "0fc25ae5a52134ec521d1b6ab6713e967ddad13dfd6b96b9f321a1694ff27150",
     "GC_F.parquet": "b90fdd18467e9a4ded48f411a54c70e3ec9956bc78f232aeba85eb6f55fa2785",
     "JPY_X.parquet": "83731bd4e1ea0d8226b7c96816a2930f8c2394a68aeba3e4e53121555ed46e9f",
-    "DX-Y.NYB.parquet": "46f11ee7b4ee0def528230597706526ad62975a3a7dd6f1a22b7f17f15c04df9",
     "_DJI.parquet": "aad6a47123f429d90924eefd5b70e0ac0a9701f9b50471f5cc1ac2218458be84",
     "_GSPC.parquet": "e5adfd103f11ecfee253a0d3d0647ac6280afe9133efd2ced0d7e66664154889",
     "_IRX.parquet": "5a7271b478bf1d67ba70105beaece6cf3f363e1c85ed0825c6548fa6edb57926",
     "_NDX.parquet": "30a23d9de0d8f049c5bd2088c2e1efe632b647d3e0d22ab95dbc45c6243db9b4",
     "_RUT.parquet": "5db1acc6229d570b08fac52110fb023169d9c6f6efd0f9e093eb3e270d3c67f4",
     "_TNX.parquet": "114d2c47f6851ca1da2d062dcd7edc0d948336240aca6870482dd212bb01809f",
-    "_VIX.parquet": "8b6dd6637cc90ef3cf012967e616a925deeb5de7eafb6e462a6ad97a0bf9bc56"
+    "_VIX.parquet": "8b6dd6637cc90ef3cf012967e616a925deeb5de7eafb6e462a6ad97a0bf9bc56",
+    "DX-Y.NYB.parquet": "46f11ee7b4ee0def528230597706526ad62975a3a7dd6f1a22b7f17f15c04df9"
   }
 }

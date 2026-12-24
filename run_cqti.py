@@ -342,7 +342,7 @@ def cmd_dashboard(args: argparse.Namespace, cfg: dict) -> int:
     from cqti.data.pipeline import ingest
     from cqti.data.providers import get_provider
     from cqti.data.storage import Storage, wide_prices
-    from cqti.intelligence import dashboard, desk_build, desk_data, forecast_intel, forecasts, implied, lab_build, official, premia_live, quant_insights, report, scenarios, takeaways, trade_plan
+    from cqti.intelligence import alpha_build, dashboard, desk_build, desk_data, forecast_intel, forecasts, implied, lab_build, official, premia_live, quant_insights, report, scenarios, takeaways, trade_plan
     from models.forecasting import cost_per_side
     from cqti.intelligence import market_report as mk
     from cqti.manifest import build_manifest, sha256_file, write_json
@@ -422,6 +422,7 @@ def cmd_dashboard(args: argparse.Namespace, cfg: dict) -> int:
         R["lab"] = lab_build.build(f, raw, data, m, d, fx, R, px, lcfg, rcfg, cfg["costs"], root)
     R["notes"] = desk_build.notes(day, m, R)
     pcfg = yaml.safe_load((REPO_ROOT / "config" / "premia.yaml").read_text(encoding="utf-8"))
+    acfg = yaml.safe_load((REPO_ROOT / "config" / "alpha.yaml").read_text(encoding="utf-8"))
     cal, capital = dashboard.calendar_days(now), cfg["backtest"]["initial_capital"]
     fx["costs_now"] = {}
     for v in V:
@@ -440,20 +441,21 @@ def cmd_dashboard(args: argparse.Namespace, cfg: dict) -> int:
     fx["premia"] = {"study": study, "forward": {"rows": premia_live.outcomes(scenarios.read_ledger(ledger), pcfg, closes, bps), "weeks": pcfg["live"]["review_weeks"], "errors": missed}}
     mp = REPO_ROOT / "research" / "macro_predictors" / "results.json"
     fx["macro_study"] = json.loads(mp.read_text(encoding="utf-8")) if mp.exists() else None
+    fx["alpha"] = alpha_build.build(drop_incomplete_bars(have), (R.get("lab") or {}).get("lab"), study, acfg)
     fx["every"] = premia_live.every_test(d, fx, R, study, pcfg["pass"]["fdr"], fx["macro_study"])
     fx["takeaways"], fx["plans"] = takeaways.build(fx, d, m, now), trade_plan.plans(fx)
     if px is not None:
         lab_build.monitor(m, d, R, data, raw, px, now, write=not args.no_record)
-    for k, v in R["errors"].items():
+    for k, v in (R["errors"] | fx["alpha"]["errors"]).items():
         print(f"missing: {k}: {v}")
     (out / "index.html").write_text(dashboard.render(d, q, m, view, now, fx, R), encoding="utf-8")
     dashboard.start_page(out.parent, REPO_ROOT)
     write_json(out / "data.json", {"market": mk.snapshot(m), "signals": dashboard.clean(
         {k: d[k] for k in ("findings", "tests", "pooled", "corr")} | {"assets": [
             {k: x for k, x in v.items() if k != "_series"} for v in d["assets"]]}), "forecasts": dashboard.clean({k: fx[k] for k in (
-                "views", "study", "conclusion", "live", "drivers", "intel", "implied", "takeaways", "plans", "premia", "every")}), "research": dashboard.clean(desk_build.snapshot(R))})
+                "views", "study", "conclusion", "live", "drivers", "intel", "implied", "takeaways", "plans", "premia", "every")} | {"alpha": alpha_build.snapshot(fx["alpha"])}), "research": dashboard.clean(desk_build.snapshot(R))})
     write_json(out / "manifest.json", build_manifest(
-        "dashboard", config={"cqti": cfg, "insights": q, "market_report": mr, "forecasting": fcfg, "forecast_validation": vcfg, "research_desk": rcfg, "research_lab": lcfg, "implied": icfg, "premia": pcfg}, official_data=str(f.dir), close_hash=close_hash,
+        "dashboard", config={"cqti": cfg, "insights": q, "market_report": mr, "forecasting": fcfg, "forecast_validation": vcfg, "research_desk": rcfg, "research_lab": lcfg, "implied": icfg, "premia": pcfg, "alpha": acfg}, official_data=str(f.dir), close_hash=close_hash,
         last_close={v["symbol"]: v["date"] for v in d["assets"]},
         market_sha256={p.name: sha256_file(p) for p in sorted((root / "market").rglob("*.parquet"))}))
     if args.record_trials:

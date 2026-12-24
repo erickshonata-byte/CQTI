@@ -111,6 +111,9 @@ a time. The menu on the left has 12 parts, and tabs under each title lead to its
   dead coins included. The page reads the stored study, `research/premia/results.json`. To repeat the study: `python run_cqti.py premia`
   (about 40 minutes the first time, mostly downloads; stored files are reused with `--end <the same date>`). The rules are fixed in `config/premia.yaml`. Do not tune them.
   Once a week a normal run writes down what each rule would hold in `research/premia/ledger.jsonl`. Do not edit it. No verdict before 52 weeks.
+- **Forecast against actual** (Quantitative Forecasts): a linear regression that forecasts how far prices move, with its accuracy. It does not forecast direction.
+- **Alpha analysis** (Strategy Laboratory): what each strategy earned beyond its market exposure.
+- **The important data, in plain words** (Economy): the latest value of nine key numbers and why each matters.
 - **All tests together** (Signals and all tests): one correction for every main test on the page.
 - **Do macro indicators predict US stocks?** (Economy): a stored study. Repeat it with `python research/macro_predictors/study.py`; delete `data/raw/macro_predictors/` first for new data.
 - Each trade plan also shows what the trade would cost now, for its size and for a thin market (weekend, holiday, early close).

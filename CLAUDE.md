@@ -424,7 +424,7 @@ Invocation: ask in natural language ("use the risk-manager agent to review …")
 As of 2026-12-24 (detail and run instructions: `docs/PROJECT_STATUS.md`):
 - **Guidance:** this charter; 20 skills in `.claude/skills/`; 6 research agents in
   `.claude/agents/` (§15). Skill snippets are reference guidance and have not been executed.
-- **Built and unit-tested (421 tests, stdlib `unittest`; pytest is not installed):**
+- **Built and unit-tested (435 tests, stdlib `unittest`; pytest is not installed):**
   - data layer (`python/cqti/data/`)
   - research engine and R bridge (`python/cqti/research/`)
   - 7 strategies (`strategies/`, status IMPLEMENTED)
@@ -440,6 +440,7 @@ As of 2026-12-24 (detail and run instructions: `docs/PROJECT_STATUS.md`):
     - market-implied outlook: `config/implied.yaml` (im-1.0, do not tune), `implied.py`, `implied_view.py`. Bitcoin and Ethereum option chances from Deribit, and Fed and CPI odds from Kalshi, next to CQTI's own forecasts. Public data, no keys; never fed into a model. Since im-1.1 it also records option open interest per expiry, max pain and the largest put and call strikes, for a pre-registered pin and sweep test. First snapshot 2026-12-23 (PROTOTYPE, `research/implied/README.md`). `research/implied/ledger.jsonl` and `outcomes.jsonl` are append-only; never edit them
     - risk premia and coin rankings: `config/premia.yaml` (pr-1.0, do not tune), `models/premia.py`, `premia_data.py`, `premia_study.py`, `premia_live.py`, `premia_view.py`. `python run_cqti.py premia` tests funding carry, volatility premia, oil carry and rankings of the 40 most traded coins, dead coins included. First run 2026-12-24: 0 of 7 supported (PROTOTYPE, `research/premia/RESULTS.md`). `research/premia/ledger.jsonl` is the weekly forward record, append-only; never edit it, no verdict before 52 weeks
     - macro indicators against US stocks: `research/macro_predictors/` (mp-1.0). First run 2026-12-24: 0 of 96 tests supported (PROTOTYPE)
+    - forecast against actual and alpha analysis: `config/alpha.yaml` (al-1.0, do not tune), `models/alpha.py`, `alpha_build.py`, `alpha_view.py`. A regression forecasts volatility (12 of 14 tests passed; a risk tool, not an edge). Alpha found in 3 of 13 rules on 2026-12-24, none of which passed its own main test (PROTOTYPE, `research/alpha/RESULTS.md`)
     - `premia_live.every_test` corrects all main tests on the page together
     - conclusion and plans: `takeaways.py` writes the overview's conclusion and key takeaways from computed results with fixed wording; `trade_plan.py` and `plan_view.py` show, per market, the six gates of `forecasts.decide` (data, tested model, double costs, stop and target payoff, risk limits, risk engine), conditional levels, size and what would change the call. They add no decision rule; research and paper simulation only
     - look: 12-part menu, `overview.py` (overview and asset pages), `assets/` (tokens, components, shell; core, views, live, app). Live prices (`live.js`, TradingView and Binance public stream) are display only: never store them or feed them to a model. Colours are only in `tokens.css`

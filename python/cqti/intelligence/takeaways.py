@@ -44,13 +44,34 @@ def premia(fx: Row) -> Row | None:
     return {"tag": "Risk premia", "tone": "info", "text": text, "link": "premia"}
 
 
+def regression(fx: Row) -> Row | None:
+    rows = ((fx.get("alpha") or {}).get("vol") or {}).get("rows") or []
+    if not rows:
+        return None
+    r = next((x for x in rows if x["symbol"] == "SPY" and x["horizon"] == "week"), rows[0])
+    return {"tag": "Volatility", "tone": "info", "link": "regression",
+            "text": f"Movement can be forecast, direction cannot: a regression explains {pc(r['r2'])} of changes in next-week volatility of the {r['name']} on unseen data. A normal move over the next week is \u00b1{100 * r['move']:.1f}%."}
+
+
+def alpha(fx: Row) -> Row | None:
+    D = (fx.get("alpha") or {}).get("alpha")
+    if not D or not D["rows"]:
+        return None
+    got = [r for r in D["rows"] if r["found"]]
+    both = [r for r in got if r["grade"] == "Supported"]
+    return {"tag": "Alpha", "tone": "info", "link": "alpha",
+            "text": f"{len(got)} of {len(D['rows'])} strategies earned more than their market exposure explains{': ' + '; '.join(r['name'] for r in got) if got else ''}. "
+                    f"{len(both) if both else 'None'} also passed the main test, so {'the risk review comes next' if both else 'this is no reason to trade'}."}
+
+
 def together(fx: Row) -> Row | None:
     """One correction for every main test on the page."""
     E = fx.get("every")
     if not E or not E["n"]:
         return None
+    n = len({k.split(": ", 1)[-1] for k in E["keep"]})       # one strategy can appear in two groups
     return {"tag": "All tests", "tone": "good" if E["keep"] else "wait", "link": "evidence",
-            "text": f"{E['n']} tests taken together: {E['low']} look good alone, about {E['luck']:.0f} would by luck, and {len(E['keep']) or 'none'} survive{'s' if len(E['keep']) == 1 else ''} one correction for all. That step alone is not a pass."}
+            "text": f"{E['n']} tests taken together: {E['low']} look good alone, about {E['luck']:.0f} would by luck, and {n or 'none'} {'strategy survives' if n == 1 else 'survive'} one correction for all. That step alone is not a pass."}
 
 
 def ranges(fx: Row) -> Row | None:
@@ -146,7 +167,7 @@ def risk(fx: Row) -> Row:
 
 def build(fx: Row, d: Row | None, m: Row | None, now: pd.Timestamp) -> Row:
     """{"conclusion": one sentence, "items": [{"tag", "tone", "text", "link"}]}."""
-    items = [evidence(fx, d), premia(fx), together(fx), ranges(fx), regimes(fx), *implied(fx), events(m, now), backdrop(m), risk(fx)]
+    items = [evidence(fx, d), premia(fx), alpha(fx), together(fx), regression(fx), ranges(fx), regimes(fx), *implied(fx), events(m, now), backdrop(m), risk(fx)]
     items = [x for x in items if x]
     C = fx["conclusion"]
     act = {k: C["calls"][k] for k in ("BUY", "SELL") if C["calls"][k]}
