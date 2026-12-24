@@ -88,6 +88,9 @@ python run_cqti.py dashboard
 This updates prices and official data and builds `reports/dashboard/<date>/index.html`. Open it in a browser. It shows one chapter at
 a time. The menu on the left has 12 parts, and tabs under each title lead to its chapters. Printing prints the open chapter; Settings can print them all.
 
+To see the same saved results in another look (a range board and a workbench), run `python run_cqti.py preview` and open
+`reports/preview/index.html`. It changes nothing in the dashboard. Run it again after a new dashboard.
+
 - WAIT: open nothing. HOLD: keep what you already own. NO TRADE: too little data, or the risk engine blocks it. No word on the page is an approved order.
 - The website https://erickshonata-byte.github.io/CQTI/ opens the newest dashboard that you pushed. Each build updates `index.html` in the project folder for it.
 - Click a market in the top strip to open its own page. Press `/` or Ctrl+K to search. Settings holds light and dark, and how tight the tables are.

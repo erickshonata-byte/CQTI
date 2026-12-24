@@ -53,6 +53,7 @@ desktop.ini
 reports/20*_*/
 reports/logs/
 reports/paper/
+reports/preview/
 reports/strategy_comparison/
 !reports/dashboard/
 !reports/dashboard/**

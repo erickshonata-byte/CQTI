@@ -424,7 +424,7 @@ Invocation: ask in natural language ("use the risk-manager agent to review …")
 As of 2026-12-24 (detail and run instructions: `docs/PROJECT_STATUS.md`):
 - **Guidance:** this charter; 20 skills in `.claude/skills/`; 6 research agents in
   `.claude/agents/` (§15). Skill snippets are reference guidance and have not been executed.
-- **Built and unit-tested (435 tests, stdlib `unittest`; pytest is not installed):**
+- **Built and unit-tested (444 tests, stdlib `unittest`; pytest is not installed):**
   - data layer (`python/cqti/data/`)
   - research engine and R bridge (`python/cqti/research/`)
   - 7 strategies (`strategies/`, status IMPLEMENTED)
@@ -444,11 +444,12 @@ As of 2026-12-24 (detail and run instructions: `docs/PROJECT_STATUS.md`):
     - `premia_live.every_test` corrects all main tests on the page together
     - conclusion and plans: `takeaways.py` writes the overview's conclusion and key takeaways from computed results with fixed wording; `trade_plan.py` and `plan_view.py` show, per market, the six gates of `forecasts.decide` (data, tested model, double costs, stop and target payoff, risk limits, risk engine), conditional levels, size and what would change the call. They add no decision rule; research and paper simulation only
     - look: 12-part menu, `overview.py` (overview and asset pages), `assets/` (tokens, components, shell; core, views, live, app). Live prices (`live.js`, TradingView and Binance public stream) are display only: never store them or feed them to a model. Colours are only in `tokens.css`
+    - optional preview of another look: `python run_cqti.py preview` (`preview.py`, `assets/preview.css`, `assets/preview.js`) writes `reports/preview/index.html` (git-ignored): a range board and a workbench, chosen by the owner on 2026-12-24. It only reads the newest `data.json`; the dashboard stays the default and the daily build does not make the preview
   - backtester with validation, attribution and reporting (`backtesting/`)
   - portfolio construction, constraints and multi-strategy backtest (`portfolio/`)
   - risk engine with veto (`risk/`)
   - simulated-only `execution/`, including an append-only paper-account ledger
-  - CLI `run_cqti.py` (`ingest`, `status`, `strategies`, `backtest`, `diagnose`, `compare`, `portfolio`, `fundamentals`, `premia`, `dashboard`, `paper`; paper is simulation only)
+  - CLI `run_cqti.py` (`ingest`, `status`, `strategies`, `backtest`, `diagnose`, `compare`, `portfolio`, `fundamentals`, `premia`, `dashboard`, `preview`, `paper`; paper is simulation only)
 - **Data:** yfinance daily bars, 2010-01-01 onwards, for the 23 symbols in `config/cqti.yaml`.
   They are stored locally in `data/`, which is git-ignored.
   - The data are research-grade and survivorship-biased.

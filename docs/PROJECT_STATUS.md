@@ -248,7 +248,7 @@ Documentation: [ARCHITECTURE](ARCHITECTURE.md), [SETUP](SETUP.md), [OPERATIONS](
 
 ```powershell
 .venv\Scripts\Activate.ps1
-python -m unittest discover -s tests -t .          # 435 tests
+python -m unittest discover -s tests -t .          # 444 tests
 python run_cqti.py ingest                          # or: ingest --symbols SPY QQQ --start 2015-01-01
 python run_cqti.py status
 python run_cqti.py strategies
@@ -256,6 +256,7 @@ python run_cqti.py backtest --strategy ts_momentum # add --no-walk-forward for a
 python run_cqti.py portfolio                       # multi-strategy portfolio report
 python run_cqti.py fundamentals --ingest           # company statements, valuation, screening
 python run_cqti.py dashboard                       # the one page: reports/dashboard/<date>/index.html
+python run_cqti.py preview                         # optional other look of the saved page: reports/preview/index.html
 python run_cqti.py paper --strategy ts_momentum --since 2026-12-07   # first run; then daily without --since
 ```
 

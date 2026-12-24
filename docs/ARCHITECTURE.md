@@ -52,7 +52,8 @@ execution/   simulated fills only (paper mode reuses the backtest engine)
 | `portfolio/` | Sizing, mean-variance / min-variance / risk parity, strategy allocation, constraints, benchmark-relative measures, multi-strategy targets | `optimization.*`, `constraints.*`, `backtest.combined_targets`, `sizing.*` |
 | `risk/` | Frozen limits (owner file only), measures, stress, veto engine | `engine.RiskEngine`, `limits.load_limits` |
 | `execution/` | Simulated fills and the append-only paper ledger; `LIVE_TRADING_ENABLED = False` | `simulator.simulate_fills`, `paper.PaperAccount` |
-| `run_cqti.py` | CLI: `ingest`, `status`, `strategies`, `backtest`, `diagnose`, `compare`, `portfolio`, `fundamentals`, `premia`, `dashboard`, `paper` | — |
+| `intelligence/preview.py`, `assets/preview.css`, `preview.js` | Optional other look of the newest saved dashboard (range board and workbench). Reads its `data.json`, computes no forecast or decision, and leaves the dashboard as it is | `preview.payload`, `preview.render` |
+| `run_cqti.py` | CLI: `ingest`, `status`, `strategies`, `backtest`, `diagnose`, `compare`, `portfolio`, `fundamentals`, `premia`, `dashboard`, `preview`, `paper` | — |
 | `R/`, `stata/` | Cross-language checks invoked by the bridges | `ols_crosscheck.R/.do` |
 | `.claude/agents`, `.claude/skills` | Research agents (§15) and knowledge skills | — |
 

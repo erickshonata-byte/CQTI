@@ -479,6 +479,21 @@ def cmd_dashboard(args: argparse.Namespace, cfg: dict) -> int:
     return 0
 
 
+def cmd_preview(args: argparse.Namespace, cfg: dict) -> int:
+    """Optional other look (range board and workbench) of the newest saved dashboard. Computes and records nothing."""
+    import json
+    from cqti.intelligence import preview
+    reports = resolve_path(cfg["paths"]["reports"])
+    day = preview.newest(reports / "dashboard")
+    if day is None:
+        raise SystemExit("no saved dashboard yet: run `python run_cqti.py dashboard` first")
+    out = reports / "preview" / "index.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(preview.render(json.loads((day / "data.json").read_text(encoding="utf-8")), day.name), encoding="utf-8")
+    print(f"preview: {out}")
+    return 0
+
+
 def cmd_premia(args: argparse.Namespace, cfg: dict) -> int:
     """The pre-registered tests of risk premia and coin rankings. Downloads about 800 coins once, then uses the stored files."""
     import pandas as pd
@@ -868,6 +883,7 @@ def build_parser() -> argparse.ArgumentParser:
     da.add_argument("--record-trials", action="store_true", help="add the signal tests to the trial register")
     da.add_argument("--pdf", action="store_true", help="also write the weekly market pages as a PDF")
     da.set_defaults(func=cmd_dashboard)
+    sub.add_parser("preview", help="optional other look of the newest saved dashboard: range board and workbench").set_defaults(func=cmd_preview)
     pr = sub.add_parser("premia", help="tests of risk premia and coin rankings (about 20 minutes the first time)")
     pr.add_argument("--end", help="first UTC day left out, YYYY-MM-DD (default: today)")
     pr.add_argument("--record-trials", action="store_true", help="add every setting to the trial register")
