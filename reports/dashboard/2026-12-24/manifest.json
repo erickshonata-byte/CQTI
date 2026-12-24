@@ -1,10 +1,10 @@
 {
   "kind": "dashboard",
-  "created_utc": "2026-12-24T02:21:15Z",
-  "git_commit": "249e7fba8675743c4aa985b322adcb77d112d9c9",
+  "created_utc": "2026-12-24T12:18:52Z",
+  "git_commit": "4258b5db383dbf963640a7efe2a43d436ed09aeb",
   "git_dirty": true,
   "software": {
-    "python": "3.12.16",
+    "python": "3.12.10",
     "numpy": "2.5.5",
     "pandas": "3.1.2",
     "scipy": "1.18.1",
@@ -2182,7 +2182,7 @@
       }
     },
     "implied": {
-      "version": "im-1.0",
+      "version": "im-1.1",
       "deribit": {
         "base": "https://www.deribit.com/api/v2/public/",
         "assets": {
@@ -2198,7 +2198,12 @@
         "tolerance": 0.5,
         "min_days": 0.5,
         "min_strikes": 6,
-        "expiry_hour_utc": 8
+        "expiry_hour_utc": 8,
+        "positioning": {
+          "expiries": 5,
+          "min_share": 0.05,
+          "top": 3
+        }
       },
       "kalshi": {
         "base": "https://api.elections.kalshi.com/trade-api/v2/",
@@ -2213,64 +2218,190 @@
       "ledger": "research/implied/ledger.jsonl",
       "outcomes": "research/implied/outcomes.jsonl",
       "min_scored": 20
+    },
+    "premia": {
+      "version": "pr-1.0",
+      "capital": 1000000,
+      "execution_lag": 2,
+      "bootstrap": {
+        "n": 2000,
+        "seed": 20261224
+      },
+      "pass": {
+        "sharpe_low": 0.0,
+        "min_dsr": 0.95,
+        "both_halves": true,
+        "neighbours": 1.0,
+        "fdr": 0.1
+      },
+      "costs": {
+        "impact_k": 0.1,
+        "perp_bps": 12.0,
+        "major_perp_bps": 7.0,
+        "delist_loss": 0.2,
+        "thin_day": {
+          "spread": 2.0,
+          "volume": 0.5
+        }
+      },
+      "funding_carry": {
+        "coins": [
+          "BTCUSDT",
+          "ETHUSDT"
+        ],
+        "start": "2020-01-01",
+        "notional": 0.6667,
+        "grid": [
+          0,
+          7,
+          14,
+          30
+        ],
+        "block": 30
+      },
+      "vol_premium_stocks": {
+        "start": "2010-01-01",
+        "days": 21,
+        "cost_points": 1.0,
+        "grid": [
+          0,
+          5,
+          10,
+          15
+        ],
+        "block": 3
+      },
+      "vol_premium_crypto": {
+        "days": 30,
+        "cost_points": 2.0,
+        "grid": [
+          0,
+          7,
+          14,
+          21
+        ],
+        "block": 3,
+        "min_periods": 36
+      },
+      "oil_carry": {
+        "fund": "USO",
+        "front": "CL=F",
+        "grid": [
+          63,
+          21,
+          126,
+          252
+        ],
+        "block": 21
+      },
+      "coins": {
+        "start": "2020-07-01",
+        "universe": 40,
+        "min_history": 90,
+        "min_names": 30,
+        "volume_days": 30,
+        "side": 8,
+        "rebalance": 6,
+        "momentum": [
+          28,
+          14,
+          21,
+          56
+        ],
+        "carry": [
+          7,
+          3,
+          14,
+          28
+        ],
+        "block": 28,
+        "exclude": [
+          "USDC",
+          "BUSD",
+          "FDUSD",
+          "TUSD",
+          "USDP",
+          "DAI",
+          "UST",
+          "USTC",
+          "USDE",
+          "USD1",
+          "EUR",
+          "GBP",
+          "AEUR",
+          "PAXG",
+          "XAUT",
+          "DEFI",
+          "BTCDOM",
+          "FOOTBALL",
+          "BLUEBIRD",
+          "ALL"
+        ]
+      },
+      "live": {
+        "ledger": "research/premia/ledger.jsonl",
+        "every_days": 7,
+        "review_weeks": 52
+      },
+      "results": "research/premia/results.json"
     }
   },
-  "official_data": "/home/runner/work/CQTI/CQTI/data/raw/official/2026-12-24T021808Z",
-  "close_hash": "6e33b49d1a5dc32a0ac134fcd2cab82fbd1f8738736faf874a28499588ffead0",
+  "official_data": "C:\\Users\\erick\\Documents\\CQTI\\data\\raw\\official\\2026-12-24T121745Z",
+  "close_hash": "de30657e7ace6a66d9a34650967241f4f9e928dcbcf822588065e89425ff8b49",
   "last_close": {
-    "SPY": "2026-12-22",
-    "QQQ": "2026-12-22",
-    "SMH": "2026-12-22",
-    "XLE": "2026-12-22",
-    "IEF": "2026-12-22",
-    "GLD": "2026-12-22",
-    "UUP": "2026-12-22",
+    "SPY": "2026-12-23",
+    "QQQ": "2026-12-23",
+    "SMH": "2026-12-23",
+    "XLE": "2026-12-23",
+    "IEF": "2026-12-23",
+    "GLD": "2026-12-23",
+    "UUP": "2026-12-23",
     "BTC-USD": "2026-12-23",
     "ETH-USD": "2026-12-23"
   },
   "market_sha256": {
-    "BTC-USD.parquet": "9993d725601b8ad3398ea2d380960b8b64b8507efdafa4212318d5fa1892233b",
-    "ETH-USD.parquet": "f398e736f0d321ceee0e770247629b329dae790cab87824a6cd06f3e36071ba0",
-    "AAPL.parquet": "6cbba2e60c8aa21ad4ac098b9e854543343622764258904e75bf7327d85c0e57",
-    "JNJ.parquet": "200a69de033d8b132342bf6ea30a7107c26c69a2d2e790421253176a3ce64cda",
-    "JPM.parquet": "8de6f5d213495dfcb90c634b7a3eba06c8b85f1e28797ce768263e8b844f74ee",
-    "MSFT.parquet": "3395ee028c7fd44422502e6a4edba9db0d3d26f10b6de70b05201cf96ae94e85",
-    "XOM.parquet": "49657fa2c8b74e0c402d326e3910672e841e799abd971d7ae417d1fce1bcc429",
-    "DIA.parquet": "04171588a41f5af71f01604799a7ef136951a5ecf88ed8dc2469d9079c49a2c6",
-    "GLD.parquet": "27a9a0dd621dd45fa30b48dfc729c8f349bea1caeac0a3da4fb846a94a806134",
-    "HYG.parquet": "0dd9f04dbcd530df9ed91a19727eb777d7d735eab1b03070849f9afeb0996203",
-    "IEF.parquet": "b7b70672391484eff38318a47bcda47f47447d0a912000474e23d35b65d9d199",
-    "IWM.parquet": "76f0430fdb49b66443e260ced5a83c09220277a2e05cc140d37415cd439ae8b3",
-    "LQD.parquet": "26c8807f1cc4f25c2cbcb8ab8d71ab266dcc88611534b2b8bc77c401d6fc039d",
-    "QQQ.parquet": "7cceb487b359cabd64b8fa94b5128b41f07ddf83fd67709a59bf52755b01569f",
-    "RSP.parquet": "8ee1b0297b5ed6c1736615c42cbebc6506b10f7fa83dbf250ab9db693c6a50e2",
-    "SMH.parquet": "a78d8df8b75d8bc1dc498fb3b6915bdc0f50e2fdcbe69a142609022206904701",
-    "SPY.parquet": "1c55f02560627fa634dda9464cbbde70134b2e360ea073c8837f24de50170001",
-    "TIP.parquet": "a4faa9b4ef47bded97f8b5b417fdd77081401cf35ac46756603012110a9f38da",
-    "TLT.parquet": "34fc5da4cfb925de25ac725364696d90ba05b744a25dfcddbce5c62d3aff9e7a",
-    "USO.parquet": "9a94908d67737a37a2f1505035d359359fd0c47bd4f458f7138eaa13ab2c069f",
-    "UUP.parquet": "f0e2bf194ee7bf4cad461fefcc6edf44c7d79dac8b68ffbeda4b249da4e95dd6",
-    "XLB.parquet": "90826fe6ecc0338e2c4203c5f8613af617bf9a3616562a32f00473f8ea81396f",
-    "XLC.parquet": "a0ac0c8a559c4b1b2434c10ad5f03c5970d90d2e0946a82dca538440c12b677f",
-    "XLE.parquet": "77c77fec01c4cc8dd2142ed4ad4e7d63d394ed9457d9f05ab7e8eb87f374dcf8",
-    "XLF.parquet": "194fc2f27d44646f6eb305f08acc3453b658be93fee61d74ccac6ce738570ac6",
-    "XLI.parquet": "6ff0494514f0b172e73a6bf3fe2f9f2aa8fb494ba42cffbc14a77ddb53886606",
-    "XLK.parquet": "0e852231f2e4715a6029c3a78c9ec882cd23ec703af85ae4acbf44efb067c637",
-    "XLP.parquet": "8299533b65b20163345cd40e676b18b1fed543dec768b89669ca0906481f9b2e",
-    "XLRE.parquet": "8d05c0e70d918836fba1e413496e9eab634ed247e0bfaa7af0e03d2c62b27dda",
-    "XLU.parquet": "f06dd43f9cd1eb639f8e64bda9e4975ac62ccec3cfc43b3cebadca386331d9bf",
-    "XLV.parquet": "47eaa3d211fad4b7f4751ba156f0e2096f56a0df5cee22b1ea5dd6c5fc90c21b",
-    "XLY.parquet": "3d5680390815e19e9e666522cfdc506dc77efc4b9c0bf743014ed040bc47b3c1",
-    "CL_F.parquet": "38f650579dcca18de1ee178e3c87535b14933d9e731b0f1b1e47bc9d16a216bb",
-    "GC_F.parquet": "a92b225b6d7c7d9319501659f205f3448d9826892ff43c8ab8b422d26b29612f",
+    "BTC-USD.parquet": "793b09e0ed767b86d471400098b556b3d1186f014d0de38cfbfe31678e32e92d",
+    "ETH-USD.parquet": "271eecc4a21a7d96777027eba46fe9977ac66a1f4f4eb8e0d7987e7cee8787be",
+    "AAPL.parquet": "a7248a68ba1d59c95cc56282316b801719cc0cbd6158384f8190fcf240dd1ccf",
+    "JNJ.parquet": "835185d62425b95596ba7771e7108b3c5c5faeec6aa476d921ca54d9a4be67c4",
+    "JPM.parquet": "045741fe60e4cc5e9de64bb2a8c7d73f7fca7734ebe043f4266cf7c3c311352c",
+    "MSFT.parquet": "d305bf4ca51cdf3c016e894ce7e3d530027aff0c92edeaa14e221621129af12f",
+    "XOM.parquet": "ec01c6ee5573da731166c1f5a49372b2721524a36cb2c80c88c058749c71031b",
+    "DIA.parquet": "da5946d0226a9e1cd6ff8cf56ec288a9016b5f61f7010bae35e117edaea8d907",
+    "GLD.parquet": "9f78ba618c0b0ee7b066ce720726b1cdb5e35c322070d1cf4fbaa6571871ba4a",
+    "HYG.parquet": "8c7809ed5832969bdc55f63beff526cfd13b62fb96d025a34bcc5fed2e3fd6eb",
+    "IEF.parquet": "709f82938fe29f49484efb7b55bff76f915cf0fa54a62d9acbd0ad5b9ff615d3",
+    "IWM.parquet": "69fc76309086879d4254ba65e6563b1fb55f8ff4aadb9ac5f3cc0b691555a39e",
+    "LQD.parquet": "cb3f75997c27751cfa57a3028210d9c0d6eebe54a28240631e9ab1c0e7a1a376",
+    "QQQ.parquet": "eda86df451efb1166e1282c159d781217a9b25f50ef97cffe70f9e486e18d306",
+    "RSP.parquet": "888033b20e64065ba881a7ce4983e55ac06059c6f4f628c73f3388d912459684",
+    "SMH.parquet": "8e9265eb215fadfda7c25b5ea26b96b12358434f0c2a6fefdd2dffa69b133640",
+    "SPY.parquet": "84128c33ff668dd519d8a1ce2ae70bc512caebdd4c6ec4bc9cac74355aa36e38",
+    "TIP.parquet": "3f4d128d73557506adb0756b72e99a4a92b4a6883c47feb820ad2d088f499d7d",
+    "TLT.parquet": "586a873e235b6615286f44ff6b11e703f24394d4c3161f4784536627e24bd2b0",
+    "USO.parquet": "59d0eedd91279167145e3b6049c0bd36dd55f097a7989c1563cf69f2364623dd",
+    "UUP.parquet": "8ed96b0b90d5c758abb35e4280858c18ae1155dc76a84f81b852f25d29389573",
+    "XLB.parquet": "cfc125311c93f2a261fde95feb2a6d714bbb58e636dc06f71fe8d3c0cc0eefc8",
+    "XLC.parquet": "dc90750ab5d09ce984746c9b14a11ae7db1775e2ff5d56dbfa07050202b35791",
+    "XLE.parquet": "b9a0c73e0c52db57cfbe2098d90c189f9941bfa6850df226cb33ddceea9f94c5",
+    "XLF.parquet": "8569d7bc3c48955fcfae2d738adb3602616a8bb08b3cee3213ee587ab58f451c",
+    "XLI.parquet": "ed9e8607a4e9c3b99b0c3e17fc2c68673327b16e047da5efb836e88792ff897d",
+    "XLK.parquet": "736040943c4514525aef7869fdde695fabce008a9245ef7c5d2d9d57caa9ddff",
+    "XLP.parquet": "a81f273ba25869d6ee5f62cdbd758740845564a10af637bb886ed4f0ff928b8c",
+    "XLRE.parquet": "291042be2e80630a3541d9bac5d0aa337073e2f73a4b68939d916f0c93dbaa05",
+    "XLU.parquet": "3f6b216f5231db9c3d155f6163703e602b6e0b23d5c35581946b4067d0a93147",
+    "XLV.parquet": "7a406d746ea16aaf615f8c1f3fcc696f61eb47f2ad7bba0060f49e22eba9da0b",
+    "XLY.parquet": "7585d604d131dcd1e3c34d740aedd575a656d616d44a39784a14d6b09a5e5e0e",
+    "CL_F.parquet": "0fc25ae5a52134ec521d1b6ab6713e967ddad13dfd6b96b9f321a1694ff27150",
+    "GC_F.parquet": "b90fdd18467e9a4ded48f411a54c70e3ec9956bc78f232aeba85eb6f55fa2785",
     "JPY_X.parquet": "83731bd4e1ea0d8226b7c96816a2930f8c2394a68aeba3e4e53121555ed46e9f",
-    "DX-Y.NYB.parquet": "5dce198ade8d7a5934147c74ffc4fa9b6e4906c867b952d4f72e78bed4b9bed8",
-    "_DJI.parquet": "d90055b7506c1ef69764b1a57c7ad525b60dafa7557ec1981ae999bde6a5113c",
-    "_GSPC.parquet": "902120af5ad90905b09cac561a9ca0c2245aaeceee22abfbb65a1ee729a89e79",
+    "_DJI.parquet": "aad6a47123f429d90924eefd5b70e0ac0a9701f9b50471f5cc1ac2218458be84",
+    "_GSPC.parquet": "e5adfd103f11ecfee253a0d3d0647ac6280afe9133efd2ced0d7e66664154889",
     "_IRX.parquet": "5a7271b478bf1d67ba70105beaece6cf3f363e1c85ed0825c6548fa6edb57926",
-    "_NDX.parquet": "6e4d2fdbf2e82dcb1d91b03d3b0922d496c464ec9157f3b2e16a47883ee7ecac",
-    "_RUT.parquet": "14eac4d94f13c48db4f32d9d862afb14a406cb5ff35080cb33e74f1176ecbfc7",
-    "_TNX.parquet": "be10a40c4c189898d6bc443ec99f56dd3cead0b0996b9dc70b64a419a2454934",
-    "_VIX.parquet": "8b6dd6637cc90ef3cf012967e616a925deeb5de7eafb6e462a6ad97a0bf9bc56"
+    "_NDX.parquet": "30a23d9de0d8f049c5bd2088c2e1efe632b647d3e0d22ab95dbc45c6243db9b4",
+    "_RUT.parquet": "5db1acc6229d570b08fac52110fb023169d9c6f6efd0f9e093eb3e270d3c67f4",
+    "_TNX.parquet": "114d2c47f6851ca1da2d062dcd7edc0d948336240aca6870482dd212bb01809f",
+    "_VIX.parquet": "8b6dd6637cc90ef3cf012967e616a925deeb5de7eafb6e462a6ad97a0bf9bc56",
+    "DX-Y.NYB.parquet": "46f11ee7b4ee0def528230597706526ad62975a3a7dd6f1a22b7f17f15c04df9"
   }
 }

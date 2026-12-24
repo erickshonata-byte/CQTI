@@ -32,6 +32,27 @@ def evidence(fx: Row, d: Row | None) -> Row:
             "text": f"No tested edge: {good} of {n} forecast and signal tests passed out of sample after costs. New positions: WAIT on all {len(fx['views'])} markets; existing ones: HOLD."}
 
 
+def premia(fx: Row) -> Row | None:
+    """The stored study of risk premia, and how far its forward record has come."""
+    S = (fx.get("premia") or {}).get("study")
+    if not S:
+        return None
+    good = [t["name"] for t in S["tests"] if t["grade"] == "Supported"]
+    weeks = max((r["done"] for r in fx["premia"]["forward"]["rows"] if r["kind"] != "sale"), default=0)
+    text = f"{len(good)} of {len(S['tests'])} risk premia passed the history test{': ' + names(good) if good else ''}. "
+    text += f"The forward record has {weeks} finished week{'' if weeks == 1 else 's'} of the {fx['premia']['forward']['weeks']} needed before any verdict."
+    return {"tag": "Risk premia", "tone": "info", "text": text, "link": "premia"}
+
+
+def together(fx: Row) -> Row | None:
+    """One correction for every main test on the page."""
+    E = fx.get("every")
+    if not E or not E["n"]:
+        return None
+    return {"tag": "All tests", "tone": "good" if E["keep"] else "wait", "link": "evidence",
+            "text": f"{E['n']} tests taken together: {E['low']} look good alone, about {E['luck']:.0f} would by luck, and {len(E['keep']) or 'none'} survive{'s' if len(E['keep']) == 1 else ''} one correction for all. That step alone is not a pass."}
+
+
 def ranges(fx: Row) -> Row | None:
     try:
         main = fx["cfg"]["main"]
@@ -125,7 +146,7 @@ def risk(fx: Row) -> Row:
 
 def build(fx: Row, d: Row | None, m: Row | None, now: pd.Timestamp) -> Row:
     """{"conclusion": one sentence, "items": [{"tag", "tone", "text", "link"}]}."""
-    items = [evidence(fx, d), ranges(fx), regimes(fx), *implied(fx), events(m, now), backdrop(m), risk(fx)]
+    items = [evidence(fx, d), premia(fx), together(fx), ranges(fx), regimes(fx), *implied(fx), events(m, now), backdrop(m), risk(fx)]
     items = [x for x in items if x]
     C = fx["conclusion"]
     act = {k: C["calls"][k] for k in ("BUY", "SELL") if C["calls"][k]}

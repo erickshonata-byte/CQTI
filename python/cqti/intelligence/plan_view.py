@@ -55,7 +55,10 @@ def ticket(x: Row) -> str:
     head = tile([("Call, new position", esc(x["call"]), esc(x["why"])), ("Already holding", esc(x["existing"] or "HOLD"), esc(D.get("existing_why", ""))),
                  ("Gates passed", f"{x['passed']} of {len(GATES)}", f"first block: {esc(x['blocker'])}" if x["blocker"] else "every gate passed"),
                  ("Round-trip cost, doubled", p(x["cost"], 2), f"decision horizon {D.get('horizon')} days")])
-    out = head
+    out, k = head, x.get("now")
+    if k:
+        out += note(f"Cost of this trade now, both ways: {p(k['round_trip'], 3)} for US${k['notional']:,.0f}, with market impact" + (f" and a thin market ({esc(k['thin'])}: spread doubled, volume halved, an assumption)" if k["thin"] else "") + ". "
+                    + ("This is above the doubled cost used in the gates. Wait for a normal session or trade smaller." if k["round_trip"] > x["cost"] else "The doubled cost used in the gates covers it."))
     if x["call"] in ("BUY", "SELL"):
         out += lead(f"{esc(x['call'])} {esc(x['trade'])} at the next open, stop {px(D['stop'])}, target {px(D['target'])}, size up to {p(D['max_size'], 0)} of capital.",
                     "Paper or simulation only. Cancel if the model no longer points the same way at the open.")

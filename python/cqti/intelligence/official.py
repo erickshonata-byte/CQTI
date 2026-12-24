@@ -57,6 +57,11 @@ COT = {  # symbol: (dataset, contract code, column stem, trader group)
     "CL=F": ("72hh-3qpy", "067651", "m_money_positions", "managed money")}
 
 
+def headers(host: str) -> dict[str, str]:
+    """FRED leaves a script that claims to be a browser waiting, and answers one that does not (seen 2026-12-24). It gets the plain Python name."""
+    return {"Accept": "*/*"} | ({} if host == "fred.stlouisfed.org" else {"User-Agent": "Mozilla/5.0"})
+
+
 class Fetcher:
     """HTTP GET with retries, an audit copy of every response, and an error log.
 
@@ -115,7 +120,7 @@ class Fetcher:
         host = urllib.parse.urlsplit(url).netloc
         if self.slow.get(host, 0) >= 2:
             raise TimeoutError(f"{host} is not answering")
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept": "*/*"})
+        req = urllib.request.Request(url, headers=headers(host))
         for i in range(tries):
             try:
                 with urllib.request.urlopen(req, timeout=self.timeout) as r:

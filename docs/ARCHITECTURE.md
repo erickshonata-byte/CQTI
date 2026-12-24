@@ -44,6 +44,7 @@ execution/   simulated fills only (paper mode reuses the backtest engine)
 | `models/calibration.py`, `first_passage.py`, `attribution.py`, `event_study.py` | Measure the forecasts: scores with block-bootstrap intervals and effective sample size, target-or-stop simulation on real daily bars, Shapley attribution, event-day reactions. Rules in `config/forecast_validation.yaml` | `calibration.score`, `first_passage.simulate`, `attribution.explain`, `event_study.reaction` |
 | `python/cqti/intelligence/takeaways.py`, `trade_plan.py`, `plan_view.py` | Conclusion and key takeaways from computed results; per-market trade plans that lay out the gates of `forecasts.decide`, with levels, size and costs. No new decision rule | `takeaways.build`, `trade_plan.plans` |
 | `python/cqti/intelligence/implied.py`, `implied_view.py` | Option-implied chances (Deribit) and event-market odds (Kalshi), recorded in an append-only ledger and scored later; draws the market-implied chapter. Feeds no model | `implied.today`, `implied_view.chapter` |
+| `models/premia.py`, `python/cqti/data/premia_data.py`, `intelligence/premia_study.py`, `premia_live.py`, `premia_view.py` | Risk premia and coin rankings: the rules, the downloader (dead coins included), the study behind `run_cqti.py premia`, the weekly forward ledger, and the chapter. `premia_live.every_test` corrects all main tests of the page together | `premia.judge`, `premia_study.tests`, `premia_live.record`, `premia_view.chapter` |
 | `python/cqti/intelligence/forecast_intel.py`, `intel_view.py` | Runs those measures on the saved forecast study and reads the forecast record; draws the five forecast chapters. Changes no forecast or decision | `forecast_intel.study`, `forecast_intel.today` |
 | `strategies/` | `Strategy` contract + 7 strategies with full specs; stop overlay and caps | `registry.get_strategy` |
 | `python/cqti/research/signal_lab.py`, `python/cqti/intelligence/quant_insights.py` | Signal study: five signals, their tests and grades, volatility, VaR, regimes, decisions. Rules in `config/insights.yaml` | `quant_insights.build` |
@@ -51,7 +52,7 @@ execution/   simulated fills only (paper mode reuses the backtest engine)
 | `portfolio/` | Sizing, mean-variance / min-variance / risk parity, strategy allocation, constraints, benchmark-relative measures, multi-strategy targets | `optimization.*`, `constraints.*`, `backtest.combined_targets`, `sizing.*` |
 | `risk/` | Frozen limits (owner file only), measures, stress, veto engine | `engine.RiskEngine`, `limits.load_limits` |
 | `execution/` | Simulated fills and the append-only paper ledger; `LIVE_TRADING_ENABLED = False` | `simulator.simulate_fills`, `paper.PaperAccount` |
-| `run_cqti.py` | CLI: `ingest`, `status`, `strategies`, `backtest`, `diagnose`, `compare`, `portfolio`, `fundamentals`, `dashboard`, `paper` | — |
+| `run_cqti.py` | CLI: `ingest`, `status`, `strategies`, `backtest`, `diagnose`, `compare`, `portfolio`, `fundamentals`, `premia`, `dashboard`, `paper` | — |
 | `R/`, `stata/` | Cross-language checks invoked by the bridges | `ols_crosscheck.R/.do` |
 | `.claude/agents`, `.claude/skills` | Research agents (§15) and knowledge skills | — |
 

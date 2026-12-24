@@ -421,10 +421,10 @@ Invocation: ask in natural language ("use the risk-manager agent to review …")
 
 ## 16. Current Project State
 
-As of 2026-12-21 (detail and run instructions: `docs/PROJECT_STATUS.md`):
+As of 2026-12-24 (detail and run instructions: `docs/PROJECT_STATUS.md`):
 - **Guidance:** this charter; 20 skills in `.claude/skills/`; 6 research agents in
   `.claude/agents/` (§15). Skill snippets are reference guidance and have not been executed.
-- **Built and unit-tested (382 tests, stdlib `unittest`; pytest is not installed):**
+- **Built and unit-tested (421 tests, stdlib `unittest`; pytest is not installed):**
   - data layer (`python/cqti/data/`)
   - research engine and R bridge (`python/cqti/research/`)
   - 7 strategies (`strategies/`, status IMPLEMENTED)
@@ -438,13 +438,16 @@ As of 2026-12-21 (detail and run instructions: `docs/PROJECT_STATUS.md`):
     - research desk: `config/research_desk.yaml` (rd-1.0), `desk_data.py`, `desk.py`, `desk_build.py`, `desk_view.py`, plus `models/market_regimes.py`, `monte_carlo.py`, `macro_stress.py`. Adds breadth, cross-asset links, flows and positions, volatility, sectors, styles, earnings, geopolitics, regimes, simulations, stress tests, theses and attribution. Its text is `research/market_reports/<date>/desk.yaml`. Four regime rules tested on 2026-12-19, none helps (PROTOTYPE, `research/market_regimes/RESULTS.md`)
     - research lab: `config/research_lab.yaml` (rl-1.0, do not tune), `lab_build.py`, `lab_view.py`, `models/strategy_lab.py`, `allocation.py`, `contagion.py`, `valuation.py`. Adds allocation, valuation, contagion, liquidity, model disagreement, thesis changes and catalysts. First run 2026-12-21: 0 of 8 strategies and 0 of 7 other mixes supported (PROTOTYPE, `research/strategy_lab/RESULTS.md`). `research/theses/history.jsonl` is append-only; never edit it
     - market-implied outlook: `config/implied.yaml` (im-1.0, do not tune), `implied.py`, `implied_view.py`. Bitcoin and Ethereum option chances from Deribit, and Fed and CPI odds from Kalshi, next to CQTI's own forecasts. Public data, no keys; never fed into a model. Since im-1.1 it also records option open interest per expiry, max pain and the largest put and call strikes, for a pre-registered pin and sweep test. First snapshot 2026-12-23 (PROTOTYPE, `research/implied/README.md`). `research/implied/ledger.jsonl` and `outcomes.jsonl` are append-only; never edit them
+    - risk premia and coin rankings: `config/premia.yaml` (pr-1.0, do not tune), `models/premia.py`, `premia_data.py`, `premia_study.py`, `premia_live.py`, `premia_view.py`. `python run_cqti.py premia` tests funding carry, volatility premia, oil carry and rankings of the 40 most traded coins, dead coins included. First run 2026-12-24: 0 of 7 supported (PROTOTYPE, `research/premia/RESULTS.md`). `research/premia/ledger.jsonl` is the weekly forward record, append-only; never edit it, no verdict before 52 weeks
+    - macro indicators against US stocks: `research/macro_predictors/` (mp-1.0). First run 2026-12-24: 0 of 96 tests supported (PROTOTYPE)
+    - `premia_live.every_test` corrects all main tests on the page together
     - conclusion and plans: `takeaways.py` writes the overview's conclusion and key takeaways from computed results with fixed wording; `trade_plan.py` and `plan_view.py` show, per market, the six gates of `forecasts.decide` (data, tested model, double costs, stop and target payoff, risk limits, risk engine), conditional levels, size and what would change the call. They add no decision rule; research and paper simulation only
     - look: 12-part menu, `overview.py` (overview and asset pages), `assets/` (tokens, components, shell; core, views, live, app). Live prices (`live.js`, TradingView and Binance public stream) are display only: never store them or feed them to a model. Colours are only in `tokens.css`
   - backtester with validation, attribution and reporting (`backtesting/`)
   - portfolio construction, constraints and multi-strategy backtest (`portfolio/`)
   - risk engine with veto (`risk/`)
   - simulated-only `execution/`, including an append-only paper-account ledger
-  - CLI `run_cqti.py` (`ingest`, `status`, `strategies`, `backtest`, `diagnose`, `compare`, `portfolio`, `fundamentals`, `dashboard`, `paper`; paper is simulation only)
+  - CLI `run_cqti.py` (`ingest`, `status`, `strategies`, `backtest`, `diagnose`, `compare`, `portfolio`, `fundamentals`, `premia`, `dashboard`, `paper`; paper is simulation only)
 - **Data:** yfinance daily bars, 2010-01-01 onwards, for the 23 symbols in `config/cqti.yaml`.
   They are stored locally in `data/`, which is git-ignored.
   - The data are research-grade and survivorship-biased.

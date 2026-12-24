@@ -22,6 +22,7 @@ from . import forecast_view as fv
 from . import implied_view as mv
 from . import intel_view as iv
 from . import plan_view as pv
+from . import premia_view as prv
 from . import lab_view as lv
 from . import report as rp
 from .fmt import esc, num
@@ -38,12 +39,13 @@ NAV = (("Overview", (("summary", "Overview"),)),
        ("Cross-Asset", (("relations", "Links between markets"), ("contagion", "Contagion"))),
        ("Quantitative Forecasts", (("forecast", "Forecast overview"), ("implied", "Market-implied outlook"), ("explorer", "Forecast explorer"), ("modellab", "Model laboratory"), ("simulations", "Scenarios and simulations"), ("validation", "Forecast validation"))),
        ("Fundamental Research", (("valuation", "Valuation"), ("earnings", "Earnings"), ("companies", "Company research"))),
-       ("Strategy Laboratory", (("lab", "Strategy comparison"), ("evidence", "Signals and portfolios"))),
-       ("Investment Opportunities", (("theses", "Investment theses"), ("changes", "Thesis changes"), ("catalysts", "Catalysts"), ("decision", "Decision matrix"), ("plans", "Quant trade plans"), ("insights", "Insights"))),
+       ("Strategy Laboratory", (("lab", "Strategy comparison"), ("premia", "Risk premia and coins"), ("evidence", "Signals and all tests"))),
+       ("Investment Opportunities", (("theses", "Investment theses"), ("catalysts", "Catalysts"), ("decision", "Decision matrix"), ("plans", "Quant trade plans"))),
        ("Portfolio Intelligence", (("allocation", "Asset allocation"), ("attribution", "Attribution"))),
-       ("Risk Monitor", (("risk", "Risk engine and losses"), ("concentration", "Concentration and tails"), ("stress", "Stress tests"))),
+       ("Risk Monitor", (("risk", "Risk engine and losses"), ("stress", "Stress tests"))),
        ("Forecast Ledger", (("record", "Track record"),)),
        ("Methodology", (("method", "Method and sources"), ("quality", "Data checks"))))
+MERGED = {"changes": "theses", "concentration": "risk", "insights": "decision"}   # shown inside another chapter; the old addresses still work
 ABOUT = {"Macro Intelligence": "Growth, inflation, policy and money: the forces behind every price.", "Market Intelligence": "What prices, participation and positions say today.",
          "Cross-Asset": "What moves together, and what happens in a sell-off.", "Quantitative Forecasts": "Ranges and chances from tested models, with their errors in view.",
          "Fundamental Research": "What companies earn, and what the market pays for it.", "Strategy Laboratory": "Every rule, tested the same way, after costs.",
@@ -200,9 +202,9 @@ def economy(m: dict[str, Any], T: Any, board: str = "") -> str:
     return sec("economy", "Global macro", "What drives every other market", f'{board}{cards}{note}<div class="rp three figs">{figs}</div>' + more("All US indicators", rep(rp._macro_table(m["macro"]))))
 
 
-def evidence(d: dict[str, Any], r: dict[str, Any], models: bool = False) -> str:
+def evidence(d: dict[str, Any], r: dict[str, Any], models: bool = False, every: dict[str, Any] | None = None) -> str:
     n = len(d["tests"])
-    out = ("<p>The forecast models have their own tests in <a href='#modellab'>Model laboratory</a>.</p>" if models else "") + f"""<h3 class="grp">Signals: t-statistic since 2021</h3><div class="two"><div class="scroll"><table id="heat" class="heat"></table></div><div>
+    out = ("<p>The forecast models have their own tests in <a href='#modellab'>Model laboratory</a>.</p>" if models else "") + prv.together(every) + f"""<h3 class="grp">Signals: t-statistic since 2021</h3><div class="two"><div class="scroll"><table id="heat" class="heat"></table></div><div>
 <p>Green means prices later moved the way the signal pointed. Red means they moved the other way. Strong, consistent skill would fill a column with dark green. Above about 2 would suggest real skill. \u25CB weak, \u2605 supported.</p>
 <p style="margin-top:8px">A signal is supported only if it worked before and after 2021, survives the correction for {n} tests, and beats holding the asset after double costs. These rules were written down before the first run.</p>
 <p style="margin-top:8px">The test removes each asset's own average return, so a signal gets no credit because the asset rose.</p></div></div>"""
@@ -296,6 +298,7 @@ def search_index(have: dict[str, str], fx: dict[str, Any] | None, R: dict[str, A
     """What the search box can find: assets, chapters, companies and theses. Each entry: title, kind, target, extra words."""
     out = [[v["name"], "Asset", f"asset-{overview.slug(v['name'])}", v["symbol"]] for v in (fx or {}).get("views", [])] if fx and "forecast" in have else []
     out += [[t, g, i, ""] for g, xs in NAV for i, t in xs if have.get(i)]
+    out += [[t, "Section", i, ""] for i, t in (("changes", "Thesis changes"), ("concentration", "Concentration and tails"), ("insights", "Trading insights")) if f'id="{i}"' in have.get(MERGED[i], "")]
     N = (R or {}).get("notes") or {}
     out += [[t["name"], "Thesis", "theses", ""] for t in N.get("theses") or [] if have.get("theses")]
     out += [[c["symbol"], "Company research", "companies", c.get("sector") or ""] for c in ((r["fundamentals"] or {}).get("rows") or [])]
@@ -358,6 +361,7 @@ def render(d: dict[str, Any], q: dict[str, Any], m: dict[str, Any] | None, r: di
                   lambda: iv.lab(fx, lv.disagreement(L, R)) if intel else f'{fv.evidence(fx) if fx else ""}<section id="disagreement">{lv.disagreement(L, R)}</section>'),
              desk("valuation", "Valuation and market expectations", "What is already in the price", lambda: lv.valuation(L, R, charts)),
              desk("lab", "Strategy research laboratory", "Same data, same costs, same tests", lambda: lv.lab(L, charts, R)),
+             ("premia", sec("premia", "Risk premia and coin rankings", "Who gets paid for carrying a risk?", prv.chapter(fx["premia"]["study"], fx["premia"]["forward"], charts)) if both and fx.get("premia") else ""),
              desk("changes", "Thesis change detector", "Previous thesis, new evidence, verdict", lambda: lv.changes(L, R, T)),
              desk("catalysts", "Catalyst intelligence", "Dated events and what they can move", lambda: lv.catalysts(L, R, T)),
              desk("allocation", "Asset allocation", "Strategic, risk-based and tactical mixes", lambda: lv.allocation(L, R, charts)),
@@ -369,10 +373,13 @@ def render(d: dict[str, Any], q: dict[str, Any], m: dict[str, Any] | None, r: di
              ("implied", sec("implied", "Market-implied outlook", "What option and event prices expect, next to CQTI", mv.chapter(fx)) if both and fx.get("implied") else ""),
              ("explorer", sec("explorer", "Forecast explorer", "Choose a market", fv.forecast(fx, m, T, iv.explore if intel else None)) if both else ""),
              ("validation", sec("validation", "Forecast validation", "Were past forecasts right, and how sure are we?", iv.validation(fx, charts)) if intel else ""), ("risk", risk(d, q, m, r, T, fx)),
-             ("economy", economy(m, T, dv.macro_board(R, m, N, T, charts) if R else "") if m else ""), ("week", week(m, T) if m else ""), ("markets", markets(m)), ("insights", insight_grid(d, m)), ("companies", companies(r)),
-             ("evidence", evidence(d, r, bool(both and R))), ("record", sec("record", "Forecast track record", "Recorded before the outcome, never changed", (dv.accuracy(R) if R else "") + brief.record(fx)) if both else ""),
+             ("economy", economy(m, T, (dv.macro_board(R, m, N, T, charts) if R else "") + prv.macro((fx or {}).get("macro_study"))) if m else ""), ("week", week(m, T) if m else ""), ("markets", markets(m)), ("insights", insight_grid(d, m)), ("companies", companies(r)),
+             ("evidence", evidence(d, r, bool(both and R), (fx or {}).get("every"))), ("record", sec("record", "Forecast track record", "Recorded before the outcome, never changed", (dv.accuracy(R) if R else "") + brief.record(fx)) if both else ""),
              ("quality", sec("quality", "Data checks", "Computed at every build", brief.quality_table(quality.checks(m, r, d, fx))) if m else ""), ("method", sources(d, m, T))]
     have = {k: x for k, x in parts if x}
+    for a_, b_ in MERGED.items():
+        if a_ in have:
+            have[b_] = have.get(b_, f'<div id="{b_}"></div>') + have.pop(a_)      # the menu link needs its address even when the host chapter is empty
     group = {i: g for g, xs in NAV for i, _ in xs}
     title = {i: t for _, xs in NAV for i, t in xs}
     order = [i for _, xs in NAV for i, _ in xs if i in have]

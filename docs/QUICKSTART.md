@@ -107,6 +107,14 @@ a time. The menu on the left has 12 parts, and tabs under each title lead to its
   out-of-sample tests, an expected move above double costs, a stop and target that paid after costs, risk limits, risk-engine approval),
   the levels and size a trade would use, and what would change the call. Until a model passes and `config/risk_limits.yaml` exists,
   every plan is WAIT or NO TRADE. Only the owner creates that file.
+- **Risk premia and coins** (Strategy Laboratory): funding carry, volatility premium, oil carry, and rankings across the 40 most traded coins,
+  dead coins included. The page reads the stored study, `research/premia/results.json`. To repeat the study: `python run_cqti.py premia`
+  (about 40 minutes the first time, mostly downloads; stored files are reused with `--end <the same date>`). The rules are fixed in `config/premia.yaml`. Do not tune them.
+  Once a week a normal run writes down what each rule would hold in `research/premia/ledger.jsonl`. Do not edit it. No verdict before 52 weeks.
+- **All tests together** (Signals and all tests): one correction for every main test on the page.
+- **Do macro indicators predict US stocks?** (Economy): a stored study. Repeat it with `python research/macro_predictors/study.py`; delete `data/raw/macro_predictors/` first for new data.
+- Each trade plan also shows what the trade would cost now, for its size and for a thin market (weekend, holiday, early close).
+- Thesis changes, concentration and trading insights now sit inside Investment theses, Risk and Decision matrix. Old links still work.
 - **Thesis changes** compares each thesis with the last recorded report and with four weeks ago. A normal run adds one line a day to
   `research/theses/history.jsonl`. Do not edit it.
 

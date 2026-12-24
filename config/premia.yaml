@@ -1,0 +1,60 @@
+# Risk premia: funding carry, volatility premium, oil carry, and rankings across many coins.
+# Every rule below was fixed on 2026-12-24, before the first run. Do not tune. See research/premia/PREREGISTRATION.md.
+version: pr-1.0
+capital: 1000000               # US dollars, for market impact. The same as backtest.initial_capital
+execution_lag: 2               # decided at close t, traded at close t+1, first return earned over t+1 to t+2
+bootstrap: {n: 2000, seed: 20261224}
+pass:                          # a test is Supported only if every line holds
+  sharpe_low: 0.0              # lower end of the 95% range of the Sharpe ratio over cash, at double costs
+  min_dsr: 0.95                # deflated Sharpe ratio, counting every variant in this file
+  both_halves: true            # above zero before and after the middle of the sample
+  neighbours: 1.0              # share of the listed settings with a Sharpe ratio above zero at double costs
+  fdr: 0.10                    # false discovery rate across the seven tests
+costs:
+  impact_k: 0.1                # square-root impact, as in config/cqti.yaml
+  perp_bps: 12.0               # per side for a perpetual future: fee 5, half spread 3, slippage 4 (assumption, wide enough for small coins)
+  major_perp_bps: 7.0          # per side for BTC and ETH perpetuals: fee 5, half spread 1, slippage 1 (assumption)
+  delist_loss: 0.20            # extra loss on any position, long or short, in a coin that stops trading
+  thin_day: {spread: 2.0, volume: 0.5}   # shortened sessions, days next to a holiday, and weekends in crypto: spread doubles, volume halves (assumption)
+
+funding_carry:                 # long the coin, short its perpetual future, collect funding
+  coins: [BTCUSDT, ETHUSDT]
+  start: "2020-01-01"
+  notional: 0.6667             # of capital in each leg; the rest is margin
+  grid: [0, 7, 14, 30]         # default first. 0: always on. n: only after n days in which average funding beat the Treasury bill
+  block: 30
+vol_premium_stocks:            # sell one-month variance on the S&P 500 at the VIX, wait, sell again
+  start: "2010-01-01"
+  days: 21
+  cost_points: 1.0             # volatility points given up per sale
+  grid: [0, 5, 10, 15]         # first sale day. All four must agree, or the result is luck with dates
+  block: 3
+vol_premium_crypto:            # the same on Bitcoin and Ethereum at Deribit's volatility index, half each
+  days: 30
+  cost_points: 2.0
+  grid: [0, 7, 14, 21]
+  block: 3
+  min_periods: 36              # fewer independent months than this: Too little data, whatever the result
+oil_carry:                     # long the oil fund when rolling contracts pays, short when it costs
+  fund: USO
+  front: "CL=F"
+  grid: [63, 21, 126, 252]     # days over which the roll result is measured
+  block: 21
+coins:                         # rankings across the most traded coins, dead ones included
+  start: "2020-07-01"
+  universe: 40                 # by average dollar volume over 30 days, chosen again each week from what traded then
+  min_history: 90
+  min_names: 30
+  volume_days: 30
+  side: 8                      # coins held long, and coins held short; equal weights, half of capital a side
+  rebalance: 6                 # weekday of the decision close, 6 = Sunday (UTC)
+  momentum: [28, 14, 21, 56]   # days of past return
+  carry: [7, 3, 14, 28]        # days of past funding: long the lowest, short the highest
+  block: 28
+  exclude: [USDC, BUSD, FDUSD, TUSD, USDP, DAI, UST, USTC, USDE, USD1, EUR, GBP, AEUR, PAXG, XAUT, DEFI, BTCDOM, FOOTBALL, BLUEBIRD, ALL]
+
+live:                          # the forward record: what each rule would hold, written down before the outcome
+  ledger: research/premia/ledger.jsonl
+  every_days: 7
+  review_weeks: 52             # no verdict on the forward record before this
+results: research/premia/results.json

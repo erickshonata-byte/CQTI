@@ -8,6 +8,10 @@ from __future__ import annotations
 
 from typing import Any
 
+import pandas as pd
+
+from models.premia import trade_cost
+
 Row = dict[str, Any]
 GATES = ("Enough data", "A model passed out-of-sample tests", "Expected move covers double costs", "Stop and target pay after costs",
          "Risk limits configured", "Risk engine approves")
@@ -46,6 +50,30 @@ def side_case(v: Row, side: str, K: Row, cost: float) -> Row:
             "stop_first": hit.get("stop_first"), "neither": 1 - hit["target_first"] - hit["stop_first"] if hit else None, "rest": hit.get("rest"), "payoff": pay}
 
 
+def cost_today(notional: float, bars: Row, cls: str, costs: Row, K: Row, thin: str) -> Row:
+    """Round-trip cost now, as a share of the trade: fixed part, impact of the size, and a thin market when `thin` names a reason."""
+    c, v = bars["close"].dropna(), bars["volume"].dropna()
+    fixed = sum(costs[k][cls] for k in ("commission_bps", "half_spread_bps", "slippage_bps"))
+    adv, sd = float((c.reindex(v.index) * v).tail(20).mean()), float(c.pct_change().tail(20).std())
+    one = trade_cost(notional, adv, sd, fixed, costs["impact_k"], K["thin_day"] if thin else None)
+    return {"notional": notional, "round_trip": 2 * one / notional, "share": notional / adv if adv > 0 else None, "thin": thin}
+
+
+def thin_reason(cls: str, now: pd.Timestamp, days: dict[str, list[str]]) -> str:
+    """Why the next session is likely to be thin, or an empty text. `days`: New York holidays and early closes."""
+    if cls == "crypto":
+        return "weekend" if now.tz_convert("UTC").dayofweek >= 5 else ""
+    t = now.tz_convert("America/New_York")
+    d = t.tz_localize(None).normalize() + pd.Timedelta(days=int(t.hour >= 16))
+    off = {pd.Timestamp(x) for x in days["holidays"]}
+    while d.dayofweek >= 5 or d in off:
+        d += pd.Timedelta(days=1)
+    if d in {pd.Timestamp(x) for x in days["early"]}:
+        return f"early close on {d:%d %B}"
+    near = [x for k in (-1, 1) if (x := d + k * pd.offsets.BDay()) in off]
+    return f"next to the holiday of {near[0]:%d %B}" if near else ""
+
+
 def plans(fx: Row) -> list[Row]:
     """One plan per market: call, gates, what would change it, conditional long and short cases, breakout levels."""
     K, mult = fx["cfg"]["decision"], fx["cfg"]["support"]["cost_multiplier"]
@@ -59,5 +87,5 @@ def plans(fx: Row) -> list[Row]:
                     "existing": v["decision"].get("existing"), "gates": g, "passed": sum(x is True for x in g), "blocker": GATES[first] if first is not None else None,
                     "fix": [FIX[i] for i, x in enumerate(g) if x is False], "cost": cost, "horizon": v["decision"].get("horizon"),
                     "cases": [side_case(v, s, K, cost) for s in ("long", "short")] if v.get("stop_pct") and v.get("trade_price") else [],
-                    "breakout": v.get("plan"), "decision": v["decision"], "unit": v["unit"], "spot": v["spot"], "dec": v["dec"]})
+                    "breakout": v.get("plan"), "now": (fx.get("costs_now") or {}).get(v["symbol"]), "decision": v["decision"], "unit": v["unit"], "spot": v["spot"], "dec": v["dec"]})
     return out

@@ -27,6 +27,22 @@ def load_analyst(day: date, root: Path | None = None) -> dict[str, Any]:
     return yaml.safe_load(p.read_text(encoding="utf-8"))
 
 
+def ten_year(fred: pd.Series | None, curve: pd.Series | None, yahoo: pd.Series | None) -> pd.Series | None:
+    """Daily 10-year yield in percent, UTC dates. FRED first, then the Treasury for the days FRED has not published yet.
+    Without FRED: Yahoo's history, with the Treasury's figures wherever they exist, so the latest value keeps its source."""
+    c = curve.dropna() if curve is not None else None
+    if fred is not None:
+        y = fred.dropna()
+        y = y if c is None else pd.concat([y, c[c.index > y.index[-1]]])
+    elif yahoo is not None and yahoo.notna().sum() > 252:
+        y = yahoo.dropna()
+        y.index = pd.DatetimeIndex(y.index).tz_localize(None)
+        y = y if c is None or not len(c) else pd.concat([y[y.index < c.index[0]], c])
+    else:
+        return None
+    return y.tz_localize("UTC")
+
+
 def assemble(cfg: dict[str, Any], mr: dict[str, Any], analyst: dict[str, Any], close: pd.DataFrame, adj: pd.DataFrame,
              data: dict[str, Any], f: official.Fetcher, now: pd.Timestamp, ledger: Path, write: bool) -> dict[str, Any]:
     """Compute every block. `close`/`adj` are date x symbol frames; `data` comes from official.collect."""
@@ -44,12 +60,11 @@ def assemble(cfg: dict[str, Any], mr: dict[str, Any], analyst: dict[str, Any], c
         notes.append(f"{' and '.join(filled)}: Yahoo had no close for {', '.join(days)}. We use Binance (USDT pairs).")
     meta = {**mr["assets"], **EXTRA}
     prices = {s: px[s].dropna() for s in meta if s in px}
-    y = data.get("DGS10")
+    y = ten_year(data.get("DGS10"), M["series"]["curve"]["10 YR"] if "curve" in M["series"] else None, px.get("^TNX"))
     if y is not None:
-        if "curve" in M["series"]:                    # FRED publishes the yield a day after the Treasury
-            c = M["series"]["curve"]["10 YR"].dropna()
-            y = pd.concat([y, c[c.index > y.index[-1]]])
-        prices["US10Y"] = y.dropna().tz_localize("UTC")
+        prices["US10Y"] = y
+        if data.get("DGS10") is None:
+            notes.append("FRED did not answer. The 10-year yield uses Yahoo's history" + (" and the US Treasury's own figures for the last two years." if "curve" in M["series"] else "."))
     rows = {s: cross_asset.asset_row(s, m, prices[s], 365 if s.endswith("-USD") else 252, M["series"].get(f"cot {s}"))
             for s, m in meta.items() if s in prices and len(prices[s]) > 252}
     stale = [r["name"] for r in rows.values() if r["date"] != rows["^GSPC"]["date"]]

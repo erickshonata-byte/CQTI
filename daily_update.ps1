@@ -16,7 +16,7 @@ $Log = Join-Path $Logs ("daily_{0:yyyy-MM-dd_HHmm}.log" -f (Get-Date))
 $Publish = @('reports/dashboard', 'index.html',
              'research/forecasting/forecasts.jsonl', 'research/forecasting/outcomes.jsonl',
              'research/market_reports/forecasts.jsonl', 'research/theses/history.jsonl',
-             'research/implied/ledger.jsonl', 'research/implied/outcomes.jsonl')
+             'research/implied/ledger.jsonl', 'research/implied/outcomes.jsonl', 'research/premia/ledger.jsonl')
 
 function Write-Log([string]$Text) {
     $line = "{0:yyyy-MM-dd HH:mm:ss}  {1}" -f (Get-Date), $Text

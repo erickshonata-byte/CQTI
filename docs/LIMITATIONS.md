@@ -17,7 +17,7 @@ CQTI is **not production-ready**. It is a tested research and simulation platfor
 - **Peer multiples use five companies from different sectors**, so they are descriptive only.
 
 ## Costs and execution
-- **Cost parameters are assumptions** (bps, impact k = 0.1, 50 bps/yr borrow, 0 cash rate). They are not calibrated against real spreads or fills.
+- **Cost parameters are assumptions** (bps, impact k = 0.1, 50 bps/yr borrow, 0 cash rate). They are not calibrated against real spreads or fills. Impact grows with trade size and volatility. Thin sessions cost more only in the trade plans, as an assumption.
 - **Fills at the open price** are assumed achievable, apart from the ADV cap and the cost model. There is no queue or auction modelling, and partial fills are applied only through the ADV cap.
 - **Weights drift intraday.** Limits are enforced on targets at decision and execution time, so held weights can drift slightly above caps within a day. The audit observed 0.262 against a 0.25 cap.
 
@@ -28,7 +28,7 @@ CQTI is **not production-ready**. It is a tested research and simulation platfor
 - **The OOS period (2021+) was known to the designer.** It is not a genuinely blind holdout. Paper trading forward from today is the first truly unseen test.
 - **Walk-forward ignores variant-switching costs**, and simulates each variant on the full sample.
 - **Missing validation methods:** no purged/embargoed cross-validation and no block-bootstrap confidence intervals in single-strategy reports.
-- **No pre-registered criteria.** Hypotheses in `research/` do not yet record success criteria before testing.
+- **Pre-registered criteria exist only for newer work** (forecast validation, research lab, option expiries, risk premia). The seven older strategies have none.
 
 ## Risk and portfolio
 - **No approved risk limits.** All gated outcomes are VETO. The example template values are uncalibrated.
@@ -115,6 +115,16 @@ CQTI is **not production-ready**. It is a tested research and simulation platfor
 - **Past payoff of a stop and target** is in sample since 2021. A positive value without a passing model mostly reflects drift, and the
   page says so. It never turns a call into BUY or SELL; only `forecasts.decide` does, after every gate.
 - **Levels are for the next open** and assume the stop fills at its level. Gaps through a stop lose more than the stated loss.
+
+## Risk premia and coin rankings (2026-12-24)
+- The history was public knowledge when the tests were designed, so nothing here is truly out of sample. The forward record is, and it has only just started.
+- Only coins that Binance listed. Coins that failed before a listing are missing, which flatters holding coins long and hurts shorting them.
+- The cost of small coins (12 bps a side plus impact) and the 20% loss at a delisting are assumptions, not measurements.
+- Liquidation, exchange failure and frozen withdrawals are not modelled. They are the main risks of funding carry.
+- Selling variance has rare, very large losses. The sample holds few of them. A small account cannot trade variance directly.
+- Oil carry uses USO minus the front contract in place of the curve. Gold is not tested.
+- The study uses Binance and the forward record uses OKX, so the coins can differ. Two older rules are recorded without costs of market impact.
+- The joint correction covers the main tests on the page. It treats them as positively related and does not count settings that each group discarded.
 
 ## Market-implied outlook (2026-12-23)
 

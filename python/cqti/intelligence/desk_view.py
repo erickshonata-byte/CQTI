@@ -612,6 +612,9 @@ def stress(R: Row) -> str:
     out += grp("What really happened in past shocks, percent") + heat([*(q.replace(" portfolio", " port&shy;folio") for q in P), *(esc(N[s]) for s in cols)], rows, "slim first") + note("Observed price changes between fixed dates, dividends included, for today's weights.")
     f = Z["fits"]
     dr = Z["drivers"]
+    lost = [nm[a] for a in dict.fromkeys(a for x in sc.values() for a in x["shocks"]) if a not in dr and a != "crypto"]      # a Bitcoin shock has its own model
+    if lost:
+        out += note(f"Missing today: {', '.join(lost)}. The scenarios above leave that part of the shock out, so they understate its effect.")
     out += more("Sensitivities behind the estimates", rp.table(["Asset", *(nm[k].capitalize() for k in dr), "Explained", "Weeks"], [[esc(N[s]), *(f"{rp.n(x['b'][k], 2 if unit[k] == '%' else 3)}{' *' if abs(x['t'][k]) >= 2 else ''}" for k in dr), p(x["r2"]), str(x["n"])] for s, x in f.items()]) + "<p>Change in percent for a 1% move, or for 1 basis point in yields and spreads. * marks a clear effect.</p>")
     return out + '<div class="defs"><p><b>Assumption</b> The size of each shock. We chose it, and it is not a forecast.</p><p><b>Estimate</b> How assets would react, from up to five years of weekly data. Credit data cover about three years.</p><p><b>Observation</b> The table of past shocks. Real prices, no model.</p></div>'
 

@@ -16,13 +16,13 @@ def weekly(close: pd.DataFrame) -> pd.DataFrame:
     return close.ffill(limit=4).resample("W-FRI").last()
 
 
-def driver_moves(close: pd.DataFrame, yield10: pd.Series, spread: pd.Series | None) -> pd.DataFrame:
-    """Weekly moves: percent for prices, basis points for the 10-year yield and the credit spread."""
+def driver_moves(close: pd.DataFrame, yield10: pd.Series | None, spread: pd.Series | None) -> pd.DataFrame:
+    """Weekly moves: percent for prices, basis points for the 10-year yield and the credit spread. A missing driver stays empty."""
     w = weekly(close)
     bp = lambda s: 100 * s.resample("W-FRI").last().diff()  # noqa: E731
     out = {"stocks": w["^GSPC"], "oil": w["USO"], "dollar": w["UUP"], "crypto": w["BTC-USD"]}
     d = pd.DataFrame({k: 100 * v.pct_change(fill_method=None) for k, v in out.items()})
-    d["yield"] = bp(yield10)
+    d["yield"] = bp(yield10) if yield10 is not None else np.nan
     d["credit"] = bp(spread) if spread is not None else np.nan
     return d[list(DRIVERS)]
 

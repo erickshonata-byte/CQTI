@@ -80,13 +80,15 @@ class Page(unittest.TestCase):
         self.assertEqual(len(s.ids), len(set(s.ids)))
         missing = {i for _, chapters in P.NAV for i, _ in chapters if i not in s.ids}
         desk = {"theses", "geopolitics", "breadth", "relations", "flows", "volatility", "sectors", "factors", "earnings", "regimes", "simulations", "stress", "attribution"}
-        self.assertEqual(missing, {"decision", "plans", "forecast", "implied", "explorer", "validation", "record"} | desk | {"liquidity", "contagion", "modellab", "valuation", "lab", "changes", "catalysts", "allocation", "concentration"})      # no forecast study and no research data were passed
+        self.assertEqual(missing, {"plans", "forecast", "implied", "explorer", "validation", "record"} | desk | {"liquidity", "contagion", "modellab", "valuation", "lab", "catalysts", "allocation", "premia"})      # no forecast study and no research data were passed
         app = (REPO_ROOT / "python" / "cqti" / "intelligence" / "assets" / "app.js").read_text(encoding="utf-8")
         self.assertRegex(app, r"\bexplorer: \(\) => \{ forecasts\(\)")      # the script draws a chapter by its name; a wrong name leaves it empty
         links = set(re.findall(r'href="#([\w-]+)"', page))
         self.assertTrue(links)
         self.assertEqual(links - set(s.ids), set())      # every link on the page leads somewhere
         self.assertNotIn('href="#forecast"', page)
+        self.assertIn("insights", s.ids)                 # merged into another chapter, and its old address still works
+        self.assertEqual(set(P.MERGED) & {i for _, chapters in P.NAV for i, _ in chapters}, set())
         self.assertNotIn(">nan", page.lower())
         x = {a["symbol"]: a["outlook"] for a in json.loads(re.search(r'id="data">(.*?)</script>', page, re.S)[1])["assets"]}
         self.assertEqual(sum(x["SPY"]["prob"].values()), 100)

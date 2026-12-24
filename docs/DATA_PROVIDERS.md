@@ -88,12 +88,16 @@ data/cqti.duckdb : VIEW ohlcv  (read from Python, R via duckdb/arrow, Stata via 
 | Aswath Damodaran (NYU) | implied equity risk premium | monthly; the file counts dates from 1904 |
 | TradingView widgets, Binance public stream | live prices in the browser | display only, no account; never stored or used by a model |
 | Wikipedia | S&P 500 member list | today's members only |
+| Binance futures and file archive | daily prices, dollar volume and funding of every coin future since 2019, dead coins included | used only by `run_cqti.py premia`; no key. Names come from the archive, so removed coins are found. Stored in `data/raw/premia/` with a manifest |
+| OKX (instruments, candles, funding) | weekly forward record of the coin rules | public, no account. Used because Binance futures may not answer from GitHub's machines |
 | Yahoo Finance | member prices, options, analyst estimates | see above; personal research only |
 
 ## Not available yet (needs a licensed or alternative source)
 
 - Point-in-time fundamentals.
-- Delisted-security histories.
+- Delisted-security histories (shares and funds). Dead coin futures are covered since 2026-12-24.
+- Single futures contracts after they expire, so no true oil or gold curve history.
+- Deribit's volatility index history: Deribit had switched the method off on 2026-12-24. Saved copies start in July 2024.
 - Intraday bid/ask quotes, which would allow empirical spread estimates.
 - Borrow rates.
 - Index constituent history.

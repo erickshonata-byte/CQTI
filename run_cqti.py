@@ -195,6 +195,17 @@ def cmd_portfolio(args: argparse.Namespace, cfg: dict) -> int:
     return 0
 
 
+def _held_now(cfg: dict, strategy: str, symbols: list[str] | None) -> dict[str, float] | None:
+    """Weights of a strategy on its last finished bar, with the settings of the comparison run. None without data."""
+    try:
+        cls, params, _, data, *_ = _load_run(argparse.Namespace(strategy=strategy, symbols=symbols, start=None, end=None), cfg)
+    except SystemExit as e:
+        log.warning("no weights for %s: %s", strategy, e)
+        return None
+    w = cls(**params).target_weights(data).iloc[-1].fillna(0.0)
+    return {s: float(x) for s, x in w[w.abs() > 1e-4].items()}
+
+
 def _research_view(cfg: dict) -> dict:
     """Saved strategy, portfolio, company and paper results, and what each strategy would hold today."""
     import numpy as np
@@ -323,6 +334,7 @@ def _forecast_intel(st: dict, macro, days: dict, y2, cfg: dict, fcfg: dict, vcfg
 
 def cmd_dashboard(args: argparse.Namespace, cfg: dict) -> int:
     """The one CQTI page: markets, economy, signals, strategies, risk. Research only; sends no orders."""
+    import json
     import pandas as pd
     import yaml
     from backtesting.validation import drop_incomplete_bars
@@ -330,7 +342,7 @@ def cmd_dashboard(args: argparse.Namespace, cfg: dict) -> int:
     from cqti.data.pipeline import ingest
     from cqti.data.providers import get_provider
     from cqti.data.storage import Storage, wide_prices
-    from cqti.intelligence import dashboard, desk_build, desk_data, forecast_intel, forecasts, implied, lab_build, official, quant_insights, report, takeaways, trade_plan
+    from cqti.intelligence import dashboard, desk_build, desk_data, forecast_intel, forecasts, implied, lab_build, official, premia_live, quant_insights, report, scenarios, takeaways, trade_plan
     from models.forecasting import cost_per_side
     from cqti.intelligence import market_report as mk
     from cqti.manifest import build_manifest, sha256_file, write_json
@@ -409,6 +421,26 @@ def cmd_dashboard(args: argparse.Namespace, cfg: dict) -> int:
         R["px"] = px
         R["lab"] = lab_build.build(f, raw, data, m, d, fx, R, px, lcfg, rcfg, cfg["costs"], root)
     R["notes"] = desk_build.notes(day, m, R)
+    pcfg = yaml.safe_load((REPO_ROOT / "config" / "premia.yaml").read_text(encoding="utf-8"))
+    cal, capital = dashboard.calendar_days(now), cfg["backtest"]["initial_capital"]
+    fx["costs_now"] = {}
+    for v in V:
+        size = next((c["size"] for c in [trade_plan.side_case(v, "long", fcfg["decision"], 0.0)] if c["size"]), None) if v.get("stop_pct") and v.get("trade_price") else None
+        b = tb.get(v["meta"]["trade"])
+        if size and b is not None:
+            fx["costs_now"][v["symbol"]] = trade_plan.cost_today(size * capital, b, v["meta"]["class"], cfg["costs"], pcfg["costs"], trade_plan.thin_reason(v["meta"]["class"], now, cal))
+    study = REPO_ROOT / pcfg["results"]
+    study = json.loads(study.read_text(encoding="utf-8")) if study.exists() else None
+    ledger, closes = REPO_ROOT / pcfg["live"]["ledger"], {s: x["close"].dropna() for s, x in {s: g.set_index("ts") for s, g in drop_incomplete_bars(have).groupby("symbol")}.items()}
+    held = {name: w for name, n, syms in (("Fund momentum (older rule)", "xs_momentum", None), ("Bitcoin trend (older rule)", "ts_momentum", ["BTC-USD"])) if (w := _held_now(cfg, n, syms)) is not None}
+    vols = {"Volatility premium, S&P 500": closes.get("^VIX"), "Volatility premium, Bitcoin": raw.get("dvol BTC")}
+    missed = {} if args.no_record else premia_live.record(ledger, pcfg, now, f.text, closes, held, vols)
+    side = lambda c: sum(cfg["costs"][x][c] for x in ("commission_bps", "half_spread_bps", "slippage_bps"))  # noqa: E731
+    bps = {r: pcfg["costs"]["perp_bps"] for r in premia_live.COIN_RULES} | {"Funding carry, BTC and ETH": (side("crypto") + pcfg["costs"]["major_perp_bps"]) / 2, "Oil carry": side("etf"), "Fund momentum (older rule)": side("etf"), "Bitcoin trend (older rule)": side("crypto")}
+    fx["premia"] = {"study": study, "forward": {"rows": premia_live.outcomes(scenarios.read_ledger(ledger), pcfg, closes, bps), "weeks": pcfg["live"]["review_weeks"], "errors": missed}}
+    mp = REPO_ROOT / "research" / "macro_predictors" / "results.json"
+    fx["macro_study"] = json.loads(mp.read_text(encoding="utf-8")) if mp.exists() else None
+    fx["every"] = premia_live.every_test(d, fx, R, study, pcfg["pass"]["fdr"], fx["macro_study"])
     fx["takeaways"], fx["plans"] = takeaways.build(fx, d, m, now), trade_plan.plans(fx)
     if px is not None:
         lab_build.monitor(m, d, R, data, raw, px, now, write=not args.no_record)
@@ -419,9 +451,9 @@ def cmd_dashboard(args: argparse.Namespace, cfg: dict) -> int:
     write_json(out / "data.json", {"market": mk.snapshot(m), "signals": dashboard.clean(
         {k: d[k] for k in ("findings", "tests", "pooled", "corr")} | {"assets": [
             {k: x for k, x in v.items() if k != "_series"} for v in d["assets"]]}), "forecasts": dashboard.clean({k: fx[k] for k in (
-                "views", "study", "conclusion", "live", "drivers", "intel", "implied", "takeaways", "plans")}), "research": dashboard.clean(desk_build.snapshot(R))})
+                "views", "study", "conclusion", "live", "drivers", "intel", "implied", "takeaways", "plans", "premia", "every")}), "research": dashboard.clean(desk_build.snapshot(R))})
     write_json(out / "manifest.json", build_manifest(
-        "dashboard", config={"cqti": cfg, "insights": q, "market_report": mr, "forecasting": fcfg, "forecast_validation": vcfg, "research_desk": rcfg, "research_lab": lcfg, "implied": icfg}, official_data=str(f.dir), close_hash=close_hash,
+        "dashboard", config={"cqti": cfg, "insights": q, "market_report": mr, "forecasting": fcfg, "forecast_validation": vcfg, "research_desk": rcfg, "research_lab": lcfg, "implied": icfg, "premia": pcfg}, official_data=str(f.dir), close_hash=close_hash,
         last_close={v["symbol"]: v["date"] for v in d["assets"]},
         market_sha256={p.name: sha256_file(p) for p in sorted((root / "market").rglob("*.parquet"))}))
     if args.record_trials:
@@ -442,6 +474,41 @@ def cmd_dashboard(args: argparse.Namespace, cfg: dict) -> int:
     for k, v in f.errors.items():
         print(f"unavailable: {k}: {v}")
     print(f"dashboard: {out / 'index.html'}")
+    return 0
+
+
+def cmd_premia(args: argparse.Namespace, cfg: dict) -> int:
+    """The pre-registered tests of risk premia and coin rankings. Downloads about 800 coins once, then uses the stored files."""
+    import pandas as pd
+    import yaml
+    from backtesting.validation import drop_incomplete_bars
+    from cqti.config import REPO_ROOT
+    from cqti.data.premia_data import Source
+    from cqti.data.storage import Storage, wide_prices
+    from cqti.intelligence import premia_study
+    from cqti.research.trials import frame_hash
+    from models import premia
+
+    P = yaml.safe_load((REPO_ROOT / "config" / "premia.yaml").read_text(encoding="utf-8"))
+    now = pd.Timestamp.now(tz="UTC")
+    end = pd.Timestamp(args.end) if args.end else now.tz_localize(None).normalize()
+    root = resolve_path(cfg["paths"]["data_root"])
+    have = drop_incomplete_bars(Storage(root).read_market(["^VIX", "^GSPC", "^IRX", P["oil_carry"]["fund"], P["oil_carry"]["front"]]))
+    src = Source(root / "raw" / "premia" / str(end.date()))
+    S = premia_study.series(wide_prices(have, "close"), wide_prices(have, "adj_close"), src, root / "raw", P, end)
+    K = premia_study.coins(src, P, end)
+    if K["errors"]:
+        print(f"not downloaded: {K['errors']}")
+        if len(K["errors"]) > 0.02 * K["listed"]:
+            raise SystemExit("too many coins are missing; run the command again, finished files are kept")
+    T = premia.judge(premia_study.tests(P, K, S, cfg["costs"]), P["pass"], P["bootstrap"])
+    out = premia_study.write(REPO_ROOT / P["results"], T, K, P, S, now)
+    if args.record_trials:
+        _trial_register(cfg).append_many(premia_study.records(T, P, frame_hash(K["close"])))
+    print(f"coins: {K['listed']} listed, {K['used']} used at least once, {len(K['dead'])} of those no longer trade")
+    for t in out["tests"]:
+        print(f"{t['name']:34s} {t['grade']:15s} Sharpe {t['sharpe']:+.2f}, 2x costs {t['sharpe2']:+.2f} ({t['range'][0]:+.2f} to {t['range'][1]:+.2f}) p={t['p']:.3f} n={t['n']} {t['from']}..{t['to']}")
+    print(f"results: {REPO_ROOT / P['results']}")
     return 0
 
 
@@ -799,6 +866,10 @@ def build_parser() -> argparse.ArgumentParser:
     da.add_argument("--record-trials", action="store_true", help="add the signal tests to the trial register")
     da.add_argument("--pdf", action="store_true", help="also write the weekly market pages as a PDF")
     da.set_defaults(func=cmd_dashboard)
+    pr = sub.add_parser("premia", help="tests of risk premia and coin rankings (about 20 minutes the first time)")
+    pr.add_argument("--end", help="first UTC day left out, YYYY-MM-DD (default: today)")
+    pr.add_argument("--record-trials", action="store_true", help="add every setting to the trial register")
+    pr.set_defaults(func=cmd_premia)
     fu = sub.add_parser("fundamentals", help="statement analysis, valuation ranges, screening")
     fu.add_argument("--symbols", nargs="*")
     fu.add_argument("--ingest", action="store_true", help="download the latest annual statements")
