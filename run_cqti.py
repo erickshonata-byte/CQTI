@@ -330,7 +330,7 @@ def cmd_dashboard(args: argparse.Namespace, cfg: dict) -> int:
     from cqti.data.pipeline import ingest
     from cqti.data.providers import get_provider
     from cqti.data.storage import Storage, wide_prices
-    from cqti.intelligence import dashboard, desk_build, desk_data, forecast_intel, forecasts, implied, lab_build, official, quant_insights, report
+    from cqti.intelligence import dashboard, desk_build, desk_data, forecast_intel, forecasts, implied, lab_build, official, quant_insights, report, takeaways, trade_plan
     from models.forecasting import cost_per_side
     from cqti.intelligence import market_report as mk
     from cqti.manifest import build_manifest, sha256_file, write_json
@@ -395,6 +395,8 @@ def cmd_dashboard(args: argparse.Namespace, cfg: dict) -> int:
           "drivers": forecasts.drivers(m["macro"]["facts"], m["rows"]), "cfg": fcfg}
     icfg = yaml.safe_load((REPO_ROOT / "config" / "implied.yaml").read_text(encoding="utf-8"))
     fx["implied"] = implied.today(f.text, f.reused.get, icfg, now, REPO_ROOT, write=not args.no_record)
+    fx["risk"] = {"configured": limits is not None, "message": msg}
+    fx["costs"] = {s: 2 * cost_per_side(a["class"], cfg["costs"]) for s, a in fcfg["assets"].items()}
     fx["intel"] = forecast_intel.today(_forecast_intel(st_f, macro, {k: days[k] for k in vcfg["events"]["kinds"]}, data.get("DGS2"), cfg, fcfg, vcfg, root),
                                        st_f, V, m["ahead"], days, led, done, REPO_ROOT / lcfg["theses"]["ledger"], fcfg, vcfg, now)
 
@@ -407,6 +409,7 @@ def cmd_dashboard(args: argparse.Namespace, cfg: dict) -> int:
         R["px"] = px
         R["lab"] = lab_build.build(f, raw, data, m, d, fx, R, px, lcfg, rcfg, cfg["costs"], root)
     R["notes"] = desk_build.notes(day, m, R)
+    fx["takeaways"], fx["plans"] = takeaways.build(fx, d, m, now), trade_plan.plans(fx)
     if px is not None:
         lab_build.monitor(m, d, R, data, raw, px, now, write=not args.no_record)
     for k, v in R["errors"].items():
@@ -416,7 +419,7 @@ def cmd_dashboard(args: argparse.Namespace, cfg: dict) -> int:
     write_json(out / "data.json", {"market": mk.snapshot(m), "signals": dashboard.clean(
         {k: d[k] for k in ("findings", "tests", "pooled", "corr")} | {"assets": [
             {k: x for k, x in v.items() if k != "_series"} for v in d["assets"]]}), "forecasts": dashboard.clean({k: fx[k] for k in (
-                "views", "study", "conclusion", "live", "drivers", "intel", "implied")}), "research": dashboard.clean(desk_build.snapshot(R))})
+                "views", "study", "conclusion", "live", "drivers", "intel", "implied", "takeaways", "plans")}), "research": dashboard.clean(desk_build.snapshot(R))})
     write_json(out / "manifest.json", build_manifest(
         "dashboard", config={"cqti": cfg, "insights": q, "market_report": mr, "forecasting": fcfg, "forecast_validation": vcfg, "research_desk": rcfg, "research_lab": lcfg, "implied": icfg}, official_data=str(f.dir), close_hash=close_hash,
         last_close={v["symbol"]: v["date"] for v in d["assets"]},

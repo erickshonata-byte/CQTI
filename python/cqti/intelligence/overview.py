@@ -10,6 +10,7 @@ from . import brief, desk
 from . import desk_view as dv
 from . import forecast_view as fv
 from . import lab_view as lv
+from . import plan_view as pv
 from . import report as rp
 from .fmt import esc
 
@@ -107,9 +108,12 @@ def page(fx: Row, d: Row, m: Row, r: Row, T: Any, R: Row | None) -> str:
     extra = f"<dt>Strategies supported</dt><dd>{sum(x['grade'] == 'Supported' for x in s['rows'])} of {len(s['rows'])}</dd>" if s else ""
     head = esc(a.get("headline") or "Markets today")
     dek = f'<p class="dek">{T(a["standfirst"])}</p>' if a.get("standfirst") else ""
-    text = f'<p class="sum">{T(a["summary"])}</p>' if a.get("summary") else '<p class="sum">There is no analyst commentary for today. Every number is current.</p>'
+    auto = fx.get("takeaways")
+    text = (f'<p class="sum">{T(a["summary"])}</p>' if a.get("summary") else f'<p class="sum">{esc(auto["conclusion"])}</p>' if auto
+            else '<p class="sum">There is no analyst commentary for today. Every number is current.</p>')
     out = (f'<section id="summary"><div class="hero"><div><h1>{head}</h1>{dek}{text}</div><aside class="stanceb" aria-label="CQTI research stance"><span>Research stance, new positions</span><strong>{new.capitalize() if new in ("WAIT", "NO TRADE") else new}</strong>'
            f'<p>{esc(why)}</p><dl><dt>Positions already held</dt><dd>{old.capitalize()}</dd><dt>Forecast and signal tests passed</dt><dd>{good} of {n}</dd>{extra}<dt>Approved by the risk engine</dt><dd>{brief.approved(r)}</dd></dl></aside></div>')
+    out += pv.takeaways(auto, conclusion=bool(a.get("summary"))) if auto else ""
     out += state(R, m) + '<p class="mut">These describe today. They are not signals. Choose one to see its evidence.</p>'
 
     drv = [x for x in fx["drivers"] if x["direction"]][:6] or fx["drivers"][:4]
@@ -122,7 +126,7 @@ def page(fx: Row, d: Row, m: Row, r: Row, T: Any, R: Row | None) -> str:
             f'<div><h2>What drives markets</h2>{dr}<p class="mut" style="margin-top:8px">Figures are data. The effect on stocks is the usual one, and it is our judgement.</p></div></div>')
     out += f'<h3 class="grp">The case for US stocks today, step by step</h3>{frame(first, fx, m, R, T)}'
     if a.get("takeaways"):
-        out += '<h3 class="grp">What matters now</h3><ol class="find">' + "".join(f'<li><b>{esc(x["tag"])}</b><p>{T(x["text"])}</p></li>' for x in a["takeaways"]) + "</ol>"
+        out += '<h3 class="grp">What matters now, analyst judgement</h3><ol class="find">' + "".join(f'<li><b>{esc(x["tag"])}</b><p>{T(x["text"])}</p></li>' for x in a["takeaways"]) + "</ol>"
 
     top = sorted(m["risks"], key=lambda x: -x["score"])[:4]
     risk = rows([(esc(x["name"]), T(x["why"]), f'{rp.dots(x["level"])}', "") for x in top])

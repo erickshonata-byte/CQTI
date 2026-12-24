@@ -21,6 +21,7 @@ from . import desk_view as dv
 from . import forecast_view as fv
 from . import implied_view as mv
 from . import intel_view as iv
+from . import plan_view as pv
 from . import lab_view as lv
 from . import report as rp
 from .fmt import esc, num
@@ -38,7 +39,7 @@ NAV = (("Overview", (("summary", "Overview"),)),
        ("Quantitative Forecasts", (("forecast", "Forecast overview"), ("implied", "Market-implied outlook"), ("explorer", "Forecast explorer"), ("modellab", "Model laboratory"), ("simulations", "Scenarios and simulations"), ("validation", "Forecast validation"))),
        ("Fundamental Research", (("valuation", "Valuation"), ("earnings", "Earnings"), ("companies", "Company research"))),
        ("Strategy Laboratory", (("lab", "Strategy comparison"), ("evidence", "Signals and portfolios"))),
-       ("Investment Opportunities", (("theses", "Investment theses"), ("changes", "Thesis changes"), ("catalysts", "Catalysts"), ("decision", "Decision matrix"), ("insights", "Insights"))),
+       ("Investment Opportunities", (("theses", "Investment theses"), ("changes", "Thesis changes"), ("catalysts", "Catalysts"), ("decision", "Decision matrix"), ("plans", "Quant trade plans"), ("insights", "Insights"))),
        ("Portfolio Intelligence", (("allocation", "Asset allocation"), ("attribution", "Attribution"))),
        ("Risk Monitor", (("risk", "Risk engine and losses"), ("concentration", "Concentration and tails"), ("stress", "Stress tests"))),
        ("Forecast Ledger", (("record", "Track record"),)),
@@ -363,6 +364,7 @@ def render(d: dict[str, Any], q: dict[str, Any], m: dict[str, Any] | None, r: di
              desk("concentration", "Risk concentration and tail risk", "Where the danger gathers", lambda: lv.concentration(L, R, charts)),
              desk("attribution", "Performance attribution", "Where results came from", lambda: dv.attribution(R, r)),
              ("decision", sec("decision", "Decision matrix", "One week ahead", brief.matrix(fx, m, T) + more("Scenario levels for the week", rep(fv.decision_table(fx, m, T, lean=False)))) if both else ""),
+             ("plans", sec("plans", "Quant trade plans", "Six gates, levels and size for every market", pv.chapter(fx["plans"])) if both and fx.get("plans") else ""),
              ("forecast", sec("forecast", "Forecast overview", "Every market, and how far to trust the number", iv.overview(fx, m) if intel else brief.matrix(fx, m, T)) if both else ""),
              ("implied", sec("implied", "Market-implied outlook", "What option and event prices expect, next to CQTI", mv.chapter(fx)) if both and fx.get("implied") else ""),
              ("explorer", sec("explorer", "Forecast explorer", "Choose a market", fv.forecast(fx, m, T, iv.explore if intel else None)) if both else ""),
