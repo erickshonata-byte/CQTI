@@ -424,7 +424,7 @@ Invocation: ask in natural language ("use the risk-manager agent to review …")
 As of 2026-12-24 (detail and run instructions: `docs/PROJECT_STATUS.md`):
 - **Guidance:** this charter; 20 skills in `.claude/skills/`; 6 research agents in
   `.claude/agents/` (§15). Skill snippets are reference guidance and have not been executed.
-- **Built and unit-tested (444 tests, stdlib `unittest`; pytest is not installed):**
+- **Built and unit-tested (454 tests, stdlib `unittest`; pytest is not installed):**
   - data layer (`python/cqti/data/`)
   - research engine and R bridge (`python/cqti/research/`)
   - 7 strategies (`strategies/`, status IMPLEMENTED)
@@ -439,7 +439,8 @@ As of 2026-12-24 (detail and run instructions: `docs/PROJECT_STATUS.md`):
     - research lab: `config/research_lab.yaml` (rl-1.0, do not tune), `lab_build.py`, `lab_view.py`, `models/strategy_lab.py`, `allocation.py`, `contagion.py`, `valuation.py`. Adds allocation, valuation, contagion, liquidity, model disagreement, thesis changes and catalysts. First run 2026-12-21: 0 of 8 strategies and 0 of 7 other mixes supported (PROTOTYPE, `research/strategy_lab/RESULTS.md`). `research/theses/history.jsonl` is append-only; never edit it
     - market-implied outlook: `config/implied.yaml` (im-1.0, do not tune), `implied.py`, `implied_view.py`. Bitcoin and Ethereum option chances from Deribit, and Fed and CPI odds from Kalshi, next to CQTI's own forecasts. Public data, no keys; never fed into a model. Since im-1.1 it also records option open interest per expiry, max pain and the largest put and call strikes, for a pre-registered pin and sweep test. First snapshot 2026-12-23 (PROTOTYPE, `research/implied/README.md`). `research/implied/ledger.jsonl` and `outcomes.jsonl` are append-only; never edit them
     - risk premia and coin rankings: `config/premia.yaml` (pr-1.0, do not tune), `models/premia.py`, `premia_data.py`, `premia_study.py`, `premia_live.py`, `premia_view.py`. `python run_cqti.py premia` tests funding carry, volatility premia, oil carry and rankings of the 40 most traded coins, dead coins included. First run 2026-12-24: 0 of 7 supported (PROTOTYPE, `research/premia/RESULTS.md`). `research/premia/ledger.jsonl` is the weekly forward record, append-only; never edit it, no verdict before 52 weeks
-    - macro indicators against US stocks: `research/macro_predictors/` (mp-1.0). First run 2026-12-24: 0 of 96 tests supported (PROTOTYPE)
+    - macro indicators against US stocks: `research/macro_predictors/` (mp-1.0). First run 2026-12-24: 0 of 96 tests supported (PROTOTYPE). Rerun on first-release figures from ALFRED (mp-1.1, 2026-12-25): again 0 of 96
+    - free data sources, added 2026-12-25: SEC statements with real filing dates (`python/cqti/fundamentals/edgar.py`), second-source price checks and Cboe's own VIX bars at ingest (`python/cqti/data/crosscheck.py`, `python run_cqti.py crosscheck`). Every `dashboard` run that ingests also updates the company report. Prices of failed companies are still missing; the bias is 5 to 6 points a year for today's S&P 500 members since 2010 (`research/survivorship/`)
     - forecast against actual and alpha analysis: `config/alpha.yaml` (al-1.0, do not tune), `models/alpha.py`, `alpha_build.py`, `alpha_view.py`. A regression forecasts volatility (12 of 14 tests passed; a risk tool, not an edge). Alpha found in 3 of 13 rules on 2026-12-24, none of which passed its own main test (PROTOTYPE, `research/alpha/RESULTS.md`)
     - `premia_live.every_test` corrects all main tests on the page together
     - conclusion and plans: `takeaways.py` writes the overview's conclusion and key takeaways from computed results with fixed wording; `trade_plan.py` and `plan_view.py` show, per market, the six gates of `forecasts.decide` (data, tested model, double costs, stop and target payoff, risk limits, risk engine), conditional levels, size and what would change the call. They add no decision rule; research and paper simulation only
@@ -449,8 +450,8 @@ As of 2026-12-24 (detail and run instructions: `docs/PROJECT_STATUS.md`):
   - portfolio construction, constraints and multi-strategy backtest (`portfolio/`)
   - risk engine with veto (`risk/`)
   - simulated-only `execution/`, including an append-only paper-account ledger
-  - CLI `run_cqti.py` (`ingest`, `status`, `strategies`, `backtest`, `diagnose`, `compare`, `portfolio`, `fundamentals`, `premia`, `dashboard`, `preview`, `paper`; paper is simulation only)
-- **Data:** yfinance daily bars, 2010-01-01 onwards, for the 23 symbols in `config/cqti.yaml`.
+  - CLI `run_cqti.py` (`ingest`, `status`, `crosscheck`, `strategies`, `backtest`, `diagnose`, `compare`, `portfolio`, `fundamentals`, `premia`, `dashboard`, `preview`, `paper`; paper is simulation only)
+- **Data:** yfinance daily bars (VIX corrected with Cboe's), 2010-01-01 onwards, for the 23 symbols in `config/cqti.yaml`.
   They are stored locally in `data/`, which is git-ignored.
   - The data are research-grade and survivorship-biased.
 - **Results:** all 7 strategies have research backtests in `reports/` (generated, git-ignored). None is VALIDATED.

@@ -2,13 +2,14 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Callable
 
 import pandas as pd
 
 from ..logging_utils import get_logger
 from ..manifest import build_manifest, write_json
-from .providers.base import DataProvider, ProviderError
+from .crosscheck import official_bars
+from .providers.base import DataProvider, ProviderError, RawFetch
 from .storage import Storage, weekend_bars
 from .validation import validate_ohlcv
 
@@ -31,8 +32,9 @@ def _vcfg(cfg: dict[str, Any], asset_class: str) -> dict[str, Any]:
 
 def ingest(cfg: dict[str, Any], provider: DataProvider, storage: Storage,
            universe: dict[str, list[str]], start: str, end: str | None = None,
-           interval: str = "1d") -> IngestSummary:
-    """Ingest every symbol; a failure on one symbol is recorded and does not stop the others."""
+           interval: str = "1d", official: dict[str, Callable[[], RawFetch]] | None = None) -> IngestSummary:
+    """Ingest every symbol; a failure on one symbol is recorded and does not stop the others.
+    `official`: symbols whose publisher's own bars replace wrong ones (crosscheck.OFFICIAL)."""
     summary = IngestSummary()
     for asset_class, symbols in universe.items():
         for sym in symbols:
@@ -45,12 +47,21 @@ def ingest(cfg: dict[str, Any], provider: DataProvider, storage: Storage,
                 if partial.any():
                     log.info("%s: %d in-progress bar(s) not stored", sym, int(partial.sum()))
                     canon = canon.loc[~partial]
+                inputs, fixed = [raw_path.as_posix()], []
+                if sym in (official or {}):
+                    try:
+                        own = official[sym]()
+                        canon, fixed = official_bars(canon, own.frame)
+                        inputs.append(storage.write_raw(own, "Published by the index owner; personal research use.").as_posix())
+                        log.info("%s: %d bar(s) replaced by the publisher's", sym, len(fixed))
+                    except (OSError, ValueError, KeyError) as e:      # keep the provider's bars and say so
+                        log.warning("%s: publisher's bars not used: %s", sym, e)
                 res = validate_ohlcv(canon, asset_class, **_vcfg(cfg, asset_class))
                 rep = res.report.to_dict()
                 storage.write_processed(res.valid, res.quarantine, sym, asset_class, rep)
                 if len(res.valid):
                     storage.write_market(res.valid, sym, asset_class, {
-                        "raw_inputs": [raw_path.as_posix()], "provider": provider.name,
+                        "raw_inputs": inputs, "replaced_bars": fixed, "provider": provider.name,
                         "validation_passed": res.report.passed})
                 summary.reports[sym] = rep
                 summary.ok.append(sym)

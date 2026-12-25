@@ -27,3 +27,13 @@ Measured by AUC (0.5 is a coin toss), whole sample, direction as above except VI
 average size and direction of moves on past Fed, GDP and PCE days. None of this is a forecast.
 
 **Change before any result (2026-12-24).** The Federal Reserve site refused automated requests for the excess bond premium, so that indicator is dropped: 16 indicators, 96 tests.
+
+## First-release rerun (mp-1.1), written 2026-12-25 before its first run
+
+- Why: mp-1.0 used today's revised figures. A forecaster in 2005 did not have them.
+- Change: unemployment, inflation, building permits and real money growth are rebuilt from ALFRED, the archive of past versions of FRED. For each month end from December 1999, the
+  indicator is computed only from the figures on file that day. Earlier months come from the December 1999 version. Code: `first_release.py`.
+- Not changed: jobless claims, national activity and financial conditions, whose archives start too late (the last two around 2011). They stay revised and are still flattered.
+- Tests, periods, directions and pass rule are those of mp-1.0. The four indicators replace their revised versions, and the correction again covers all 96 tests.
+- Reported for the four: out-of-sample R2 with revised and with first-release figures. If the revised figures did better, the difference was hindsight.
+- This is a second look at the same period, so a pass here would still need the forward record.

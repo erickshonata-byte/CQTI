@@ -50,8 +50,12 @@ research:
 # Fundamental research (`python run_cqti.py fundamentals`). Everything under `valuation` is an
 # ASSUMPTION printed in each report, not data and not a calibrated estimate.
 fundamentals:
-  provider: yfinance
-  # yfinance gives no filing dates. 90 days is the longest 10-K deadline (non-accelerated filers),
+  # sec_edgar: figures and filing dates from the SEC (free, no key); items a company does not tag come from Yahoo and are named in the
+  # report. yfinance: Yahoo only. Without a stored SEC copy, Yahoo is used and the report says so. Added 2026-12-25.
+  provider: sec_edgar
+  cik: {AAPL: 320193, MSFT: 789019, JPM: 19617, XOM: 34088, JNJ: 200406}
+  history_years: 5                  # the SEC has about 18; five keeps the growth rate and medians comparable with earlier reports
+  # Only for Yahoo figures: it gives no filing dates. 90 days is the longest 10-K deadline (non-accelerated filers),
   # so a period is never used before a US filer had to have reported it.
   reporting_lag_days: 90
   sector: {AAPL: technology, MSFT: technology, JPM: financial, XOM: energy, JNJ: healthcare}

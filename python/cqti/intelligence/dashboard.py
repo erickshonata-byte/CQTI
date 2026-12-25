@@ -270,7 +270,7 @@ def sources(d: dict[str, Any], m: dict[str, Any] | None, T: Any) -> str:
         notes += [T(x) for x in [*m["notes"], *(m["analyst"].get("notes") or [])]]
         notes += [esc(f"Unavailable or too old: {gaps}.")] if gaps else []
         out += f'<h3 class="grp">Weekly probabilities</h3><div class="rp">{rp.method(m)}</div>'
-    notes += ["Prices are Yahoo daily bars. Funds stand in for indices, gold, bonds and the dollar where a rule must be tradable.",
+    notes += ["Prices are Yahoo daily bars, checked against Cboe, Coinbase, the US Treasury and State Street where they publish the same market. Wrong VIX bars are replaced by Cboe's own. Funds stand in for indices, gold, bonds and the dollar where a rule must be tradable.",
               "The assets were chosen today, and several are known winners. Earlier CQTI work already used 2021 onwards, so the test period is not untouched.",
               "Results are historical simulations, not forecasts of return and not investment advice. No signal or strategy here is validated. No orders are sent.",
               "Prepared with the help of AI for personal research."]

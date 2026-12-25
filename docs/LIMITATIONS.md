@@ -3,13 +3,17 @@
 CQTI is **not production-ready**. It is a tested research and simulation platform. No strategy is VALIDATED, and no risk limits are approved.
 
 ## Data
-- **Single source.** yfinance is unofficial, has no service guarantee, and is licensed for personal research only.
+- **Mostly one source.** yfinance is unofficial, has no service guarantee, and is licensed for personal research only. Eight of the 23 core symbols have a second source since
+  2026-12-25. The other funds and all single shares have none.
 - **Survivorship bias.** Universes contain only symbols listed today, and delisted securities are unavailable. The 5-stock factor universe also has **hindsight bias**: its names were chosen knowing their success.
-- **No point-in-time data.** There are no vintages or index-membership history. Adjusted closes are back-adjusted with Yahoo's undocumented method.
+  - **Measured 2026-12-25** (`research/survivorship/`): today's S&P 500 members, held in equal parts since 2010, made 18.2% a year; the RSP fund, which held the failures, made 12.4%.
+    A test on today's large US names can therefore be flattered by 5 to 6 points a year.
+- **Point-in-time data exist only for annual company figures and four macro series.** Adjusted closes are back-adjusted with Yahoo's undocumented method.
   - Price-ratio signals are unaffected, but adjusted price *levels* embed later dividends.
 - **Approximate calendar.** The exchange calendar is built from pandas rules and does not model ad-hoc closures or early closes.
 - **Daily bars only.** No intraday data and no quotes.
-- **Fundamentals are restated and undated.** Yahoo gives about four annual periods, as restated, with no filing dates. Availability is assumed to be period end + 90 days. This is fine for a current view but not for backtesting fundamental signals.
+- **Fundamentals:** annual figures and filing dates come from the SEC since 2026-12-25. Items that a company does not tag still come from Yahoo, restated and with an assumed date
+  (period end + 90 days). JPMorgan's debt, cash, interest and depreciation are examples. Tag definitions differ: Exxon's revenue includes other income.
 - **Macro regime uses market proxies only** (yields, ETF ratios, VIX). It contains no official growth, inflation or policy data. Its labels are descriptive and have not been tested for predictive value.
 
 ## Valuation

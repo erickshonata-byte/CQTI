@@ -46,6 +46,12 @@ def checks(m: Row, r: Row, d: Row, fx: Row | None = None, move_gap: float = 1.0,
                     far.append(f"{name} {g[a]:+.1f}% against {g[b]:+.1f}% for {b}")
     add("Two sources, same market", bool(far), (f"Last daily move differs by more than {move_gap:g} point: {'; '.join(far)}. Funds close at a different hour and hold other contracts."
                                               if far else f"The last daily moves of {seen} markets agree with a fund within {move_gap:g} point."), not seen)
+    pc = (fx or {}).get("price_checks")
+    if pc:
+        off = [f"{x['symbol']} {x['last_gap']:+.2f}{x['kind'].replace('pt', ' points')} against {x['source']} on {x['last']}" for x in pc["rows"] if abs(x["last_gap"]) > x["tol"]]
+        miss = f" Not checked today: {', '.join(pc['errors'])}." if pc["errors"] else ""
+        ok = ", ".join(f"{x['symbol']} ({x['source']})" for x in pc["rows"])
+        add("Prices, independent source", bool(off or pc["errors"]), (f"Too far apart: {'; '.join(off)}." if off else f"The latest closes match a second source: {ok}." if ok else "No second source answered.") + miss, not pc["rows"])
     if "^TNX" in px and "US10Y" in m["prices"]:
         a, b = px["^TNX"].dropna(), m["prices"]["US10Y"]
         t = a.index.intersection(b.index)

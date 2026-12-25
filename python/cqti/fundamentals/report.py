@@ -17,6 +17,7 @@ from cqti.manifest import build_manifest, write_json
 from . import analysis as an
 from . import valuation as va
 from .data import FundamentalsStore
+from .edgar import read_best
 
 _OPS = {">=": operator.ge, "<=": operator.le, ">": operator.gt, "<": operator.lt}
 
@@ -114,7 +115,7 @@ def analyse(symbols: list[str], store: FundamentalsStore, market: Storage, cfg: 
     out: dict[str, Any] = {}
     inputs: dict[str, va.Inputs] = {}
     for s in symbols:
-        f = store.read(s, fc["reporting_lag_days"], as_of, fc["provider"])
+        f = read_best(store.root.parents[1], s, fc, as_of)
         if f.empty:
             out[s] = {"error": "no statements available at this date"}
             continue
@@ -134,7 +135,8 @@ def analyse(symbols: list[str], store: FundamentalsStore, market: Storage, cfg: 
         m = {**r.iloc[-1].to_dict(), **mult, "revenue_cagr": an.cagr(f["revenue"])}
         out[s] = {"sector": fc["sector"].get(s, "unclassified"), "price": i.price,
                   "price_date": str(px.index[-1].date()), "market_cap": i.market_cap,
-                  "beta": i.beta, "beta_raw": raw_b, "retrieved_utc": attrs["retrieved_utc"],
+                  "beta": i.beta, "beta_raw": raw_b, "retrieved_utc": attrs["retrieved_utc"], "source": attrs["source"], "filled": attrs["filled"],
+                  "filed": str((f["available_at"].iloc[-1] - pd.Timedelta(days=1)).date()) if attrs["source"] == "SEC filings" else None,
                   "periods": [str(x.date()) for x in f.index], "statements": f, "ratios": r,
                   "multiples": mult, "revenue_cagr": m["revenue_cagr"],
                   "piotroski": an.piotroski(f),
@@ -160,6 +162,14 @@ _PCT = {"gross_margin", "operating_margin", "net_margin", "roe", "roa", "roic", 
         "dividend_yield"}
 
 
+def _source(r: dict[str, Any]) -> str:
+    """Where the statements of one company come from (REPORTED)."""
+    if r["source"] != "SEC filings":
+        return "Yahoo statements with assumed dates. No SEC copy is stored."
+    gaps = f" Not tagged there, so from Yahoo: {', '.join(x.replace('_', ' ') for x in r['filled'])}." if r["filled"] else ""
+    return f"SEC filings. The latest annual report was filed on {r['filed']}.{gaps}"
+
+
 def render(res: dict[str, Any], cfg: dict) -> str:
     fc, a = cfg["fundamentals"], cfg["fundamentals"]["valuation"]
     co = {s: r for s, r in res["companies"].items() if "error" not in r}
@@ -182,8 +192,8 @@ def render(res: dict[str, Any], cfg: dict) -> str:
                  f"{r['piotroski']['score']} of {r['piotroski']['n_available']} available |")
     L += ["", "## Assumptions (ASSUMPTION unless stated)", "",
           f"- Risk-free rate {res['risk_free']:.2%}: {res['risk_free_source']}.",
-          f"- Statement availability: period end + {fc['reporting_lag_days']} days. The vendor "
-          "gives no filing dates.",
+          *[f"- {s}: {_source(r)}" for s, r in co.items()],
+          f"- Yahoo figures count as known {fc['reporting_lag_days']} days after the period ends, because Yahoo gives no filing dates.",
           *[f"- {k}: {v}" for k, v in a.items()], ""]
     if co:
         rel = res["relative"]
@@ -236,10 +246,10 @@ def render(res: dict[str, Any], cfg: dict) -> str:
                 f"{k} {'n/a' if x is None else 'yes' if x else 'no'}"
                 for k, x in r["piotroski"]["signals"].items()) + ".", ""]
     L += ["## Limitations", "",
-          "- Statements are the latest restated vendor values, so an earlier as-of date does not "
-          "reproduce what investors saw then. Do not use these as backtest inputs.",
-          "- Only 4–5 annual periods. The 90-day lag can exclude a year that has already been filed.",
-          "- Vendor-standardized items are not reconciled to filings. Missing values show as n/a.",
+          "- SEC figures are read as filed by the as-of date. Items taken from Yahoo are the latest restated values with an "
+          "assumed date, so they do not reproduce what investors saw then. Do not use those as backtest inputs.",
+          f"- The newest {cfg['fundamentals']['history_years']} fiscal years are used. Total debt from the SEC leaves out operating leases; Yahoo includes them.",
+          "- Missing values show as n/a.",
           "- If interest expense is missing, its add-back is zero, which understates FCFF.",
           "- The company list is today's large caps: survivorship-biased.",
           "- A screen pass is not a trade signal. Positions need a validated strategy and the "

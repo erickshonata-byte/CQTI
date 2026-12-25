@@ -72,6 +72,19 @@ data/cqti.duckdb : VIEW ohlcv  (read from Python, R via duckdb/arrow, Stata via 
 | Indices (`^GSPC`, `^VIX`) | Not directly tradable; use them as benchmarks or signals only. Volume may be zero or meaningless. |
 | Weekend bars | Futures and currencies get a Sunday bar for the first hours of Monday's session. It is not a close, so it is not stored. |
 
+## Added 2026-12-25: free sources against known data gaps (no key)
+
+| Source | Closes which gap | Limits |
+|---|---|---|
+| SEC company facts (`fundamentals/edgar.py`) | real filing dates and the figures as filed, about 18 fiscal years per company | US filers of 10-K only; items a company does not tag come from Yahoo and are named in the report |
+| Cboe index files (`data/crosscheck.py`) | the publisher's own VIX bars: 13 wrong Yahoo bars since 2010 are replaced at every ingest and listed in the lineage file. S&P 500 closes are compared only | each source had one wrong S&P 500 close since 2010 (Cboe 2019-02-28, Yahoo 2021-08-11), so neither overrides the other |
+| Coinbase, US Treasury (FRED), State Street fund values | second source for BTC, ETH, the 10-year yield, SPY, XLE and XLK. Compared, never overwritten. `python run_cqti.py crosscheck` covers the whole history; the dashboard checks the latest closes | crypto closes differed by more than 1% on many days before 2020, because Yahoo mixes exchanges. Since 2023 the typical gap is about 0.02% |
+| ALFRED, the archive of past FRED versions (`research/macro_predictors/first_release.py`) | macro figures as first known | jobless claims, national activity and financial conditions have short archives |
+| Kenneth French portfolios, S&P 500 member history (`research/survivorship/`) | size of the bias from missing failed companies | portfolios only, no single failed company |
+
+**Tried and not used:** Stooq (asks for a browser check, which CQTI does not bypass), Nasdaq's site (no answer), Cboe price history of single shares (refused),
+Yahoo for failed companies (Twitter, SVB, First Republic, Bed Bath & Beyond and Activision all return "not found").
+
 ## Research desk sources (free, no key, stored locally)
 
 | Source | Used for | Note |
@@ -94,12 +107,11 @@ data/cqti.duckdb : VIEW ohlcv  (read from Python, R via duckdb/arrow, Stata via 
 
 ## Not available yet (needs a licensed or alternative source)
 
-- Point-in-time fundamentals.
-- Delisted-security histories (shares and funds). Dead coin futures are covered since 2026-12-24.
+- Point-in-time fundamentals of companies outside the SEC, and quarterly ones (only annual reports are read).
+- Delisted-security histories (shares and funds). Tiingo's public ticker list names Twitter, SVB, First Republic and about 20,000 other ended listings, but its prices need a free personal account; prices not tested. Dead coin futures are covered since 2026-12-24.
 - Single futures contracts after they expire, so no true oil or gold curve history.
 - Deribit's volatility index history: Deribit had switched the method off on 2026-12-24. Saved copies start in July 2024.
 - Intraday bid/ask quotes, which would allow empirical spread estimates.
 - Borrow rates.
-- Index constituent history.
 
 Until these exist, cost assumptions in `config/cqti.yaml` are documented assumptions, not measurements.

@@ -39,13 +39,14 @@ def _universe(cfg: dict, symbols: list[str] | None) -> dict[str, list[str]]:
 
 
 def cmd_ingest(args: argparse.Namespace, cfg: dict) -> int:
+    from cqti.data.crosscheck import OFFICIAL
     from cqti.data.pipeline import ingest
     from cqti.data.providers import get_provider
     from cqti.data.storage import Storage
 
     st = Storage(resolve_path(cfg["paths"]["data_root"]), resolve_path(cfg["paths"]["duckdb"]))
     s = ingest(cfg, get_provider(cfg["data"]["provider"]), st, _universe(cfg, args.symbols),
-               args.start or cfg["data"]["start"], args.end, cfg["data"]["interval"])
+               args.start or cfg["data"]["start"], args.end, cfg["data"]["interval"], OFFICIAL)
     print(f"ingested: {len(s.ok)}  failed: {len(s.failed)}")
     for sym, rep in s.reports.items():
         print(f"  {sym:8s} valid={rep['rows_valid']:6d} quarantined={rep['rows_quarantined']:4d} "
@@ -53,6 +54,42 @@ def cmd_ingest(args: argparse.Namespace, cfg: dict) -> int:
     for sym, err in s.failed.items():
         print(f"  {sym:8s} FAILED: {err}")
     return 0 if not s.failed else 2
+
+
+def _splits(long, symbol: str):
+    """Share splits of one symbol, by session date."""
+    g = long[long["symbol"] == symbol].set_index("ts")["splits"].fillna(0)
+    return g.set_axis(g.index.tz_localize(None))
+
+
+def cmd_crosscheck(args: argparse.Namespace, cfg: dict) -> int:
+    """Compare the stored Yahoo closes with second sources over the whole history. Changes no data."""
+    import yaml
+    import pandas as pd
+    from backtesting.validation import drop_incomplete_bars
+    from cqti.config import REPO_ROOT
+    from cqti.data import crosscheck
+    from cqti.data.storage import Storage, wide_prices
+    from cqti.intelligence import desk_data, official
+    from cqti.manifest import build_manifest, write_json
+
+    root, now = resolve_path(cfg["paths"]["data_root"]), pd.Timestamp.now(tz="UTC").tz_localize(None)
+    have = drop_incomplete_bars(Storage(root).read_market(list(crosscheck.SECOND)))
+    c = wide_prices(have, "close")
+    f = official.Fetcher(root / "raw", reuse_minutes=600)
+    extra = {s: f.attempt(s, lambda s=s: desk_data.parse_navhist(f.blob(f"{desk_data.SSGA}navhist-us-en-{s.lower()}.xlsx"))["nav"]) for s, v in crosscheck.SECOND.items() if v[0] == "State Street"}
+    extra = {s: None if n is None else crosscheck.split_adjust(n, _splits(have, s)) for s, n in extra.items()}
+    extra["^TNX"] = f.attempt("^TNX", lambda: official.parse_csv_series(f.text("https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10&cosd=2010-01-01")))
+    rows, errors = crosscheck.run(f.text, {s: c[s] for s in c}, pd.Timestamp(cfg["data"]["start"]), now.normalize(), extra)
+    f.save_manifest()
+    for r in rows:
+        print(f"  {r['symbol']:8s} {r['source']:12s} {r['days']:5d} days from {r['from']}  typical gap {r['typical']:.3f}{r['kind']}  worst {r['worst']:.2f}{r['kind']} on {r['worst_day']}  over {r['tol']}{r['kind']}: {r['over']}")
+    for s, e in errors.items():
+        print(f"  {s:8s} not checked: {e}")
+    out = resolve_path(cfg["paths"]["reports"]) / "logs" / "crosscheck.json"
+    write_json(out, {"rows": rows, "not_checked": errors, "manifest": build_manifest("crosscheck", official_data=str(f.dir))})
+    print(f"report: {out}")
+    return 0
 
 
 def cmd_status(args: argparse.Namespace, cfg: dict) -> int:
@@ -126,6 +163,7 @@ def cmd_fundamentals(args: argparse.Namespace, cfg: dict) -> int:
     from cqti.data.providers.base import ProviderError
     from cqti.data.storage import Storage
     from cqti.fundamentals.data import FundamentalsStore, YFinanceFundamentals
+    from cqti.fundamentals.edgar import EdgarStore
     from cqti.fundamentals.report import analyse, write_report
 
     symbols = args.symbols or list(cfg["fundamentals"]["sector"])
@@ -140,6 +178,12 @@ def cmd_fundamentals(args: argparse.Namespace, cfg: dict) -> int:
             except ProviderError as e:
                 failed[s] = str(e)
                 print(f"  {s:8s} FAILED: {e}")
+            if s in cfg["fundamentals"]["cik"]:
+                try:
+                    EdgarStore(root).fetch(s, cfg["fundamentals"]["cik"][s])
+                    print(f"  {s:8s} SEC filings stored")
+                except ProviderError as e:                 # an older copy or Yahoo is used, and the report says which
+                    print(f"  {s:8s} SEC not updated: {e}")
     as_of = pd.Timestamp(args.as_of or pd.Timestamp.now(tz="UTC").date())
     res = analyse(symbols, store, Storage(root), cfg, as_of)
     out = resolve_path(cfg["paths"]["reports"]) / f"{as_of:%Y-%m-%d}_fundamentals"
@@ -342,6 +386,7 @@ def cmd_dashboard(args: argparse.Namespace, cfg: dict) -> int:
     from cqti.data.pipeline import ingest
     from cqti.data.providers import get_provider
     from cqti.data.storage import Storage, wide_prices
+    from cqti.data import crosscheck
     from cqti.intelligence import alpha_build, dashboard, desk_build, desk_data, forecast_intel, forecasts, implied, lab_build, official, premia_live, quant_insights, report, scenarios, takeaways, trade_plan
     from models.forecasting import cost_per_side
     from cqti.intelligence import market_report as mk
@@ -369,7 +414,7 @@ def cmd_dashboard(args: argparse.Namespace, cfg: dict) -> int:
                 uni[c] = list(dict.fromkeys([*uni.get(c, []), *xs]))
         limits = cfg["validation"]["extreme_return_threshold"] | mr["validation_thresholds"]
         r = ingest(cfg | {"validation": cfg["validation"] | {"extreme_return_threshold": limits}},
-                   get_provider(cfg["data"]["provider"]), st, uni, cfg["data"]["start"])
+                   get_provider(cfg["data"]["provider"]), st, uni, cfg["data"]["start"], official=crosscheck.OFFICIAL)
         if r.failed:
             print(f"not updated: {', '.join(r.failed)}")
     have = st.read_market()
@@ -381,6 +426,10 @@ def cmd_dashboard(args: argparse.Namespace, cfg: dict) -> int:
     data = official.collect(f, now.tz_localize(None))
     days = forecast_intel.event_dates(f, root / "processed" / "event_dates.json", vcfg["events"]["since"], day.year)
     raw = desk_data.collect(f, rcfg, root / "processed" / "desk", now, 12 if args.no_ingest else 0)
+    pc_have = drop_incomplete_bars(have[have["symbol"].isin(list(crosscheck.SECOND))])
+    pc_close, pc_nav = wide_prices(pc_have, "close"), {s: raw[f"flow {s}"]["nav"] for s in ("SPY", "XLE", "XLK") if raw.get(f"flow {s}") is not None}
+    pc_rows, pc_err = crosscheck.run(f.text, {s: pc_close[s] for s in pc_close}, now.tz_localize(None).normalize() - pd.Timedelta(days=280), now.tz_localize(None).normalize(),
+                                     {s: crosscheck.split_adjust(n, _splits(pc_have, s)) for s, n in pc_nav.items()} | {"^TNX": data.get("DGS10")})
     long = have[have["symbol"].isin([x for v in mr["universe"].values() for x in v])]
     m = mk.assemble(cfg, mr, analyst, wide_prices(long, "close"), wide_prices(long, "adj_close"), data, f, now,
                     REPO_ROOT / mr["ledger"], write=not args.no_record)
@@ -404,7 +453,7 @@ def cmd_dashboard(args: argparse.Namespace, cfg: dict) -> int:
                        {s: 2 * cost_per_side(a["class"], cfg["costs"]) for s, a in fcfg["assets"].items()})
     fx = {"views": V, "study": {k: st_f[k] for k in ("regime_table", "calibration", "version")}, "conclusion": forecasts.conclusion(V),
           "live": forecasts.settle(led, done, m["prices"], now, write=not args.no_record),
-          "drivers": forecasts.drivers(m["macro"]["facts"], m["rows"]), "cfg": fcfg}
+          "drivers": forecasts.drivers(m["macro"]["facts"], m["rows"]), "cfg": fcfg, "price_checks": {"rows": pc_rows, "errors": pc_err}}
     icfg = yaml.safe_load((REPO_ROOT / "config" / "implied.yaml").read_text(encoding="utf-8"))
     fx["implied"] = implied.today(f.text, f.reused.get, icfg, now, REPO_ROOT, write=not args.no_record)
     fx["risk"] = {"configured": limits is not None, "message": msg}
@@ -414,6 +463,11 @@ def cmd_dashboard(args: argparse.Namespace, cfg: dict) -> int:
 
     out = resolve_path(cfg["paths"]["reports"]) / "dashboard" / str(day)
     out.mkdir(parents=True, exist_ok=True)
+    if not args.no_ingest:
+        try:                                               # company statements: SEC first, Yahoo for the gaps
+            cmd_fundamentals(argparse.Namespace(symbols=None, ingest=True, as_of=None), cfg)
+        except Exception as e:                             # the last saved company report stays on the page
+            print(f"WARNING: company research not updated: {type(e).__name__}: {e}")
     view = _research_view(cfg)
     R = desk_build.build(raw, data, m, fx, view, rcfg, root, resolve_path(cfg["paths"]["reports"]), now)
     px = desk_build.prices(raw, m, now) if raw.get("long") is not None else None
@@ -894,6 +948,8 @@ def build_parser() -> argparse.ArgumentParser:
     pr.add_argument("--end", help="first UTC day left out, YYYY-MM-DD (default: today)")
     pr.add_argument("--record-trials", action="store_true", help="add every setting to the trial register")
     pr.set_defaults(func=cmd_premia)
+    cc = sub.add_parser("crosscheck", help="compare stored closes with second sources (Cboe, Coinbase, US Treasury, State Street)")
+    cc.set_defaults(func=cmd_crosscheck)
     fu = sub.add_parser("fundamentals", help="statement analysis, valuation ranges, screening")
     fu.add_argument("--symbols", nargs="*")
     fu.add_argument("--ingest", action="store_true", help="download the latest annual statements")
