@@ -218,6 +218,17 @@ RULE = {"roe": ("Return on equity", 1), "net_margin": ("Net profit margin", 1), 
 AREAS = {"quality": "Business quality", "health": "Financial health", "valuation": "Valuation", "margin": "Margin of safety"}
 
 
+def source_line(c: Row) -> str:
+    """Where one company's figures come from. Empty for reports saved before the source was recorded."""
+    if not c.get("source"):
+        return ""
+    if c["source"] != "SEC filings":
+        return '<p class="mut">Figures: Yahoo, with assumed filing dates. No SEC copy was available.</p>'
+    words = {"ebit": "operating profit before interest and tax", "cfo": "operating cash flow", "capex": "investment spending"}
+    gaps = f" From Yahoo, because the filing does not tag it: {', '.join(words.get(x, x.replace('_', ' ')) for x in c['filled'])}." if c.get("filled") else ""
+    return f'<p class="mut">Figures: SEC annual report filed on {pd.Timestamp(c["filed"]):%d %B %Y}.{esc(gaps)}</p>'
+
+
 def company(c: Row, mos: float) -> str:
     if c.get("error") or not c.get("a"):
         return (f'<article class="co"><div class="chead"><h3>{esc(c["symbol"])}</h3>{tag("INSUFFICIENT DATA", "No data")}</div>'
@@ -248,7 +259,7 @@ def company(c: Row, mos: float) -> str:
     asm += [("Base value at the raw beta", num(c["raw_beta_base"])), ("F-score, available signals", esc(c["f_score"])), ("Altman Z", rp.n(c["altman_z"], 1)), ("Fiscal years", str(len(c["periods"] or [])))]
     flags = '<ul class="dotl warn">' + "".join(f"<li>{esc(x).replace(' -', ' −')}</li>" for x in a["flags"]) + "</ul>" if a["flags"] else ""
     return (f'<article class="co"><div class="chead"><h3>{esc(c["symbol"])} <span class="na">{esc(c["sector"] or "")}</span></h3>{tag(a["overall"], "Screen: " + a["overall"].lower())}</div>'
-            f'<div class="four">{"".join(f"<div><span>{n}</span>{tag(a[k], a[k].capitalize())}</div>" for k, n in AREAS.items())}</div>{graph}<p>{say}</p>{flags}'
+            f'<div class="four">{"".join(f"<div><span>{n}</span>{tag(a[k], a[k].capitalize())}</div>" for k, n in AREAS.items())}</div>{graph}<p>{say}</p>{flags}{source_line(c)}'
             f'<details><summary>Rules and assumptions</summary><div class="rp">{rp.table(["Rule", "Needs", "Has", "Result"], table, (0, 1, 3))}</div><dl class="rec">'
             + "".join(f"<dt>{x}</dt><dd>{y}</dd>" for x, y in asm) + f'</dl><p class="mut">Price of {esc(str(c["price_date"]))}.</p></details></article>')
 

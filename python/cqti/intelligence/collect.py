@@ -64,7 +64,7 @@ def fundamentals(reports: Path) -> dict[str, Any] | None:
         v = (c.get("valuation") or {}).get("per_share") or {}
         f = c.get("piotroski")
         rows.append({"symbol": s, **{k: c.get(k) for k in ("price", "price_date", "sector", "beta", "beta_raw", "raw_beta_base", "valuation_model",
-                                                          "altman_z", "periods", "error", "revenue_cagr")},
+                                                          "altman_z", "periods", "error", "revenue_cagr", "source", "filled", "filed")},
                      **{k: v.get(k) for k in ("bear", "base", "bull")},
                      "rules": (c.get("screen") or {}).get("rules", []), "a": c.get("assessment"), "model": c.get("valuation") or {},
                      "f_score": f"{f['score']} of {f['n_available']}" if f else "n/a"})

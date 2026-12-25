@@ -86,6 +86,16 @@ class TestEdgar(unittest.TestCase):
             self.assertEqual(edgar.read_best(t, "AAA", cfg | {"provider": "yfinance"}).attrs["source"], "Yahoo")
 
 
+class TestPage(unittest.TestCase):
+    def test_company_card_names_its_source(self):
+        from cqti.intelligence.brief import source_line
+        s = source_line({"source": "SEC filings", "filed": "2026-02-13", "filled": ["total_debt"]})
+        self.assertIn("filed on 13 February 2026", s)
+        self.assertIn("total debt", s)
+        self.assertIn("assumed filing dates", source_line({"source": "Yahoo", "filed": None, "filled": []}))
+        self.assertEqual(source_line({}), "")
+
+
 class TestCrosscheck(unittest.TestCase):
     D = pd.date_range("2024-01-02", periods=5, freq="B")
 

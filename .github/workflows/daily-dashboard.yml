@@ -1,5 +1,5 @@
 # Daily CQTI dashboard, built on GitHub's machines so no personal computer has to be on.
-# Same steps as daily_update.ps1: build from the latest daily closes, then commit only the dashboard and preview pages,
+# Same steps as daily_update.ps1: build from the latest daily closes and company filings, then commit only the dashboard, the front page,
 # the start page and the append-only ledgers. Research only: nothing here trades or touches a broker.
 name: Daily dashboard
 
