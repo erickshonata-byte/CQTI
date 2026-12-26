@@ -1,0 +1,171 @@
+# Analyst layer for the 27 December 2026 report (weekend update: stock, bond and commodity prices are from 24 December). Text only.
+# {name|1} inserts a computed number with one decimal, {name|+1} a signed one, {name|abs1} its size.
+# An unknown name stops the build. Any number typed here must come from a listed source.
+# US markets closed early on 24 December and were shut on the 25th. "Week" below means the last five trading days.
+headline: The chip bill will be signed, and chips face Monday
+standfirst: >-
+  Trump says he will sign the export bill that he warned could start a trade war. US markets have been closed since
+  24 December, so Monday is the first full session after his words. Outside chips, the rally was broad, but the economy is slowing.
+summary: >-
+  The S&P 500 stands {spx_w1|1}% higher than five trading days ago, and this time most stocks took part. The VIX is
+  down to {vix_last|1} and the high-yield spread has narrowed to {hy_spread|2}%. Two worries eased: the US-China
+  truce now runs to July [54], and Trump ruled out an immediate attack on Iran [57]. One worry grew: he will not veto the
+  chip bill [72]. Yesterday's notes still called that open, which was out of date. The economy gives little reason for joy. Core PCE inflation is {core_pce_yoy|1}%, and the Atlanta Fed's growth estimate is only {gdpnow|1}% [9]. The market
+  is healthier than a week ago, but we still see no proven edge.
+  This is a weekend update: views not mentioned here are unchanged from 26 December.
+lean:
+  ^GSPC: {view: Neutral, why: "A broader rally and cheaper credit, against slower growth and a likely rate rise in January"}
+  ^NDX: {view: Neutral, why: "Chip shares lagged badly, and the export bill will become law [72]"}
+  ^DJI: {view: Neutral, why: "Gained with the market, but is still below its 200-day average"}
+  US10Y: {view: Slightly higher, why: "Core inflation at a three-year high [53] and US$183 billion of note auctions in two days"}
+  DX-Y.NYB: {view: Neutral, why: "Near its high of the year, so much of the rate advantage is already in the price"}
+  GC=F: {view: Neutral, why: "High real yields weigh, geopolitical demand supports"}
+  CL=F: {view: Neutral, why: "Attacks continue, but the fear of a US strike on Iran has eased [57]"}
+  BTC-USD: {view: Neutral, why: "A strong rebound driven by forced buying [62], inside a downtrend that is not broken"}
+  ETH-USD: {view: Neutral, why: "Follows Bitcoin (60-day correlation {corr_btc_eth|2}) and rose less"}
+takeaways:
+  - {tag: Equities, text: "The rally widened. More than half of the index's stocks are above their 200-day average, and the equal-weight version kept close to the index ({rsp_w1|+1} points). On 21 December we named this as the sign that would turn relief into an uptrend."}
+  - {tag: Policy, text: "Core PCE inflation reached {core_pce_yoy|1}%, above the 3.3% that economists expected [53]. The monthly rise was only {core_pce_mom|1}%, in line. The yearly figure keeps a January rate rise likely. The monthly one says the peak may be close."}
+  - {tag: Growth, text: "The third quarter was strong at {gdp|1}% [52], but that is the past. Retail sales were flat in November, durable goods orders fell {durables_mom|abs1}%, and the estimate for this quarter is {gdpnow|1}% [9]."}
+  - {tag: Trade, text: "The truce between the US and China was extended to 10 July 2027 [54]. It does not cover export controls. Trump will now sign the chip bill [72], and China has promised countermeasures if it is put into force [55]. Much depends on how he uses the freedom the bill leaves him [73]."}
+  - {tag: Energy, text: "Oil ended the week almost unchanged even though Iran's army reported more ships hitting mines [57][58]. Traders now react more to the chance of a US attack than to single ships."}
+  - {tag: Digital assets, text: "Bitcoin gained {btc_w1|1}% in a week. Traders who had bet on a fall were forced to buy back, and US funds took in US$281.7 million on 24 December after a weak start to the week [62]. Bitcoin went above 50,000 on the 25th and slipped back to about 49,300 on the 26th [74]. That does not prove a new trend."}
+catalysts:
+  - "Any day, at the latest around 1 January: Trump signs the chip export bill [72]. Then China's answer"
+  - "Wed 30 Dec, 14.00 New York (Thu 02.00 WIB): minutes of the Fed's December meeting"
+  - "Mon 28 December: first full US session since Trump's words. Auctions on Monday and Tuesday of 2-year, 5-year and 7-year Treasury notes"
+  - "Thin trading until the new year. US markets are closed on 1 January"
+invalidation:         # what would make the outlook wrong, besides the computed price levels
+  - "Breadth fades: fewer than half of the stocks stay above their 200-day average while the index holds up"
+  - "China answers the chip law by suspending its side of the truce"
+  - "Core inflation slows for two months while growth holds, which would justify a more positive view"
+macro:
+  - region: United States
+    title: Inflation is still too high for the Fed to stop
+    what: "Core PCE inflation was {core_pce_yoy|1}% in November, after {core_pce_yoy_prev|1}% in October. All PCE prices rose {pce_yoy|1}%. On the month, core prices rose {core_pce_mom|1}% [51]."
+    means: "The yearly rate is the highest since November 2023 [53], but over three months the pace slowed to {core_pce_ann3|1}% a year from {core_pce_ann3_prev|1}%. Inflation is high and no longer speeding up."
+    matters: "Futures put the chance of a rise on 27 January at about 85% [65]. The Fed's own median is 4.6% for the end of 2027 [8]."
+    channel: "Higher policy path → 2-year yield at {y2|2}% → better-paid cash and a higher discount rate for stocks"
+    gains: "Short Treasury bills, the dollar"
+    loses: "Unprofitable growth, small companies, gold"
+    expected: "Above for the year (3.3% expected), in line for the month [53]."
+    effects: {rates: up, inflation: up, liquidity: down, growth: down}
+    wrong: "Two more monthly rises of 0.2% or less, which would let the Fed pause"
+    sources: [8, 51, 53, 65]
+  - region: United States
+    title: Strong last quarter, weak current one
+    what: "The economy grew at a yearly rate of {gdp|1}% in the third quarter [52]. Consumer confidence then fell to 92.2 in December from 102.4 [59]. The Atlanta Fed estimates {gdpnow|1}% for the fourth quarter [9]."
+    means: "Households still spent in November: real spending rose 0.3% [51]. But they feel worse about jobs, and companies ordered less. Jobless claims of {claims|0}k show that layoffs have not started."
+    matters: "Slow growth with inflation above {core_pce_yoy|0}% leaves the Fed without a good choice. Help for the economy would have to wait."
+    channel: "Lower confidence → weaker spending → lower sales forecasts in the January results"
+    gains: "Medium Treasuries, if jobs weaken too"
+    loses: "Retailers, travel, small companies"
+    expected: "Confidence was far below the forecast of about 101.5 [59]. GDP was unchanged from the estimate before."
+    effects: {rates: down, inflation: down, liquidity: flat, growth: down}
+    wrong: "Confidence recovers in January and the growth estimate moves back above 2%"
+    sources: [9, 51, 52, 59]
+  - region: United States and China
+    title: The truce holds, but the chip bill becomes law
+    what: "Both sides extended the truce by six months to 10 July 2027. Tariffs stay as they are, and China keeps supplying rare earths [54]. Trump then said he will sign the bill that limits China's access to advanced chips and to the machines that make them: \"I'm not going to do a veto\" [72]."
+    means: "The date in January that worried markets is gone. The bill bans licences for the best chips, such as Nvidia's Blackwell, and allows older ones like the H200 after a notice to Congress [73]."
+    matters: "Trump himself warned that the bill could cause a large trade war [72]. He says relations with China are very good and he can live with it [72]. China's answer now matters more than his decision."
+    channel: "Bill signed → lost sales in China and countermeasures → lower profit forecasts for chip makers"
+    gains: "From the truce: importers, carmakers, industrial companies"
+    loses: "From the bill: chip equipment makers, Nvidia, Asian suppliers"
+    expected: "Not a scheduled release. Officials had said they would work on an extension."
+    effects: {rates: flat, inflation: down, liquidity: flat, growth: up}
+    wrong: "China takes no real countermeasures, or the government grants many licences"
+    sources: [54, 55, 56]
+  - region: Japan
+    title: Tokyo prices keep the next rate rise alive
+    what: "Core inflation in Tokyo rose to 3.1% in December, the highest in 18 months [60]. USD/JPY closed at {usdjpy_last|1}. The Bank of Japan had raised its rate to about 1.5% on 18 December [4]."
+    means: "Tokyo's figures come out before the national ones, so they are an early sign. The weak yen makes imports dearer and adds to the pressure."
+    matters: "The next decision is on 21 and 22 January [20]. A surprise could lift the yen and force investors who borrowed yen to sell other assets."
+    channel: "Yen jump → funded positions are closed → selling in US technology and Bitcoin"
+    gains: "Japanese banks and insurers"
+    loses: "Trades funded in yen, Japanese exporters"
+    expected: "We found forecasts only in search summaries, so we do not compare."
+    effects: {rates: up, inflation: up, liquidity: down, growth: flat}
+    wrong: "Energy subsidies or a stronger yen bring inflation back toward 2%"
+    sources: [4, 20, 60]
+  - region: United Kingdom
+    title: Growth was weaker than first reported
+    what: "The economy grew 0.6% in the third quarter, revised from 0.7% [61]. The business survey for December had already dropped to 50.5 from 53.4 [30]."
+    means: "Growth was slowing before the last quarter began. The Bank of England held its rate at 4% by five votes to four [16]."
+    matters: "One changed vote can move the February decision. Weak growth argues for waiting, inflation does not."
+    channel: "Weaker data → less chance of a rate rise → a weaker pound"
+    gains: "UK government bonds"
+    loses: "The pound, UK banks and retailers"
+    expected: "Slightly below: the first estimate was 0.7% [61]."
+    effects: {rates: flat, inflation: down, liquidity: flat, growth: down}
+    wrong: "Business surveys recover in January"
+    sources: [16, 30, 61]
+consensus: {}
+titles:               # chart headlines for this issue; leave one out for a neutral title
+  inflation: Core inflation is high but no longer speeding up
+  curve: Short yields rose most this year
+forecasts: {}
+events:               # WIB. `expected` unless the issuing body's own schedule was checked.
+  - {time: "2026-12-28 06:50", country: Japan, name: "Bank of Japan summary of opinions", kind: boj, importance: 2, status: confirmed, source: "Bank of Japan [20]"}
+  - {time: "2026-12-31 08:30", country: China, name: "China official PMI surveys, December", kind: china, importance: 2, previous_text: "Manufacturing 49.4", status: confirmed, source: "China NBS [76]"}
+judged_risks:
+  geopolitics: {name: Geopolitics and energy, level: 3, why: "Iran's army says 11 ships hit mines within two days [58]. Trump ruled out an immediate attack [57], so prices stayed calm. A long closure of Hormuz would still raise inflation and cut growth.", watch: "Ship traffic, talks with Iran and Brent above US$95", source: 58}
+conflicts:
+  - "Reports differ on the size of the Bitcoin options that expired on 25 December: about US$9 billion on one exchange [63], and up to US$12 billion across several."
+  - "Trackers disagree on the funds. For 24 December most show US$282 million into Bitcoin funds, while others show far less. For Ethereum funds, one shows US$36.4 million in [70] and another shows money going out."
+  - "Iran's count of ships that hit mines comes from its army [58]. Iran later claimed more. We found no independent confirmation."
+  - "Reports differ on whether the bill had reached Trump by 24 December, so the last day to sign is about 1 January, not certain [72][73]."
+  - "Washington rejects Iran's account of mines and calls it a lie [75]."
+  - "Weekly gains differ. From Friday's close, S&P 500 gains are smaller than our figure, which covers five trading days and includes the jump on 18 December."
+  - "The calendar of LiteFinance shows consumer confidence for 29 December [67]. It was already published on the 22nd [59]."
+sources:
+  2: ["Federal Reserve, FOMC statement, 9 Dec 2026", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm", official]
+  3: ["ECB, Monetary policy decisions, 17 Dec 2026", "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261217~97b834c192.en.html", official]
+  4: ["Bank of Japan, Change in the guideline, 18 Dec 2026", "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261218a.pdf", official]
+  8: ["Federal Reserve, Economic projections, 9 Dec 2026", "https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm", official]
+  9: ["Atlanta Fed GDPNow, via FRED", "https://fred.stlouisfed.org/series/GDPNOW", official]
+  12: ["China NBS, National economy in November 2026", "https://www.stats.gov.cn/english/PressRelease/202612/t20261215_1966085.html", official]
+  14: ["China NBS, CPI and PPI, November 2026", "https://www.stats.gov.cn/english/PressRelease/202612/t20261210_1966056.html", official]
+  15: ["CF40 Research, 2026 Central Economic Work Conference", "https://cf40research.substack.com/p/five-observations-on-the-communique", secondary]
+  16: ["Bank of England, Monetary Policy Summary, Dec 2026", "https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2026/december-2026", official]
+  20: ["Bank of Japan, Meeting schedule", "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm", official]
+  21: ["CNBC, The US blockade and Iran, 11 Dec 2026", "https://www.cnbc.com/2026/12/11/iran-oil-trump-blockade-strait-hormuz.html", secondary]
+  23: ["Taipei Times, Bank of Japan decision, 19 Dec 2026", "https://www.taipeitimes.com/News/biz/archives/2026/12/19/2003869713", secondary]
+  27: ["US Treasury, Monthly Treasury Statement, Nov 2026", "https://fiscaldata.treasury.gov/static-data/published-reports/mts/MonthlyTreasuryStatement_202611.pdf", official]
+  29: ["Baker Donelson, Tariff changes after the court ruling", "https://www.bakerdonelson.com/trade-policy-shifts-ieepa-tariffs-end-section-122-begins-and-sections-301-and-232-activity-grows", secondary]
+  30: ["Seeking Alpha, Flash PMI surveys, Dec 2026", "https://seekingalpha.com/article/4978908-developed-economy-growth-slowdown-deepens-in-december", secondary]
+  31: ["CNBC, Japan inflation, 18 Dec 2026", "https://www.cnbc.com/2026/12/18/japan-november-inflation-boj-rates.html", secondary]
+  32: ["The Star, Japan third-quarter GDP, 8 Dec 2026", "https://www.thestar.com.my/business/business-news/2026/12/08/japan039s-q3-gdp-contracts-more-than-initially-estimated-on-weak-exports", secondary]
+  33: ["ISM, Services report, November 2026", "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-pmi-reports/services/november/?d=20261203", official]
+  34: ["FactSet, Earnings Insight", "https://www.factset.com/earningsinsight", secondary]
+  36: ["ONS and Bank of England data series", "https://www.ons.gov.uk/", official]
+  37: ["Reuters via Yahoo Finance, China lending rates, 21 Dec 2026", "https://finance.yahoo.com/economy/policy/articles/china-holds-lending-benchmarks-december-015236643.html", secondary]
+  38: ["Yahoo Finance, New York Fed reserve purchases", "https://finance.yahoo.com/economy/policy/articles/ny-fed-restart-management-purchases-204903486.html", secondary]
+  41: ["Stopgap funding to 19 March 2027", "https://govtschemes.org/us-government-shutdown-december-2026-updates/", secondary]
+  47: ["CTA, CES 2027", "https://www.ces.tech/", official]
+  48: ["DLA Piper, J.P. Morgan Healthcare Conference 2027", "https://www.dlapiper.com/en/events/2027/01/jpm-healthcare-conference-2027", secondary]
+  49: ["DL News, Ondo token release", "https://dlnews.com/articles/defi/ondo-investors-brace-for-huge-token-unlock/", secondary]
+  51: ["BEA, Personal income and outlays, November 2026", "https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026", official]
+  52: ["BEA, Third-quarter GDP, third estimate", "https://www.bea.gov/data/gdp/gross-domestic-product", official]
+  53: ["Startup Fortune, Core PCE and forecasts, Dec 2026", "https://startupfortune.com/core-pce-inflation-hits-34-in-november-a-three-year-high-and-january-hike-odds-climb/", secondary]
+  54: ["Yahoo Finance, US-China truce extended, Dec 2026", "https://finance.yahoo.com/economy/policy/articles/us-china-extend-trade-truce-143952650.html", secondary]
+  55: ["The Next Web, Truce and the chip bill, Dec 2026", "https://thenextweb.com/news/us-china-trade-truce-july-2027-chip-bill", secondary]
+  56: ["CNBC, Chip stocks and the export bill, 22 Dec 2026", "https://www.cnbc.com/2026/12/22/asml-us-export-chip-rules-match-act-china.html", secondary]
+  57: ["The National, Oil settles flat for the week, 25 Dec 2026", "https://www.thenationalnews.com/business/energy/2026/12/25/oil-settles-flat-for-the-week-even-as-iran-escalates-ship-attacks/", secondary]
+  58: ["Newsquawk, Opening news, 24 Dec 2026", "https://www.newsquawk.com/headlines/daily-us-opening-news---24th-december-2026", secondary]
+  59: ["1Trader, US consumer confidence, 22 Dec 2026", "https://1trader.com/en/us-consumer-confidence-2026-12-22/", secondary]
+  60: ["Bloomingbit, Tokyo core inflation, 25 Dec 2026", "https://en.bloomingbit.io/feed/news/127379", secondary]
+  61: ["ONS, UK quarterly national accounts, 22 Dec 2026", "https://www.ons.gov.uk/economy/grossdomesticproductgdp/bulletins/quarterlynationalaccounts/julytoseptember2026", official]
+  62: ["crypto.news, Bitcoin and fund flows, 25 Dec 2026", "https://crypto.news/why-is-bitcoin-price-up-today", secondary]
+  63: ["FX Leaders, Bitcoin after the options expiry, 25 Dec 2026", "https://www.fxleaders.com/news/2026/12/25/bitcoin-price-tests-50000-after-9bn-christmas-options-expiry/", secondary]
+  64: ["ESG Dive, Nvidia's control weaknesses, Dec 2026", "https://www.esgdive.com/news/nvidia-discloses-material-weaknesses-delays-10-q/876688/", secondary]
+  65: ["eOption, Market review, 24 Dec 2026", "https://www.eoption.com/market-review-december-24-2026/", secondary]
+  67: ["LiteFinance, Calendar 28 Dec 2026 to 3 Jan 2027", "https://www.litefinance.org/blog/analysts-opinions/weekly-economic-calendar-for-28122026-03012027/", secondary]
+  69: ["Coin Edition, Bitcoin fund outflows in December", "https://coinedition.com/bitcoin-faces-christmas-test-as-etf-outflows-reach-1-92b-in-december/", secondary]
+  70: ["Hokanews, Fund flows on 24 Dec 2026", "https://www.hokanews.com/2026/12/bitcoin-spot-etfs-record-282-million-in.html", secondary]
+  71: ["SEC, Nvidia filings: late notice 4 Dec, 10-Q 9 Dec 2026", "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001045810&type=10-Q", official]
+  72: ["NBC News, Trump will sign the export bill, 24 Dec 2026", "https://www.nbcnews.com/business/economy/trump-sign-export-controls-bill-reservations-rcna616312", secondary]
+  73: ["ABC News, What the chip bill does, 24 Dec 2026", "https://abcnews.com/Politics/trump-hell-sign-chip-export-control-bill-congress/story?id=139175009", secondary]
+  74: ["Coinbase, Bitcoin hourly prices, 26 Dec 2026", "https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=3600", official]
+  75: ["Lahore Times, Ships near Hormuz, 25 Dec 2026", "https://www.lhrtimes.com/2026/12/25/hormuz-tankers-fire-iran-sea-mines-us-pakistan-petrol/", secondary]
+  76: ["China NBS, Release calendar 2026", "https://www.stats.gov.cn/english/PressRelease/ReleaseCalendar/202512/t20251226_1962154.html", official]
