@@ -1,0 +1,244 @@
+# Research desk notes for 26 December 2026. Judgement, not model output. Same rules as analyst.yaml:
+# {name|1} inserts a computed number, [n] points to the source list in analyst.yaml, an unknown name stops the build.
+questions:
+  - q: What is happening in markets?
+    a: "Almost everything with risk rose. The S&P 500 is {spx_w1|1}% above its level of five trading days ago and {spx_from_high|abs1}% below its high. Bitcoin gained {btc_w1|1}%. Chip shares were the exception."
+    go: markets
+  - q: Why?
+    a: "Two fears became smaller. The US-China truce was extended to July [54], and Trump ruled out an immediate attack on Iran [57]. Thin holiday trading made the moves larger."
+    go: economy
+  - q: Which large forces matter most?
+    a: "Core inflation of {core_pce_yoy|1}%, a real yield of {real10|2}% and a growth estimate that has dropped to {gdpnow|1}% [9]. The first two are old. The third is new."
+    go: economy
+  - q: Where is large money moving?
+    a: "Back into stocks, for now. The biggest S&P 500 fund took in US${fl_spy_w1|1} billion in a week, after losses earlier in the month. Year-end positioning may explain part of it."
+    go: flows
+  - q: What is likely next?
+    a: "Direction is unproven. The simulated nine-in-ten range for the S&P 500 in one month is {mc_spx_21_p5|0}% to {mc_spx_21_p95|+0}%."
+    go: simulations
+  - q: Which opportunities may emerge?
+    a: "Two to watch, neither confirmed. A wider stock rally would be healthier than the narrow one before it. And Treasuries pay {y10|2}% while growth slows."
+    go: theses
+  - q: What are the main risks?
+    a: "The market now expects little trouble, with the VIX at {vix_last|1}. A signed chip bill, a closure of Hormuz or weak January results would meet investors who are not prepared."
+    go: stress
+  - q: What could an investor consider, and when?
+    a: "New positions: wait, because no rule has passed its tests. Existing ones: hold. After a rally this fast, it is a good moment to check that a fall like the stress tests would be bearable."
+    go: decision
+  - q: How reliable were earlier forecasts?
+    a: "Direction is not proven: {acc_n|0} finished forecasts are too few to judge. Our own words on Monday were too cautious, because we expected a range and stocks rose."
+    go: record
+countries:
+  - {name: United States, rate: "4.00 to 4.25% [2]", inflation: "{cpi_yoy|1}% CPI", core: "{core_cpi_yoy|1}% CPI, {core_pce_yoy|1}% PCE", growth: "{gdp|1}% last quarter, about {gdpnow|1}% now [9]", jobs: "{unemployment|1}%", survey: "Services 55.8, manufacturing 55.4 [33]", read: "Strong past, slowing present, high inflation"}
+  - {name: Euro area, rate: "2.75% [3]", inflation: "{ea_hicp|1}%", core: "{ea_core|1}%", growth: "{ea_gdp|1}% on the year", jobs: "n/a", survey: "51.3, from 51.9 [30]", read: "Energy inflation with weak demand"}
+  - {name: United Kingdom, rate: "4.00% [16]", inflation: "3.6% [36]", core: "n/a", growth: "+0.6% last quarter, revised down [61]", jobs: "4.7%, September [36]", survey: "50.5, from 53.4 [30]", read: "Losing speed since the autumn"}
+  - {name: Japan, rate: "About 1.50% [4]", inflation: "2.5% [31]", core: "2.6% [31], Tokyo 3.1% in December [60]", growth: "−0.8% yearly rate [32]", jobs: "n/a", survey: "Sources conflict", read: "Rising prices, no growth, higher rates"}
+  - {name: China, rate: "3.00% one-year loan rate [37]", inflation: "0.6% [14]", core: "n/a", growth: "Output +4.6%, retail sales +0.5% [12]", jobs: "n/a", survey: "Manufacturing 49.4 [12]", read: "Exports carry an economy with weak households"}
+banks:
+  - {name: Federal Reserve, last: "Raised to 4.00 to 4.25%, 9 December, 12-0 [2]", guidance: "Median of 4.6% for the end of 2027 [8]", next: "27 January. Futures put a rise at about 85% [65]", assets: "Buying about US$10 billion of bills to keep reserves steady. Technical, not easing [38]", stance: "Tightening"}
+  - {name: ECB, last: "Raised to 2.75%, 17 December [3]", guidance: "Sees inflation at 3.1% in 2027 [3]", next: "n/a", assets: "n/a", stance: "Tightening"}
+  - {name: Bank of England, last: "Held at 4%, by 5 votes to 4 [16]", guidance: "February left open [16]", next: "February", assets: "n/a", stance: "On hold, split"}
+  - {name: Bank of Japan, last: "Raised to about 1.5%, 18 December [4]", guidance: "No set pace for further increases [23]", next: "Summary of opinions on 28 December, decision on 22 January [20]", assets: "n/a", stance: "Tightening from a low level"}
+  - {name: People's Bank of China, last: "Loan rate held at 3.00% on 21 December [37]", guidance: "Rate and reserve cuts possible [15]", next: "Loan rate in January", assets: "n/a", stance: "Easing bias"}
+divergence: "Three large central banks are raising rates and China leans the other way. The dollar index is {dxy_ytd|1}% higher this year and close to its high. That helps US importers and hurts countries that borrow in dollars, Indonesia included."
+flows: "Money returned to the broad stock fund this week, while the bill fund changed by US${fl_bil_w1|+1} billion. The gold fund took in US${fl_gld_w1|1} billion although gold fell. So investors bought risk and protection at the same time."
+crypto_flows: "US Bitcoin funds lost US$293.9 million in two days, then took in US$19.8 million and US$281.7 million on 24 December [62]. Together that is close to zero. December as a whole is still clearly negative [69]."
+volatility: "Options now expect calm: the VIX is {vix_last|1}, while the index really moved at a yearly rate of {rv|0}% in recent weeks. Cheap protection is normal over the holidays. The price of cover against a crash (SKEW) went up, so some investors do not trust the calm."
+sectors: "Communication and energy led the week, and all large sectors rose. Technology gained least of the eleven sectors, held back by chip makers. A rally that does not need chips is broader, but it also shows doubt about the leaders of the past year."
+earnings: "FactSet's last figure we read puts expected profit growth for the fourth quarter at 29.4% [34]. Analysts raised {rev_up|0} estimates and cut {rev_down|0} in 30 days among the companies we follow. Bank of America opens our list on 15 January."
+corporate:
+  - title: "Nvidia: the numbers stand, the trust suffered"
+    what: "Nvidia filed its quarterly report late, on 9 December [71]. It disclosed material weaknesses in its controls, because senior managers had not reported relationships as its rules require. It says earlier results were not misstated [64]. S&P then cut its credit rating to AA- from AA [56]."
+    quality: "Very profitable, with an operating margin of {co_nvda_margin|0}%. Governance is now an open question. Our earlier notes missed this."
+    price: "{co_nvda_pe|1} times next year's expected profit, which is low for this growth. Part of that is now a discount for trust."
+    watch: "The auditor's next view on controls, and the chip export bill"
+  - title: "Chip equipment: exposed to one signature"
+    what: "ASML fell 4.2% on 22 December after the House passed the export bill. It could restrict what the company sells and services in China [56]."
+    quality: "Few competitors, but governments decide who may buy."
+    price: "We have no valuation for it in our data, so we make no claim."
+    watch: "Trump's decision by 1 January [55]"
+geopolitics_lead: "One risk moved out of January and another moved in: the truce is safe until July, the chip bill is due now."
+geopolitics:
+  - title: Iran, Hormuz and oil
+    exposure_level: 3
+    what: "Iran's army says four more tankers burned and 11 ships hit mines within two days [58]. Trump ruled out immediate military action [57]. Brent closed at US$90.80 on 24 December, almost flat for the week [57]."
+    exposure: "Asian energy importers, airlines and shipping. Indonesia imports oil, so fuel costs and the rupiah are exposed."
+    path: "Shipping risk → oil → headline inflation → higher rates for longer"
+    assets: "Oil, energy shares and the dollar up. Airlines, long bonds and importers' currencies down."
+    bull: "Talks lead to safe passage, and the surplus expected for 2027 [21] pushes oil lower."
+    bear: "Traffic stops. In our geopolitical stress case, the S&P 500 falls by about {st_geopolitics_spy|abs0}%."
+    probability: "None given. No tested method supports one."
+    watch: "Daily ship traffic, insurance costs and Brent above US$95"
+  - title: US-China truce and the chip bill
+    exposure_level: 3
+    what: "The truce runs to 10 July 2027 [54]. Trump has until 1 January to sign or veto a bill that keeps the most advanced chips out of China. China threatens countermeasures [55]. A paused US rule on subsidiaries of blacklisted firms also ends its pause on 10 January, and nobody has said what follows [55]."
+    exposure: "Chip makers, chip equipment, companies that need rare earths"
+    path: "Bill signed → Chinese countermeasures → rare earth supply and chip sales at risk"
+    assets: "Chip shares, Chinese shares, the yuan, industrial metals"
+    bull: "A veto or an exception for trade keeps the truce whole."
+    bear: "The bill becomes law and China limits rare earths again."
+    probability: "None given. Trump said only \"We'll see\" [54]."
+    watch: "News from the White House before 1 January"
+  - title: US tariffs after the court ruling
+    exposure_level: 1
+    what: "The emergency tariffs ended in February, while duties under Sections 232 and 301 stay [29]. We found nothing new this week."
+    exposure: "Importers of metals, drugs, wood products and cars"
+    path: "Less customs revenue → larger deficit → more Treasury supply. New duties → higher goods prices"
+    assets: "Long Treasuries, retailers, metal users"
+    bull: "Lower duties help importers' margins."
+    bear: "New sector tariffs raise prices while the Fed is tightening."
+    probability: "None given."
+    watch: "New Section 232 decisions"
+  - title: US budget and funding
+    exposure_level: 1
+    what: "Stopgap funding runs to 19 March 2027 [41]. The deficit of the first two fiscal months was about US$587 billion [27]. No change this week."
+    exposure: "Holders of long bonds"
+    path: "More borrowing → higher long yields → lower stock values"
+    assets: "Long Treasuries, the dollar, gold"
+    bull: "A full-year budget passes early."
+    bear: "A shutdown in March delays economic data again."
+    probability: "None given."
+    watch: "The note auctions on 28 and 29 December"
+theses:
+  - name: US stocks
+    symbol: ^GSPC
+    final: "Healthier than last week: more stocks take part and credit agrees. Slower growth is now the main doubt. No proven edge."
+    argument: "Profits still grow, credit is open, and the rally no longer rests on a few names."
+    quant: "No forecast model passed its tests. {br_score|0} of 6 breadth checks are positive, and {br200|0}% of stocks are above their 200-day average. Our own mark for a real uptrend is 60%, together with a new 55-day high."
+    fundamental: "Analysts raised {rev_up|0} estimates and cut {rev_down|0} in 30 days. The index costs {pe_spx|1} times next year's expected profit."
+    technical: "Back above its 50-day and 200-day averages. RSI is {spx_rsi|0}, so it is not stretched."
+    macro: "Against. The Fed will probably raise rates again, and growth is estimated at only {gdpnow|1}% [9]."
+    against: "Holiday trading is thin, and forced buying by traders who had bet on a fall can fade in January. Confidence among consumers fell sharply [59]."
+    bull: "Breadth passes 60%, January results hold, and the index returns to its high."
+    base: "Slower gains, with setbacks when data disappoint."
+    bear: "Weak sales forecasts in January meet a Fed that is still tightening."
+    catalysts: "The chip bill by 1 January, bank results from mid-January, the Fed on 27 January"
+    risks: "{br_top10|0}% of the index sits in ten companies. The calm in options leaves little room for bad news."
+    invalid: "Fewer than half of the stocks above their 200-day average, or a high-yield spread back above 4%."
+    horizon: "One to three months"
+    confidence: "Low to medium. Prices and credit improved together, the economy did not."
+  - name: US Treasuries
+    symbol: US10Y
+    final: "Income is high and growth is slowing, which helps the case. Inflation and heavy supply argue against hurry."
+    argument: "A real yield of {real10|2}% pays an investor to wait, and bonds usually gain when growth fails."
+    quant: "No yield model passed. The simulated one-month range for a fund of medium Treasuries is {mc_ief_21_p5|1}% to {mc_ief_21_p95|+1}%."
+    fundamental: "The 10-year pays {y10|2}%. Expected inflation makes up only {breakeven|2} points of it."
+    technical: "Yields are still rising: {y10_w1|+0} bp in a week and {y10_m1|+0} bp in a month. Prices have not turned."
+    macro: "Better than on Monday. The growth estimate fell, although core inflation did not."
+    against: "Yields rose this week even with weak confidence data. Good news for bonds that does not lift them is a warning."
+    bull: "Jobs weaken in January, and the Fed signals an end to the rate rises."
+    base: "Yields stay near today's level, and the income does the work."
+    bear: "Weak auctions and another high inflation figure push yields to new highs."
+    catalysts: "Auctions on 28 and 29 December, Fed minutes on 30 December, the Fed on 27 January"
+    risks: "In the yield stress test, long Treasuries lose about {st_yields_tlt|abs0}%."
+    invalid: "Expected inflation starts to rise together with yields."
+    horizon: "Six to twelve months"
+    confidence: "Medium on income, low on timing"
+  - name: Technology and chips
+    symbol: ^NDX
+    final: "Cheap for its growth, but politics and trust weigh on chip makers. Wait for the bill and for January results."
+    argument: "Spending on artificial intelligence still lifts profits, and prices have already fallen from their peak."
+    quant: "The chip fund trailed the S&P 500 by {smh_w1|abs1} points this week and by {smh_m3|abs1} in three months. The simulated one-month range for the Nasdaq 100 is {mc_ndx_21_p5|0}% to {mc_ndx_21_p95|+0}%."
+    fundamental: "The sector costs {pe_xlk|1} times next year's expected profit, against {pe_spx|1} for the index. Most upgrades by analysts are still here."
+    technical: "The Nasdaq 100 is above its 50-day average but below its 200-day average, and {ndx_from_high|abs1}% under its high."
+    macro: "High real yields lower the value of distant profits."
+    against: "In a week when nearly everything rose, chip shares did not lead. Leaders that lag in good weeks often have a reason."
+    bull: "A veto of the bill, and customers confirm their spending plans in late January."
+    base: "Large swings around today's level until the results."
+    bear: "The bill becomes law, and one large customer cuts spending."
+    catalysts: "The bill by 1 January, Microsoft and Meta results on 27 January New York time"
+    risks: "Low price ratios at peak margins are a typical trap in cyclical industries."
+    invalid: "Analysts cut more estimates than they raise for a month."
+    horizon: "Three to six months"
+    confidence: "Low. Two of the main risks are decisions by politicians."
+  - name: Nvidia
+    final: "Still very profitable, but control weaknesses and a rating cut lower our trust. We should have shown this earlier."
+    argument: "The leading supplier of AI chips, with growth and margins far above the market."
+    quant: "No single-stock forecast model has been tested, so there is no quantitative case for a trade."
+    fundamental: "Sales growth of {co_nvda_growth|0}%, an operating margin of {co_nvda_margin|0}% and a price of {co_nvda_pe|1} times next year's expected profit."
+    technical: "It pulled the index down over the quarter more than any other company, and helped a little this week."
+    macro: "Export rules matter more than interest rates."
+    against: "Investors can no longer rely on the auditor's last report on its internal controls [64]. S&P named possible export violations and oversight by managers as risks [56]."
+    bull: "Controls are repaired without a correction of past results, and the bill is vetoed."
+    base: "Profits grow, but the share keeps a discount until the auditor is satisfied."
+    bear: "Past figures must be corrected, or export violations are confirmed."
+    catalysts: "The annual report with the auditor's opinion, the chip bill, customers' spending plans"
+    risks: "Governance, export rules, few customers, one main supplier"
+    invalid: "A clean opinion on its controls together with rising estimates would remove the main doubt. A correction of past results would end the case."
+    horizon: "Twelve months"
+    confidence: "Low. A low price ratio means little if the figures are in doubt."
+  - name: Defensive sectors
+    final: "They lagged as money moved to riskier shares. The case stays set aside. It returns if growth keeps falling."
+    argument: "People buy food, medicine and power in every economy."
+    quant: "This week consumer staples gained {sec_xlp_w1|1}% and health care {sec_xlv_w1|1}%, less than the index. Over three months they are still ahead, with {sec_xlp_m3|+1}% and {sec_xlv_m3|+1}%."
+    fundamental: "Staples cost {pe_xlp|1} times next year's profit, more than the whole index at {pe_spx|1}. That is a high price for slow growth."
+    technical: "Weakening against the index for a month."
+    macro: "A growth estimate of {gdpnow|1}% should help them. So far it has not."
+    against: "They did not protect on 15 December, when they fell as much as the index."
+    bull: "Weak January data send investors back to stable profits."
+    base: "They lag while the rally lasts."
+    bear: "Yields rise further, and their dividends look poor next to bills."
+    catalysts: "January jobs data, drug-price and tariff decisions"
+    risks: "High price for slow growth"
+    invalid: "They fall as much as the index on the next bad day."
+    horizon: "Three to six months"
+    confidence: "Low"
+  - name: Gold
+    symbol: GC=F
+    final: "No turn yet. It recovered a little when the dollar eased, but it lost ground in a week of risky headlines."
+    argument: "Gold protects against loss of trust in money and politics. High real yields make that protection expensive."
+    quant: "No model passed. The simulated one-month range is {mc_gold_21_p5|0}% to {mc_gold_21_p95|+0}%."
+    fundamental: "Gold pays nothing, while an inflation-linked bond pays {real10|2}% above inflation."
+    technical: "Down {gold_w1|abs1}% in five trading days and {gold_from_high|abs0}% below its high of the past year."
+    macro: "Against: real yields and a strong dollar. For: slower growth and deficits."
+    against: "The largest gold fund took in US${fl_gld_w1|1} billion this week. Buyers are coming back before the price does."
+    bull: "The Fed signals an end to rate rises, and the dollar falls."
+    base: "Sideways while the dollar stays near its high."
+    bear: "A January rate rise with firm words lifts real yields again."
+    catalysts: "Fed minutes on 30 December, the Fed on 27 January"
+    risks: "In our stress tests, gold did not offset stock losses. Do not count on it as the only hedge."
+    invalid: "A close above its 55-day high"
+    horizon: "Three to six months"
+    confidence: "Low"
+  - name: Oil
+    symbol: CL=F
+    final: "The market has grown used to the attacks. That keeps prices calm and makes a real shock more dangerous."
+    argument: "Mines and attacks can lift prices at once. The expected surplus for 2027 [21] pulls them down later."
+    quant: "No model passed, and our six groups of models disagree on direction. Speculators hold almost no net position."
+    fundamental: "WTI is {wti_ytd|0}% higher this year, after a fall of {wti_from_high|abs0}% from its peak."
+    technical: "Little changed: {wti_w1|+1}% in five trading days. It is still in a downtrend."
+    macro: "Slower US growth lowers demand."
+    against: "The International Maritime Organization counts 183 ship incidents in the strait [57]. Calm prices do not mean calm water."
+    bull: "Traffic through Hormuz stops, or the US attacks after all."
+    base: "Swings with every headline around today's level."
+    bear: "Talks succeed, and attention returns to the surplus."
+    catalysts: "Ship traffic, words from Trump and Tehran"
+    risks: "Prices can jump while the market is closed, and holidays make that gap longer."
+    invalid: "A close above the 55-day high, or a confirmed end of the attacks"
+    horizon: "One to three months"
+    confidence: "Low. Politics decides, and models cannot see it."
+  - name: Bitcoin
+    symbol: BTC-USD
+    final: "A strong rebound, mostly forced buying. The downtrend is not broken. Wait for weeks of inflows, not one day."
+    argument: "Bitcoin needs new money. One very good day of fund inflows is a start, and not yet a pattern."
+    quant: "No model passed. The simulated one-month range is {mc_btc_21_p5|0}% to {mc_btc_21_p95|+0}%. In tests, the three-month range held less often than it should."
+    fundamental: "US funds took in US$281.7 million on 24 December, about as much as they lost on the 21st and 22nd [62]. Dollar stablecoins changed by US${stable_m1|+1} billion in 30 days."
+    technical: "Up {btc_w1|1}% in a week, down {btc_m1|abs0}% in a month and {btc_from_high|abs0}% below its high of the past year. RSI is {btc_rsi|0}."
+    macro: "Against: high real yields. For: the truce lifted all risky assets."
+    against: "Of US$162.6 million in closed futures bets, US$119 million were bets on a fall [62]. Such buying ends when the bets are gone."
+    bull: "Funds keep buying in January, and the price holds above 50,000."
+    base: "A wide range. Weekend and holiday moves are easily reversed."
+    bear: "Outflows return, and the rebound is lost as fast as it came."
+    catalysts: "Fund flows from Monday 28 December, options expiry on 29 January"
+    risks: "Moves of several percent in a day are normal here. Size any holding so that a fall of half is bearable."
+    invalid: "A close above its 200-day average with a week of fund inflows"
+    horizon: "One to three months"
+    confidence: "Medium that risk is high, low on direction"
+catalysts:            # dated or undated events that no calendar feed gives us. `when` is used if no exact date is confirmed.
+  - {date: "2027-01-01", type: Regulation, title: "Last day for Trump to sign or veto the chip export bill", why: "It decides what US and allied companies may sell to China. China threatens countermeasures [55].", assets: "Chip makers, chip equipment, Chinese stocks", level: 3}
+  - {date: "2027-01-06", type: Product, title: "CES technology show, 6 to 9 January, media days from the 4th", why: "Chip and device makers show new products and often comment on demand [47].", assets: "Technology, chips", level: 2}
+  - {date: "2027-01-10", type: Regulation, title: "Pause ends for the US rule on subsidiaries of blacklisted firms", why: "The rule was put on hold with the truce. Nobody has said if the pause continues [55].", assets: "Chip makers, Chinese technology", level: 2}
+  - {date: "2027-01-11", type: Conference, title: "J.P. Morgan Healthcare Conference, to 14 January", why: "Drug makers give outlooks and announce deals in the same week [48].", assets: "Health care", level: 1}
+  - {date: "2027-01-22", type: Central bank, title: "Bank of Japan decision", why: "Tokyo inflation of 3.1% keeps another rise possible [20][60].", assets: "The yen, Japanese stocks, funded trades", level: 3}
+  - {when: "No date", type: Geopolitics, title: "Shipping through the Strait of Hormuz", why: "A closure would lift oil and inflation at the same time. Iran's army reports more ships hitting mines [58].", assets: "Oil, energy, airlines, Treasuries", level: 3}
+  - {when: "January 2027", type: Token release, title: "Large release of ONDO tokens", why: "New supply can weigh on the token. We found no confirmed day or size, so none is shown [49].", assets: "ONDO, not Bitcoin", level: 1}
