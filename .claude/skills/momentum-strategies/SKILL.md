@@ -263,11 +263,12 @@ regress wml mkt c.mkt#i.bear_lag, vce(robust)     // beta asymmetry after bear m
 definitions) · `quantitative-backtesting` (walk-forward, costs) · `portfolio-optimization`
 (combining with other signals) · `quantitative-risk-management` (crash stress tests, limits).
 
-## 9. Tool Availability (checked 2026-12-04)
+## 9. Tool Availability (checked 2026-12-26)
 
 Python: pandas, numpy, statsmodels, vectorbt (vectorized prototyping only — final results via
-CQTI's tested engine). R 4.4.2 (165 packages; inventory in `docs/SETUP.md`). Stata 18 not located. No futures or survivorship-free equity
-dataset ingested yet.
+CQTI's tested engine). R 4.4.2 (165 packages; inventory in `docs/SETUP.md`). Stata 18 not located. Stored: Binance perpetual
+futures with coins that later died (`data/raw/premia`, tested in `research/premia/RESULTS.md`). No other futures chains and
+no survivorship-free equity prices (`research/survivorship/README.md` measures that bias).
 
 ## 10. Checklist
 

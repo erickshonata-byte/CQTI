@@ -336,10 +336,12 @@ regimes from `market-regime-analysis`, exposures from `factor-investing`; suppli
 `quantitative-backtesting`; strategy skills (`momentum-strategies`, `mean-reversion`,
 `statistical-arbitrage`, `technical-analysis`) must handle VETO/NO TRADE gracefully.
 
-## 15. Tool Availability (checked 2026-12-04)
+## 15. Tool Availability (checked 2026-12-26)
 
 Python: numpy, scipy, pandas, statsmodels, scikit-learn. R 4.4.2 (165 packages; inventory in `docs/SETUP.md`): `quantile`, `eigen`, `boot`.
-Stata 18 not located. `risk/` is empty — the engine is future work.
+Stata 18 not located. The risk engine exists: `risk/engine.py` (APPROVE / RESIZE / VETO), `limits.py`, `measures.py`,
+`stress.py`; the code in §11 is a teaching example. There is no `config/risk_limits.yaml`, so every proposal is VETO.
+Only the owner creates that file; `config/risk_limits.example.yaml` is an unapproved template.
 
 ## 16. Checklist
 

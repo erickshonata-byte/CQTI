@@ -474,7 +474,11 @@ def cmd_dashboard(args: argparse.Namespace, cfg: dict) -> int:
     if px is not None:
         R["px"] = px
         R["lab"] = lab_build.build(f, raw, data, m, d, fx, R, px, lcfg, rcfg, cfg["costs"], root)
-    R["notes"] = desk_build.notes(day, m, R)
+    try:
+        R["notes"] = desk_build.notes(day, m, R)
+    except KeyError as e:                                  # one missing number must not take the whole page down
+        R["notes"], R["errors"]["research desk text"] = {}, str(e.args[0])
+        print(f"WARNING: desk.yaml left out, {e.args[0]}")
     pcfg = yaml.safe_load((REPO_ROOT / "config" / "premia.yaml").read_text(encoding="utf-8"))
     acfg = yaml.safe_load((REPO_ROOT / "config" / "alpha.yaml").read_text(encoding="utf-8"))
     cal, capital = dashboard.calendar_days(now), cfg["backtest"]["initial_capital"]
@@ -507,7 +511,7 @@ def cmd_dashboard(args: argparse.Namespace, cfg: dict) -> int:
     write_json(out / "data.json", {"market": mk.snapshot(m), "signals": dashboard.clean(
         {k: d[k] for k in ("findings", "tests", "pooled", "corr")} | {"assets": [
             {k: x for k, x in v.items() if k != "_series"} for v in d["assets"]]}), "forecasts": dashboard.clean({k: fx[k] for k in (
-                "views", "study", "conclusion", "live", "drivers", "intel", "implied", "takeaways", "plans", "premia", "every")} | {"alpha": alpha_build.snapshot(fx["alpha"])}), "research": dashboard.clean(desk_build.snapshot(R))})
+                "views", "study", "conclusion", "live", "drivers", "intel", "implied", "takeaways", "plans", "premia", "every")} | {"alpha": alpha_build.snapshot(fx["alpha"])}), "research": dashboard.clean(desk_build.snapshot(R)), "note_names": sorted(desk_build.note_values(m, R))})
     write_json(out / "manifest.json", build_manifest(
         "dashboard", config={"cqti": cfg, "insights": q, "market_report": mr, "forecasting": fcfg, "forecast_validation": vcfg, "research_desk": rcfg, "research_lab": lcfg, "implied": icfg, "premia": pcfg, "alpha": acfg}, official_data=str(f.dir), close_hash=close_hash,
         last_close={v["symbol"]: v["date"] for v in d["assets"]},

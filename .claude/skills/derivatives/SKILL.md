@@ -420,11 +420,14 @@ breached limit produces RESIZE/VETO (CLAUDE.md §8, §12).
 Contract specifications versioned; roll rules, filters, surface-fit settings and solver tolerances
 in config; chain snapshots hashed; run manifest per CLAUDE.md §11.
 
-## 13. Tool and Data Availability (checked 2026-12-04)
+## 13. Tool and Data Availability (checked 2026-12-26)
 
 - Python: numpy, scipy, pandas, numba available; `QuantLib`, `py_vollib` not installed (approval
   required).
-- No futures-chain or option-chain dataset ingested. `yfinance` option chains are current
+- Stored: Bitcoin and Ethereum option snapshots from Deribit since 2026-12-23 (`research/implied/ledger.jsonl`,
+  `python/cqti/intelligence/implied.py`) and Binance perpetual prices and funding (`data/raw/premia`,
+  `models/premia.py`). The option record is too short for a backtest.
+- No futures-chain dataset and no stock or index option-chain history. `yfinance` option chains are current
   snapshots only (no history) — unsuitable for backtests.
 - R 4.4.2 (165 packages; inventory in `docs/SETUP.md`); `RQuantLib`, `fOptions`, `derivmkts` not installed (need approval); Stata 18 not located.
 

@@ -584,13 +584,14 @@ Vintage snapshots hashed with retrieval timestamps; release-calendar version rec
 conventions and tenors in config; filter/regime settings and estimation windows recorded; run
 manifest per CLAUDE.md §11.
 
-## 16. Tool and Data Availability (checked 2026-12-04)
+## 16. Tool and Data Availability (checked 2026-12-26)
 
 - Python: pandas, numpy, statsmodels (HP filter, Markov switching, dynamic factor, probit),
   scipy, duckdb (as-of joins) available. Data API clients (e.g. `fredapi`, `pandas-datareader`)
   are not installed — approval required; any API key for public data services must be supplied by
   the owner via environment configuration, never committed.
-- No macro, vintage, consensus or FX forward dataset ingested yet.
+- Stored: official macro series (`python/cqti/intelligence/official.py`) and first-release vintages from ALFRED
+  (`data/raw/macro_predictors`, tested in `research/macro_predictors/RESULTS.md`). No consensus history or FX forward data.
 - R 4.4.2 (165 packages; inventory in `docs/SETUP.md`); `MSwM`, `vars`, `urca`, `sandwich` not installed (need approval). Stata 18 not located;
   `mswitch`, `dfactor`, `xtdidregress`, `probit` are built in.
 

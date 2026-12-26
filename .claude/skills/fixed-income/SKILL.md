@@ -440,12 +440,12 @@ episodes.
 Curve snapshots and fit parameters stored per date; conventions and roll rules versioned;
 solver tolerances and starting values in config; run manifest per CLAUDE.md §11.
 
-## 13. Tool and Data Availability (checked 2026-12-04)
+## 13. Tool and Data Availability (checked 2026-12-26)
 
 - Python: numpy, scipy, pandas, statsmodels, scikit-learn available; `QuantLib` not installed
   (approval required for conventions/calendars).
-- No bond, curve or CDS dataset ingested yet; free official sources (e.g. treasury/central-bank
-  yield publications) or licensed vendors must be approved. `yfinance` bond ETF prices are not a
+- Stored: US Treasury and FRED yields and credit spreads (`python/cqti/intelligence/official.py`). No bond-level or CDS
+  dataset; licensed vendors must be approved. `yfinance` bond ETF prices are not a
   substitute for bond-level data.
 - R 4.4.2 (165 packages; inventory in `docs/SETUP.md`); `termstrc`, `YieldCurve`, `RQuantLib` not installed (need approval); Stata 18 not located.
 

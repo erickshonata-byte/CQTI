@@ -10,7 +10,7 @@ Last updated: 2026-12-17.
 | Phase | State | Where | Still open |
 |---|---|---|---|
 | 1 Environment | Built | `.venv`, `config/`, `docs/SETUP.md` | dependencies not pinned; Stata not located |
-| 2 Knowledge | Built | 20 skills in `.claude/skills/` | — |
+| 2 Knowledge | Built | 22 skills in `.claude/skills/` | — |
 | 3 Agents | Built | 6 agents in `.claude/agents/` | — |
 | 4 Market data | Built | `python/cqti/data/`, 23 symbols | one free source, survivorship bias |
 | 5 Quant research | Built | `python/cqti/research/` | see `ECONOMETRICS_ARCHITECTURE.md` |
@@ -248,7 +248,7 @@ Documentation: [ARCHITECTURE](ARCHITECTURE.md), [SETUP](SETUP.md), [OPERATIONS](
 
 ```powershell
 .venv\Scripts\Activate.ps1
-python -m unittest discover -s tests -t .          # 455 tests
+python -m unittest discover -s tests -t .          # 460 tests
 python run_cqti.py ingest                          # or: ingest --symbols SPY QQQ --start 2015-01-01
 python run_cqti.py status
 python run_cqti.py strategies

@@ -4,6 +4,7 @@ Each block runs on its own. If one fails, its chapter says what is missing and t
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any, Callable
 
@@ -20,13 +21,21 @@ STRESS = {"SPY": "US large stocks", "^NDX": "Nasdaq 100", "IWM": "US small stock
           "IEF": "Medium Treasuries", "TLT": "Long Treasuries", "LQD": "Investment-grade bonds", "HYG": "High-yield bonds", "GLD": "Gold", "UUP": "Dollar", "USO": "Oil", "BTC-USD": "Bitcoin", "ETH-USD": "Ethereum"}
 
 
+def note_values(m: Row, R: Row) -> dict[str, float]:
+    """Every number desk.yaml may refer to."""
+    return report.names(m["macro"]["facts"], m["rows"], m["relative"], m["corr"]) | desk_view.names(R) | lab_build.names(R.get("lab"))
+
+
 def notes(day: Any, m: Row, R: Row, folder: Path | None = None) -> Row:
     """The desk's written research for `day`, with today's numbers filled in. Empty when there is none."""
     p = (folder or REPO_ROOT / "research" / "market_reports") / str(day) / "desk.yaml"
     if not p.exists():
         return {}
-    values = report.names(m["macro"]["facts"], m["rows"], m["relative"], m["corr"]) | desk_view.names(R) | lab_build.names(R.get("lab"))
-    return report.walk(yaml.safe_load(p.read_text(encoding="utf-8")), values)
+    text, values = yaml.safe_load(p.read_text(encoding="utf-8")), note_values(m, R)
+    lost = sorted(set(re.findall(r"\{(\w+)\|", json.dumps(text, default=str))) - set(values))
+    if lost:                                               # all of them at once, because a build is slow
+        raise KeyError(f"numbers not available today: {', '.join(lost)}")
+    return report.walk(text, values)
 
 
 def prices(raw: Row, m: Row, now: pd.Timestamp) -> pd.DataFrame:

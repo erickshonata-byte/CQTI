@@ -307,10 +307,14 @@ Every strategy skill (`momentum-strategies`, `mean-reversion`, `statistical-arbi
 `market-regime-analysis` and `volatility-modelling` supply ex-ante inputs; `quantitative-methods`
 and `ethics-professional-standards` govern inference and reporting.
 
-## 14. Tool Availability (checked 2026-12-04)
+## 14. Tool Availability (checked 2026-12-26)
 
 Python: pandas, numpy, numba, scipy, statsmodels, vectorbt (prototyping), duckdb/pyarrow (data).
-No CQTI engine exists yet (`backtesting/` is empty) — building it is future work. R 4.4.2 (165 packages; inventory in `docs/SETUP.md`), e.g. `boot`,
+The CQTI engine exists; use it instead of writing a new one: `backtesting/engine.py` (daily simulation), `costs.py`,
+`metrics.py`, `validation.py` (`evaluate`, `walk_forward`, `sensitivity_grid`, `lookahead_audit`), `comparison.py`,
+`attribution.py`, `report.py`, `trial_log.py`. Run it with `python run_cqti.py backtest --strategy <name>` (names:
+`run_cqti.py strategies`). The skeletons in §2 are teaching examples, not the engine. For a new idea, start with the
+`research-test` skill. R 4.4.2 (165 packages; inventory in `docs/SETUP.md`), e.g. `boot`,
 and Stata 18 (not located) for statistical cross-checks only.
 
 ## 15. Checklist

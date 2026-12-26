@@ -175,7 +175,7 @@ risk premium and jump/skew premia; it is not an unbiased forecast.
 - Variance risk premium (ex post): \(VRP_t=IV^2_t-RV_{t\to t+h}\); ex-ante proxy uses a forecast of RV.
 
 **Implementation.** IV solver and surface fitting from `derivatives` §2, §7 with quote filters;
-CQTI holds no option-chain history yet.
+CQTI has recorded Bitcoin and Ethereum option snapshots since 2026-12-23 (`research/implied/`); there is no stock or index chain history.
 
 **Failure conditions.** Stale or wide quotes; dividend/borrow mis-specification distorting puts vs
 calls; mixing calendar and trading-day time.
@@ -262,11 +262,13 @@ constant risk; static historical VaR understates risk after calm periods.
 risk parity) · `quantitative-risk-management` (VaR/ES, stress) · `quantitative-backtesting`
 (walk-forward refits) · `derivatives` (IV, surfaces).
 
-## 10. Tool Availability (checked 2026-12-04)
+## 10. Tool Availability (checked 2026-12-26)
 
 Python: numpy, scipy, pandas, statsmodels (no GARCH). `arch` not installed (approval) — minimal
 MLE above is a research fallback, not a substitute for a validated library. R 4.4.2 (165 packages; inventory in `docs/SETUP.md`); `rugarch` not installed. Stata 18
-not located (`arch`, `mgarch` built in). No intraday or option-chain data ingested.
+not located (`arch`, `mgarch` built in). No intraday data ingested.
+Already built: a GARCH(1,1) fit and forecast comparison (`python/cqti/research/signal_lab.py`) and a volatility regression
+(`models/alpha.py`, results in `research/alpha/RESULTS.md`).
 
 ## 11. Checklist
 
