@@ -293,3 +293,33 @@ KMeans — note clustering ignores time ordering), numpy/pandas. Not installed (
 - [ ] Persistence and detection delay measured
 - [ ] Usefulness tested out-of-sample net of costs; variants logged
 - [ ] Transitional/ambiguous state mapped to conservative action or NO TRADE
+
+## 11. Regime Switching as a Strategy
+
+A regime can be real and still be useless for trading, because it is recognized late and few switches happen. Before building one:
+
+1. Choose the action per regime first (full, half, cash). 2. Count switches: under about 20 there is too little evidence, whatever the Sharpe ratio.
+3. Ask for a confirmation of a few days, and count it as a variant. 4. Compare with a constant position of the **same average size**. A rule that is 80% invested must beat 80% held all the time.
+
+```python
+import pandas as pd
+
+def confirmed(label, days=3):
+    """Change regime only after `days` equal labels in a row. Uses past labels only."""
+    run = label.groupby((label != label.shift()).cumsum()).cumcount() + 1
+    return label.where(run >= days).ffill()
+
+def against_same_size(returns, exposure, cost):
+    """Rule against a constant position of the same average size. exposure is decided at t and earns from t+1.
+    The average is known only afterwards, so this is a fair comparison and not a strategy."""
+    x = exposure.shift(1).fillna(0.0)
+    return pd.DataFrame({"rule": x * returns - cost * x.diff().abs().fillna(x.abs()), "constant": x.mean() * returns})
+```
+
+## 12. CQTI Evidence So Far
+
+**Historical simulations, not forecasts. Read the linked file for the current status. These periods have been seen, so do not tune on them.**
+
+- Four rules for leaving US stocks in a bad regime, from 2019: none helps. Best: volatility rule, Sharpe 0.99 against 0.87, range of the gap -0.46 to +0.72, deepest fall -13% against -34% (`research/market_regimes/RESULTS.md`).
+- Regime-conditioned funds 0.57 against 0.55; regime-switched mix 0.85 against 0.77 for 60/40. Not supported (`research/strategy_lab/RESULTS.md`).
+- Use regimes to describe conditions and to choose stress tests. Code: `models/market_regimes.py`, `python/cqti/research/regime.py`.

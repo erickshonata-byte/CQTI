@@ -1,6 +1,6 @@
 ---
 name: factor-investing
-description: CQTI quantitative trading framework skill for factor investing. Use when constructing, testing or combining factors — value, momentum, quality, size, low volatility and others — including factor portfolio construction (sorts, rank weights, characteristic regressions), measuring factor exposure, factor attribution, multifactor models and composite signals, and factor timing and crowding analysis, in Python, R or Stata 18. Research and simulation only. Enforces point-in-time characteristics, survivorship-aware universes, cost- and capacity-aware evaluation, multiple-testing control, no fabricated factor premia, and NO TRADE when evidence is insufficient.
+description: CQTI quantitative trading framework skill for factor investing. Use when constructing, testing or combining factors — value, momentum, quality, size, low volatility and others — including factor portfolio construction (sorts, rank weights, characteristic regressions), measuring factor exposure, factor attribution, multifactor models and composite signals, cross-sectional alpha and rank information coefficients, and factor timing and crowding analysis, in Python, R or Stata 18. Research and simulation only. Enforces point-in-time characteristics, survivorship-aware universes, cost- and capacity-aware evaluation, multiple-testing control, no fabricated factor premia, and NO TRADE when evidence is insufficient.
 ---
 
 # Factor Investing — CQTI Quantitative Trading Framework
@@ -260,3 +260,42 @@ for factor research (survivorship bias, limited fundamentals) — state this if 
 - [ ] Spanning tests vs existing factors; multiple-testing hurdles applied
 - [ ] Timing/crowding treated as tested variants, not assumptions
 - [ ] Conclusion allows "no evidence" / NO TRADE
+
+## 12. Cross-Sectional Alpha
+
+**Question.** Not "will it rise?" but "will this one beat the others?" Ranking removes the market move, which is the hardest part to forecast.
+
+- **Rank IC:** correlation between today's score ranks and the next period's return ranks, one value per date. Judge the average with HAC errors over dates, never over all stock-date rows.
+- **Fundamental law (rough):** information ratio = IC x sqrt(independent bets per year). It is a ceiling: bets are correlated and limits lower it further.
+- **Decay:** IC at 1, 5, 21 and 63 days. A signal that fades in two days cannot pay for monthly trading.
+- **Neutralize** sector, size and beta first, or the alpha may be a hidden factor bet.
+- **Breadth:** with fewer than about 30 names per date, ranks are mostly noise.
+
+```python
+import numpy as np
+import pandas as pd
+
+def rank_ic(score, next_return, min_names=30):
+    """One rank correlation per date. Both tables: dates x names; next_return starts after the decision is traded."""
+    ok = score.notna() & next_return.notna()
+    a, b = score.where(ok).rank(axis=1), next_return.where(ok).rank(axis=1)
+    return a.corrwith(b, axis=1)[ok.sum(axis=1) >= min_names]
+
+def neutralize(score, exposures):
+    """Remove what known exposures explain, for one date. score: Series, exposures: names x factors."""
+    X = np.column_stack([np.ones(len(score)), exposures.loc[score.index].to_numpy(dtype=float)])
+    fit = X @ np.linalg.lstsq(X, score.to_numpy(dtype=float), rcond=None)[0]
+    return pd.Series(score.to_numpy(dtype=float) - fit, index=score.index)
+```
+
+CQTI's own versions: `information_coefficient` and `cross_sectional_rank` in `python/cqti/research/signals.py`; coin rankings with dead coins included in `models/premia.py`.
+
+## 13. CQTI Evidence So Far
+
+**Historical simulations, not forecasts. Read the linked file for the current status. These periods have been seen, so do not tune on them.**
+
+- Momentum and low volatility on five stocks: alpha -3.8% a year (p 0.33). REJECTED (`docs/PROJECT_STATUS.md`). Five names chosen in hindsight cannot test a factor.
+- Factor rotation across funds: Sharpe 0.57 against 0.74 for holding. Not supported (`research/strategy_lab/RESULTS.md`).
+- Rankings of the 40 most traded coins: momentum 0.83, carry 0.25, both 0.83. None supported (`research/premia/RESULTS.md`).
+- Alpha of 13 rules: 3 positive, none passed its own main test. Sector alpha does not last: rank correlation 0.02 with the next quarter (`research/alpha/RESULTS.md`).
+- Today's S&P 500 members flatter results by 5 to 6 points a year since 2010 (`research/survivorship/`). A stock factor test here must say so.

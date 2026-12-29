@@ -278,3 +278,11 @@ Already built: a GARCH(1,1) fit and forecast comparison (`python/cqti/research/s
 - [ ] Evaluated with QLIKE/MZ/DM vs simple benchmarks
 - [ ] Residual diagnostics show no remaining clustering
 - [ ] Missing/failed estimates ⇒ conservative risk or NO TRADE
+
+## 12. CQTI Evidence So Far
+
+**Historical simulations, not forecasts. Read the linked file for the current status. These periods have been seen, so do not tune on them.**
+
+- A volatility regression passed 12 of 14 tests, with out-of-sample R2 from 35% (Bitcoin, month) to 63% (S&P 500 fund, week). Its 80% ranges were slightly narrow for funds and wide for coins (`research/alpha/RESULTS.md`, `models/alpha.py`).
+- One-week 80% ranges of fc-1.1 held 73% in calm and 87% in turbulent markets (`research/forecasting/RESULTS.md`).
+- Knowing volatility helps to size risk. It does not give direction. For trading volatility see `options-volatility-strategies`.

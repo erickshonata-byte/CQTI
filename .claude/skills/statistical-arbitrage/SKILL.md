@@ -278,3 +278,33 @@ borrow-fee dataset ingested — borrow costs must be modelled conservatively and
 - [ ] Neutrality constraints verified; residual factor exposures reported
 - [ ] Borrow, financing, both-leg costs included
 - [ ] Break monitors defined; broken pair ⇒ NO TRADE
+
+## 12. From Pairs to a Portfolio
+
+One pair rarely trades often enough to prove anything. Statistical arbitrage works, if at all, through **many small, unrelated bets**.
+
+1. Group by a real link (same product, same input, parent and subsidiary). 2. Choose pairs on the formation window only. 3. Correct for every pair screened.
+4. Trade the next window. 5. Give each spread equal risk and cap each shared name. 6. Drop a pair when its link breaks, by a rule written beforehand.
+
+```python
+import numpy as np
+
+def independent_bets(spread_returns):
+    """Effective number of separate bets, from eigenvalues of the correlation matrix. 20 pairs can be 4 bets."""
+    ev = np.linalg.eigvalsh(np.corrcoef(np.asarray(spread_returns, dtype=float), rowvar=False))
+    return float(ev.sum() ** 2 / (ev ** 2).sum())
+
+def trades_needed(mean, sd, t=3.0):
+    """Independent trades needed before an average result of `mean` with spread `sd` reaches a t value of `t`."""
+    return int(np.ceil((t * sd / mean) ** 2))
+```
+
+Causes of a broken pair: takeover, new regulation, index change, different debt. A wide spread may be information, not an opportunity.
+
+## 13. CQTI Evidence So Far
+
+**Historical simulations, not forecasts. Read the linked file for the current status. These periods have been seen, so do not tune on them.**
+
+- XOM against XLE: out-of-sample Sharpe -0.35 (-0.43 at double costs), only 4 trading days. REJECTED, too little activity to test (`docs/PROJECT_STATUS.md`).
+- XLE holds XOM, so this pair compares a stock partly with itself. Choose separate companies next time.
+- A fair test needs many stocks including dead ones, and borrowing fees. CQTI has neither. Code: `strategies/stat_arb.py`.

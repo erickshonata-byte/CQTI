@@ -422,9 +422,9 @@ Invocation: ask in natural language ("use the risk-manager agent to review …")
 ## 16. Current Project State
 
 As of 2026-12-24 (detail and run instructions: `docs/PROJECT_STATUS.md`):
-- **Guidance:** this charter; 22 skills in `.claude/skills/` (20 on methods, plus `research-test` for testing an idea and `market-notes` for the daily commentary); 6 research agents in
-  `.claude/agents/` (§15). Skill snippets are reference guidance and have not been executed.
-- **Built and unit-tested (460 tests, stdlib `unittest`; pytest is not installed):**
+- **Guidance:** this charter; 28 skills in `.claude/skills/` (26 on methods, plus `research-test` for testing an idea and `market-notes` for the daily commentary); 6 research agents in
+  `.claude/agents/` (§15). The code in the six skills added on 2026-12-29 (`market-microstructure`, `execution-algorithms`, `machine-learning-alpha`, `event-driven`, `carry-strategies`, `options-volatility-strategies`) and in the sections added to older skills that day is run by `tests/test_skill_examples.py`. Older snippets are reference guidance and have not been executed.
+- **Built and unit-tested (484 tests, stdlib `unittest`; pytest is not installed):**
   - data layer (`python/cqti/data/`)
   - research engine and R bridge (`python/cqti/research/`)
   - 7 strategies (`strategies/`, status IMPLEMENTED)

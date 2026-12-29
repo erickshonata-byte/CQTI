@@ -286,3 +286,23 @@ Python: statsmodels (adfuller, kpss, OLS), numpy, pandas. R 4.4.2 (165 packages;
 - [ ] Cost hurdle enforced; turnover reported
 - [ ] Placebo on random walks; sensitivity surface smooth
 - [ ] Failed evidence or broken relationship ⇒ NO TRADE
+
+## 12. Which Reversion Is It?
+
+| Kind | Holds for | Needs | Skill |
+|---|---|---|---|
+| Intraday reversal | minutes to hours | intraday mid prices | `market-microstructure` §3 |
+| Short-term, one asset | days | calm market, no news | this skill |
+| Spread between assets | days to weeks | a stable economic link | `statistical-arbitrage` |
+| Valuation | years | fundamentals, patience | `equity-investments` |
+
+First question: **was there news?** Moves with news tend to continue, moves without news tend to come back. Without a news filter the two mix and cancel out.
+Second: average gain per trade must be well above the round-trip cost, since the rule trades often.
+
+## 13. CQTI Evidence So Far
+
+**Historical simulations, not forecasts. Read the linked file for the current status. These periods have been seen, so do not tune on them.**
+
+- Z-score rule, 8 ETFs, out of sample: Sharpe 0.48 (0.40 at double costs) against 0.87 for holding. REJECTED (`docs/PROJECT_STATUS.md`).
+- Buying dips in funds from 2008: Sharpe 0.25 against 0.55. No setting beat holding, and it was invested only 8% of the time (`research/strategy_lab/RESULTS.md`).
+- A new test needs a new reason or new data, not another threshold. Code: `strategies/mean_reversion.py`.

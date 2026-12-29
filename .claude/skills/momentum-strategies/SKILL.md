@@ -1,6 +1,6 @@
 ---
 name: momentum-strategies
-description: CQTI quantitative trading framework skill for momentum research. Use when designing, implementing or validating time-series momentum, cross-sectional momentum, relative-strength rankings, trend-following (moving-average, breakout, volatility-scaled), and momentum crash risk controls (volatility scaling, dynamic exposure, stop rules) across equities, futures, FX or crypto, in Python, R or Stata 18. Research and simulation only. Enforces skip-month and lag discipline, realistic turnover costs, no fabricated performance, and NO TRADE when signals are weak.
+description: CQTI quantitative trading framework skill for momentum research. Use when designing, implementing or validating time-series momentum, cross-sectional momentum, relative-strength rankings, trend-following (moving-average, volatility-scaled), breakout trading and false breakouts, and momentum crash risk controls (volatility scaling, dynamic exposure, stop rules) across equities, futures, FX or crypto, in Python, R or Stata 18. Research and simulation only. Enforces skip-month and lag discipline, realistic turnover costs, no fabricated performance, and NO TRADE when signals are weak.
 ---
 
 # Momentum Strategies — CQTI Quantitative Trading Framework
@@ -278,3 +278,54 @@ no survivorship-free equity prices (`research/survivorship/README.md` measures t
 - [ ] Costs, borrow, rolls included; long and short legs reported
 - [ ] Crash diagnostics and regime-conditional results reported
 - [ ] Weak signal / stale data ⇒ zero position (NO TRADE)
+
+## 11. Breakout Trading
+
+**Idea.** A close beyond the old range shows new demand, and stops and trend followers add to it. **Who pays:** those who sell into the move too early.
+**Main danger:** false breakouts. Many small losses, few large gains, so the median trade is usually a loss.
+
+- Level: highest high of the last n bars, **not counting today**. Use a close beyond it, not a touch.
+- Margin: ask for a move of a fraction of average true range, to skip noise.
+- Filters (each one is another variant): narrow range before, higher volume, direction of the longer trend.
+- Exit: opposite extreme over a shorter window, or a trailing stop in volatility units.
+
+```python
+import numpy as np
+import pandas as pd
+
+def breakout_position(high, low, close, enter=55, leave=20, margin=0.0):
+    """Long 1 or flat 0, decided at the close; trade at the next bar. margin: share of average true range beyond the level."""
+    before = close.shift(1)
+    atr = pd.concat([high - low, (high - before).abs(), (low - before).abs()], axis=1).max(axis=1).rolling(20).mean()
+    up = close > high.shift(1).rolling(enter).max() + margin * atr.shift(1)
+    out = close < low.shift(1).rolling(leave).min()
+    pos = pd.Series(np.nan, index=close.index)
+    pos[up], pos[out] = 1.0, 0.0
+    return pos.ffill().fillna(0.0)
+
+def false_breakout_rate(high, close, enter=55, within=5):
+    """Share of fresh breakouts whose close falls back below the broken level within some bars. Evaluation only, it looks ahead."""
+    level = high.shift(1).rolling(enter).max()
+    new = (close > level) & ~(close > level).shift(1, fill_value=False)
+    rows = [i for i in np.flatnonzero(new) if i + within < len(close)]
+    back = [bool((close.iloc[i + 1:i + 1 + within] < level.iloc[i]).any()) for i in rows]
+    return (float(np.mean(back)) if back else float("nan")), len(back)
+```
+
+Compare with random entries that have the same holding time. If those do as well, the profit came from the market, not from the breakout.
+
+## 12. CQTI Evidence So Far
+
+**Historical simulations, not forecasts. Read the linked file for the current status. These periods have been seen, so do not tune on them.**
+
+| Test | Sharpe | Holding | Verdict |
+|---|---|---|---|
+| Time-series momentum, BTC, out of sample | 0.48 (0.45 at 2x costs) | 0.42 | passed a screen, BACKTESTED, **not validated** |
+| Cross-sectional momentum, 8 ETFs, out of sample | 0.96 (0.94) | 0.87 | passed a screen, BACKTESTED, **not validated**; beta 1.2 |
+| Time-series momentum, 8 ETFs | 0.81 (0.80) | 0.87 | REJECTED |
+| Trend following, 8 ETFs / BTC | 0.74 / 0.43 | 0.87 / 0.42 | REJECTED |
+| Breakout, funds from 2008 | 0.59 | 0.55 | no evidence: gap at double costs 0.00 (-0.40 to +0.43) |
+| Coin momentum | 0.83 (0.69) | - | not supported: fails the deflated Sharpe and false discovery checks; deepest fall 56% |
+
+Pattern: trend rules lowered the deepest fall, mostly because they held cash. They did not clearly raise the Sharpe ratio.
+Sources: `docs/PROJECT_STATUS.md`, `research/strategy_lab/RESULTS.md`, `research/premia/RESULTS.md`. Code: `strategies/momentum.py`, `strategies/trend.py`, `models/strategy_lab.py`.

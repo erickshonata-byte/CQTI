@@ -295,3 +295,34 @@ installed. Stata 18 not located (Mata for cross-checks).
 - [ ] Sizing capped (vol target, fractional Kelly, liquidity)
 - [ ] Compared OOS with simple baselines incl. holding current weights
 - [ ] Output passed to the risk engine; veto respected
+
+## 14. Which Method, When
+
+| Situation | Start with | Why |
+|---|---|---|
+| No trusted return forecast (usual) | equal weight or inverse volatility | fewest estimates to get wrong |
+| Different risks, stable correlations | risk parity | balances risk, not money |
+| Lowest risk wanted | minimum variance with caps | uses covariances only |
+| Forecasts proven out of sample | mean-variance with shrinkage, or Black-Litterman | uses the forecast without trusting it fully |
+
+Risk parity is not low risk. It leans on bonds, and with borrowing it suffers when stocks and bonds fall together, as in a supply shock (`economics` §20).
+Always include the cheap rival (equal weight, 60/40) and holding the present weights.
+
+```python
+import numpy as np
+
+def risk_shares(weights, cov):
+    """Share of portfolio variance from each holding. 60/40 by money is far from 60/40 by risk."""
+    w = np.asarray(weights, dtype=float)
+    part = w * (np.asarray(cov, dtype=float) @ w)
+    return part / part.sum()
+```
+
+## 15. CQTI Evidence So Far
+
+**Historical simulations, not forecasts. Read the linked file for the current status. These periods have been seen, so do not tune on them.**
+
+- Seven mixes against 60/40 (Sharpe 0.77): risk parity 0.71, minimum variance 0.69, inverse volatility 0.70, trend-filtered risk parity 0.80, regime switch 0.85. **None supported**, every range includes zero.
+  Several lowered risk at the price of lower return (`research/strategy_lab/RESULTS.md`).
+- Combining five strategies did not give a better Sharpe ratio than buy-and-hold: NO EVIDENCE (`docs/PROJECT_STATUS.md`).
+- Code to reuse: `portfolio/optimization.py` (`risk_parity`, `minimum_variance`, `mean_variance`), `portfolio/sizing.py`, `models/allocation.py`.

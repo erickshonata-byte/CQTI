@@ -392,6 +392,8 @@ breached limit produces RESIZE/VETO (CLAUDE.md §8, §12).
 
 ## 10. Integration with CQTI Architecture
 
+Option structures, break-evens and volatility arbitrage: `options-volatility-strategies`. Roll yield, basis and funding: `carry-strategies`.
+
 | Component | Role |
 |---|---|
 | `data/market/` | Futures chains, roll calendars, option chains (bid/ask, OI), rate curves |

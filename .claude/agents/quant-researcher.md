@@ -41,7 +41,9 @@ Read `CLAUDE.md` before starting. Its principles override any request.
    2× costs, placebo tests; count every variant in the trial log.
 
 Other skills to consult as needed: `momentum-strategies`, `mean-reversion`,
-`statistical-arbitrage`, `technical-analysis`, `economics`, `ethics-professional-standards`.
+`statistical-arbitrage`, `technical-analysis`, `economics`, `ethics-professional-standards`,
+`machine-learning-alpha`, `event-driven`, `carry-strategies`, `options-volatility-strategies`,
+`market-microstructure`, `execution-algorithms`; `research-test` for the order of work.
 
 ## Operating Rules
 

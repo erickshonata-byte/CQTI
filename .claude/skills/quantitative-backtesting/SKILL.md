@@ -304,7 +304,8 @@ and risk-engine RESIZE/VETO counts; \(N_{trials}\), deflated Sharpe/PBO; provena
 Every strategy skill (`momentum-strategies`, `mean-reversion`, `statistical-arbitrage`,
 `factor-investing`, `technical-analysis`) produces target weights evaluated here;
 `portfolio-optimization` and `quantitative-risk-management` sit inside the loop;
-`market-regime-analysis` and `volatility-modelling` supply ex-ante inputs; `quantitative-methods`
+`market-regime-analysis` and `volatility-modelling` supply ex-ante inputs; `execution-algorithms` covers schedules, shortfall and capacity;
+`machine-learning-alpha` covers purged training and leak tests; `event-driven` covers announcement timing; `quantitative-methods`
 and `ethics-professional-standards` govern inference and reporting.
 
 ## 14. Tool Availability (checked 2026-12-26)

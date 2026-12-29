@@ -1,6 +1,6 @@
 ---
 name: economics
-description: CQTI's economics framework (CFA topic area: Economics). Use when research involves microeconomic foundations and market structures, business cycles and leading indicators, inflation, monetary policy and interest rates (Taylor rules, policy surprises), fiscal policy and sovereign debt, international trade, balance of payments and capital flows, currency exchange rates and parity conditions (CIP, UIP, PPP, FX carry), economic growth and long-run return assumptions, regulation, or macro regime detection and nowcasting — in Python, R or Stata 18. Enforces real-time (vintage) macro data, release-calendar alignment, no fabricated economic data, and NO TRADE when evidence is insufficient.
+description: CQTI's economics framework (CFA topic area: Economics). Use when research involves microeconomic foundations and market structures, business cycles and leading indicators, GDP and national accounts, unemployment and the labour market, aggregate demand and supply, inflation, monetary policy and interest rates (Taylor rules, policy surprises), fiscal policy and sovereign debt, international trade, balance of payments and capital flows, currency exchange rates and parity conditions (CIP, UIP, PPP, FX carry), economic growth and long-run return assumptions, regulation, or macro regime detection and nowcasting — in Python, R or Stata 18. Enforces real-time (vintage) macro data, release-calendar alignment, no fabricated economic data, and NO TRADE when evidence is insufficient.
 ---
 
 # Economics — CQTI Research Framework
@@ -605,3 +605,83 @@ manifest per CLAUDE.md §11.
 - [ ] Small-sample and structural-break caveats addressed
 - [ ] Costs (FX bid–ask, forward roll) included; out-of-sample tested; variants counted
 - [ ] Conclusion allows "insufficient evidence" / NO TRADE
+
+## 18. GDP and National Accounts
+
+**What it is.** The value of final goods and services produced in a country in a period. Three routes give the same total: spending, income and value added.
+
+- Spending: GDP = C + I + G + (X - M). Imports are subtracted only because they are already inside C, I and G. **More imports do not by themselves lower GDP.**
+- Nominal GDP uses current prices, real GDP removes price changes. Deflator = 100 x nominal / real. It covers home production; CPI covers what households buy, imports included.
+- US growth is quoted as a yearly rate: ((1 + quarterly growth)^4 - 1). Most other countries quote the plain quarter or the year. Never compare the two directly.
+- US releases: advance, second and third estimate, about one, two and three months after the quarter, then yearly revisions. For signals use the figure known that day.
+- Read the mix, not only the total: inventories and trade swing and often reverse. Final sales to private domestic buyers (consumption + fixed investment) show demand better.
+
+```python
+def annualized(growth, periods=4):
+    """Quarterly growth as a share, turned into a yearly rate."""
+    return (1 + growth) ** periods - 1
+
+def contributions(before, after):
+    """Points of real growth from each part, about right when base-year prices are close. Give imports as negative numbers."""
+    total = sum(before.values())
+    return {k: 100 * (after[k] - before[k]) / total for k in before}
+```
+
+Official US contributions use chain weights; quote those when available.
+
+## 19. Unemployment and the Labour Market
+
+- Unemployment rate = unemployed / labour force. The labour force is people working **or looking for work**. Someone who stops looking leaves both numbers, so the rate can fall for a bad reason.
+- Read it with participation (labour force / adult population), the share of adults working, hours, wages, vacancies and weekly jobless claims.
+- The US report has two surveys: households give the unemployment rate, employers give payrolls. They can disagree for months. Payrolls are revised twice, then once a year.
+- Types: frictional (between jobs), structural (wrong skills or place), cyclical (weak demand). Rate policy can help mainly with the last.
+- Unemployment lags the cycle. Claims and hours turn earlier.
+
+```python
+def sahm_gap(unemployment):
+    """Monthly rate in percent. Three-month average minus its low over the previous 12 months. 0.5 or more has marked past US recessions."""
+    m = unemployment.rolling(3).mean()
+    return m - m.shift(1).rolling(12).min()
+```
+
+This rule describes few recessions, uses revised data unless vintages are loaded, and can give a false alarm when labour supply grows.
+
+## 20. Aggregate Demand and Supply
+
+**Demand (AD)** is total spending. **Short-run supply (SRAS)** is what firms produce at given costs. **Long-run supply (LRAS)** is capacity, which does not depend on the price level.
+
+| Shock | Output | Prices | Example | Central bank's position |
+|---|---|---|---|---|
+| Demand up | up | up | tax cut, credit boom | clear: tighten |
+| Demand down | down | down | credit crunch | clear: ease |
+| Supply down | down | up | oil shock, tariffs | **conflict**: fight inflation or protect jobs |
+| Supply up | up | down | productivity, cheap energy | comfortable |
+
+This is the most useful frame for markets. In demand shocks bonds tend to cushion falls in stocks. In negative supply shocks both can fall together. Measure it, do not assume it.
+
+```python
+def shock_type(growth_surprise, inflation_surprise, small=0.25):
+    """Surprises in standard deviations against expectations recorded before the release. A label for a story, not a signal."""
+    g, p = growth_surprise, inflation_surprise
+    if abs(g) < small or abs(p) < small:
+        return "unclear"
+    return ("demand" if g * p > 0 else "supply") + (" up" if g > 0 else " down")
+```
+
+## 21. Reading the Economy in One Pass
+
+1. **Growth:** GDP mix, jobs, claims. 2. **Prices:** core inflation over 3, 6 and 12 months. 3. **Shock:** demand or supply (§20).
+4. **Policy:** what the central bank wants, and what is *already priced*. 5. **Fiscal:** borrowing need and who buys the bonds.
+6. **Outside:** dollar, trade, oil. 7. **Cycle:** which phase, and what would prove that wrong.
+
+- Cycles are not regular waves. Expansions end through shocks, policy or credit, not through age. The peak is dated months later.
+- Markets react to the surprise and to the policy path, so good news can lower prices.
+- Every statement carries its source and release date. A missing figure stays missing. For daily commentary use `market-notes`.
+
+## 22. CQTI Evidence So Far
+
+**Historical simulations, not forecasts. Read the linked file for the current status. These periods have been seen, so do not tune on them.**
+
+- Macro indicators against US stocks: 0 of 96 tests supported, also 0 of 96 with first-release data (`research/macro_predictors/RESULTS.md`).
+- Same-month changes in yields, credit spreads, oil and the dollar explain 29% of S&P 500 moves. That is explanation, not a forecast.
+- Use macro for context, scenarios and stress tests (`models/macro_stress.py`), not as a buy or sell signal.
