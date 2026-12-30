@@ -1,0 +1,167 @@
+# Analyst layer for the 30 December 2026 report, written on Wednesday evening WIB, before US stock markets opened. Text only.
+# {name|1} inserts a computed number with one decimal, {name|+1} a signed one, {name|abs1} its size.
+# An unknown name stops the build. Any number typed here must come from a listed source.
+# Stock, bond and commodity prices are from the US close of 29 December. "Week" means the last five trading days.
+headline: Higher yields end the year-end rally
+standfirst: >-
+  Stocks slipped on Monday and Tuesday, the 10-year yield touched its highest level in almost four weeks and the dollar is at its highest since March 2025.
+  The strike on Cuba moved markets less than a weak bond auction. The Fed's minutes come out tonight.
+summary: >-
+  The two events we flagged on Monday, the chip law and the strike on Cuba, did little damage: the S&P 500 is still {spx_w1|+1}%
+  over five trading days. The pressure comes from bonds. The last note auction of the year met the weakest demand in at least
+  two years [87], and the 10-year yield is at {y10|2}%. Higher yields lift the dollar [97], and together they push down gold and technology shares.
+  The Nasdaq 100 changed by {ndx_d1|+1}% on the last day, led down by chip makers [88]. Volume was well below normal [90], so these
+  moves carry less information than usual. The minutes of the Fed's December meeting follow at 02.00 WIB on Thursday. They can
+  change the odds of a January rate rise, now about 84% [89]. We see no proven edge in either direction.
+lean:
+  ^GSPC: {view: Neutral, why: "Two small losses in thin trading. It sits almost exactly on its 50-day and 200-day averages [91]"}
+  ^NDX: {view: Neutral, why: "Weakest large index of the week. High real yields and the chip law both hit this group"}
+  ^DJI: {view: Neutral, why: "Held up better, because it holds fewer chip makers"}
+  US10Y: {view: Slightly higher, why: "Weak demand at the last auction [87] and a Fed that plans more rises"}
+  DX-Y.NYB: {view: Neutral, why: "Highest since March 2025 [97]. The trend is up, but much good news is in the price"}
+  GC=F: {view: Neutral, why: "At a one-month low before the minutes. A new conflict did not help it, and that is a sign of weakness"}
+  CL=F: {view: Neutral, why: "Fell although tankers were attacked again [92]. Hopes for talks weigh against real danger"}
+  BTC-USD: {view: Neutral, why: "Stuck below 50,000. Fund inflows on Monday did not lift the price"}
+  ETH-USD: {view: Neutral, why: "Follows Bitcoin (60-day correlation {corr_btc_eth|2}), with fund outflows on Tuesday [94]"}
+takeaways:
+  - {tag: Rates, text: "Bonds set the tone. The 7-year auction cleared at 4.985%, up from 4.708% in November [87]. Most of that rise came before the sale. Investors ask for more yield while the Fed is still raising rates, and that makes every other asset look more expensive."}
+  - {tag: Policy, text: "The minutes tonight matter more for tone than for facts. The vote in December was unanimous, but Governor Waller had argued for a rise of half a point or a tougher message [93]. If many members agreed with that view, short yields can rise again."}
+  - {tag: Equities, text: "The S&P 500 and the Dow both showed a death cross on Tuesday: the 50-day average fell below the 200-day one. It sounds worse than it is. Since 1980 the index was higher a year after 82% of these crosses, against 79% after any random day [91]. We would not act on it."}
+  - {tag: Trade, text: "The chip law starts on Friday. China has promised countermeasures [77], and Reuters reports that it is weighing a wider limit on rare earths or even a ban [95]. We found no decision so far. That silence is the main open question for chip makers."}
+  - {tag: Energy, text: "Brent closed at US$89.37 on Tuesday, after rising more than 1% earlier that day on tanker attacks [92]. On Wednesday it traded near US$87 [96]. Iran wants sanctions and the naval blockade lifted before it talks [92], so the hope for a deal looks early."}
+  - {tag: Digital assets, text: "US Bitcoin funds took in US$147.9 million on Monday, the day of the strike, and lost US$12.7 million on Tuesday [94]. The price still fell on both days. When buying by funds does not move the price up, other holders are selling into it."}
+catalysts:
+  - "Tonight, 02.00 WIB on Thursday: minutes of the Fed's December meeting"
+  - "Thu 31 December, 08.30 WIB: China's official business surveys. US jobless claims follow in the evening"
+  - "Fri 1 January: the chip law takes effect and US markets are closed"
+invalidation:         # what would make the outlook wrong, besides the computed price levels
+  - "The minutes show doubts about a January rise, and yields fall back below 5%"
+  - "China announces limits on rare earths, which would be worse than our neutral view"
+  - "Bitcoin closes above 50,000 with several days of fund inflows"
+macro:
+  - region: United States
+    title: Buyers want more yield to lend to Washington
+    what: "The Treasury sold US$44 billion of 7-year notes on Tuesday at 4.985%. Banks that must buy what is left took 15.5%, up from 8.6% in November [87]. The 10-year yield reached 5.105% before it eased [89]."
+    means: "Demand was weak, but the sale did not fail. About 95% of the rise in this yield since November came before the auction [87]. The cause is the path of the Fed and inflation, not one bad day."
+    matters: "A 10-year real yield of {real10|2}% is strong competition for stocks and gold. The Treasury also plans to borrow more in early 2027 [87]."
+    channel: "Weak auctions → higher long yields → dearer mortgages and loans, lower values for distant profits"
+    gains: "New buyers of bonds, the dollar, banks with cheap deposits"
+    loses: "Technology, real estate, gold, companies that must refinance"
+    expected: "Weaker. The yield came out about 1.5 basis points above the level just before the sale [87]."
+    effects: {rates: up, inflation: flat, liquidity: down, growth: down}
+    wrong: "The first auctions of January meet strong demand"
+    sources: [87, 89]
+  - region: United States
+    title: The minutes will show how united the Fed is
+    what: "The Fed raised its rate to 4.00 to 4.25% on 9 December, with all votes in favour [2]. Its median forecast for the end of 2027 is 4.6% [8]. Futures put a January rise at about 84% and another one in March at about 62% [89]."
+    means: "Core PCE inflation is {core_pce_yoy|1}%, but its three-month pace of {core_pce_ann3|1}% is no longer rising. The Fed can argue both ways, and the minutes show which side is larger."
+    matters: "A January rise is mostly in the price. March is not. The larger move would come from words about the spring."
+    channel: "Tone of the minutes → 2-year yield, now {y2|2}% → dollar, stocks, gold and Bitcoin"
+    gains: "With a firm tone: the dollar and Treasury bills"
+    loses: "With a firm tone: technology, gold, Bitcoin"
+    expected: "Not yet published when we wrote this. Past minutes often faded within the day [93]."
+    effects: {rates: up, inflation: down, liquidity: down, growth: down}
+    wrong: "Several members doubted the need for further rises"
+    sources: [2, 8, 89, 93]
+  - region: United States
+    title: Growth is slowing while rates rise
+    what: "The Atlanta Fed estimates growth of {gdpnow|1}% for this quarter, after {gdp|1}% in the third [9]. House prices rose only 1.9% in the year to October, less than in September [90]."
+    means: "House prices now rise more slowly than consumer prices ({cpi_yoy|1}%), so homes lose value after inflation. Layoffs stay low, with {claims|0}k new claims in the last week."
+    matters: "The job market is the piece that still holds. If claims rise, the Fed has a reason to stop, and Treasuries would finally gain."
+    channel: "High mortgage rates → weaker housing → less spending on homes and furniture"
+    gains: "Medium Treasuries, if the slowdown spreads"
+    loses: "Home builders, retailers, small companies"
+    expected: "No clear surprise in the house price report."
+    effects: {rates: down, inflation: down, liquidity: flat, growth: down}
+    wrong: "The January jobs report is strong and the growth estimate returns above 2%"
+    sources: [9, 90]
+  - region: United States and China
+    title: Two days until the chip law, and no answer yet
+    what: "The law takes effect on 1 January without Trump's signature [72]. Reuters reports that Beijing is considering broad limits on rare earth exports, including a full ban, and rules for foreign machines that contain Chinese rare earths [95]."
+    means: "Two sources spoke about ideas, not about a decision [95]. China's wider controls are on hold until 10 January [84], so it can act simply by letting that pause end."
+    matters: "Rare earths go into motors, weapons and chip machines. A ban would hurt companies far outside the chip industry, also in Europe and Japan."
+    channel: "Chinese limits → missing parts → lower production of cars, machines and chips"
+    gains: "Rare earth miners outside China"
+    loses: "Chip equipment, carmakers, defence companies"
+    expected: "Not a scheduled release."
+    effects: {rates: flat, inflation: up, liquidity: flat, growth: down}
+    wrong: "Both sides extend their pauses beyond 10 January"
+    sources: [72, 84, 95]
+  - region: Japan
+    title: The yen is weak, and Tokyo has not stepped in
+    what: "One dollar costs about 162.5 yen. Official data show no support buying between 27 November and 28 December, after a record 27.13 trillion yen this year [97]. The policy rate is about 1.50% [4]."
+    means: "Japan raised its rate three times this year [97], and the yen fell anyway, because US rates are still far higher."
+    matters: "Above 160, traders expect the government to act at any time. In thin holiday trading such a move could be sharp."
+    channel: "Sudden yen jump → investors who borrowed yen close positions → selling in technology and Bitcoin"
+    gains: "Japanese exporters, as long as the yen stays weak"
+    loses: "Japanese households through import prices"
+    expected: "Not a scheduled release."
+    effects: {rates: up, inflation: up, liquidity: down, growth: flat}
+    wrong: "The gap between US and Japanese rates narrows quickly"
+    sources: [4, 97]
+consensus: {}
+titles:               # chart headlines for this issue; leave one out for a neutral title
+  inflation: Core inflation is high but no longer speeding up
+  curve: Yields are close to their highs of the year
+forecasts: {}
+events:               # WIB. `expected` unless the issuing body's own schedule was checked.
+  - {time: "2026-12-31 08:30", country: China, name: "China official PMI surveys, December", kind: china, importance: 2, previous_text: "Manufacturing 49.4", status: confirmed, source: "China NBS [76]"}
+judged_risks:
+  geopolitics: {name: Geopolitics and energy, level: 3, why: "Trump said about Cuba that the first phase is not the end [98]. Cuba broke off relations with the US [99]. A tanker near Oman and one near Iraq were hit within two days [92]. Markets hardly react, so they are not prepared for worse.", watch: "A second strike on Cuba, talks with Iran, Brent above US$95", source: 98}
+conflicts:
+  - "Oil news of 29 December disagrees by the hour: some reports show Brent above US$91, others below US$90. The first is from the day's high, the second is the close [92]."
+  - "Sources call the same auction the weakest in two years or in more than two. We use the careful version, at least two years [87]."
+  - "Trump says Cuba built dangerous drones. Researchers who saw the pictures told NBC that the drones pose little threat [98]."
+  - "Fund trackers differ in small amounts. For Bitcoin funds this year, one counts about US$7 billion of outflows [100] and another about US$7.4 billion up to 24 December."
+  - "Trump says a Chinese promise to buy US farm goods is dead. China had not confirmed it by Monday [77]."
+  - "Weekly changes on this page cover five trading days. News reports often count from Friday's close and show smaller numbers."
+sources:
+  2: ["Federal Reserve, FOMC statement, 9 Dec 2026", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm", official]
+  3: ["ECB, Monetary policy decisions, 17 Dec 2026", "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261217~97b834c192.en.html", official]
+  4: ["Bank of Japan, Change in the guideline, 18 Dec 2026", "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261218a.pdf", official]
+  8: ["Federal Reserve, Economic projections, 9 Dec 2026", "https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm", official]
+  9: ["Atlanta Fed GDPNow, via FRED", "https://fred.stlouisfed.org/series/GDPNOW", official]
+  12: ["China NBS, National economy in November 2026", "https://www.stats.gov.cn/english/PressRelease/202612/t20261215_1966085.html", official]
+  14: ["China NBS, CPI and PPI, November 2026", "https://www.stats.gov.cn/english/PressRelease/202612/t20261210_1966056.html", official]
+  15: ["CF40 Research, 2026 Central Economic Work Conference", "https://cf40research.substack.com/p/five-observations-on-the-communique", secondary]
+  16: ["Bank of England, Monetary Policy Summary, Dec 2026", "https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2026/december-2026", official]
+  20: ["Bank of Japan, Meeting schedule", "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm", official]
+  21: ["CNBC, The US blockade and Iran, 11 Dec 2026", "https://www.cnbc.com/2026/12/11/iran-oil-trump-blockade-strait-hormuz.html", secondary]
+  29: ["Baker Donelson, Tariff changes after the court ruling", "https://www.bakerdonelson.com/trade-policy-shifts-ieepa-tariffs-end-section-122-begins-and-sections-301-and-232-activity-grows", secondary]
+  30: ["Seeking Alpha, Flash PMI surveys, Dec 2026", "https://seekingalpha.com/article/4978908-developed-economy-growth-slowdown-deepens-in-december", secondary]
+  31: ["CNBC, Japan inflation, 18 Dec 2026", "https://www.cnbc.com/2026/12/18/japan-november-inflation-boj-rates.html", secondary]
+  32: ["The Star, Japan third-quarter GDP, 8 Dec 2026", "https://www.thestar.com.my/business/business-news/2026/12/08/japan039s-q3-gdp-contracts-more-than-initially-estimated-on-weak-exports", secondary]
+  33: ["ISM, Services report, November 2026", "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-pmi-reports/services/november/?d=20261203", official]
+  34: ["FactSet, Earnings Insight", "https://www.factset.com/earningsinsight", secondary]
+  36: ["ONS and Bank of England data series", "https://www.ons.gov.uk/", official]
+  37: ["Reuters via Yahoo Finance, China lending rates, 21 Dec 2026", "https://finance.yahoo.com/economy/policy/articles/china-holds-lending-benchmarks-december-015236643.html", secondary]
+  38: ["Yahoo Finance, New York Fed reserve purchases", "https://finance.yahoo.com/economy/policy/articles/ny-fed-restart-management-purchases-204903486.html", secondary]
+  41: ["Stopgap funding to 19 March 2027", "https://govtschemes.org/us-government-shutdown-december-2026-updates/", secondary]
+  47: ["CTA, CES 2027", "https://www.ces.tech/", official]
+  48: ["DLA Piper, J.P. Morgan Healthcare Conference 2027", "https://www.dlapiper.com/en/events/2027/01/jpm-healthcare-conference-2027", secondary]
+  49: ["DL News, Ondo token release", "https://dlnews.com/articles/defi/ondo-investors-brace-for-huge-token-unlock/", secondary]
+  54: ["Yahoo Finance, US-China truce extended, Dec 2026", "https://finance.yahoo.com/economy/policy/articles/us-china-extend-trade-truce-143952650.html", secondary]
+  56: ["CNBC, Chip stocks and the export bill, 22 Dec 2026", "https://www.cnbc.com/2026/12/22/asml-us-export-chip-rules-match-act-china.html", secondary]
+  60: ["Bloomingbit, Tokyo core inflation, 25 Dec 2026", "https://en.bloomingbit.io/feed/news/127379", secondary]
+  61: ["ONS, UK quarterly national accounts, 22 Dec 2026", "https://www.ons.gov.uk/economy/grossdomesticproductgdp/bulletins/quarterlynationalaccounts/julytoseptember2026", official]
+  64: ["ESG Dive, Nvidia's control weaknesses, Dec 2026", "https://www.esgdive.com/news/nvidia-discloses-material-weaknesses-delays-10-q/876688/", secondary]
+  72: ["Euronews, Trump lets the chip bill become law, 28 Dec 2026", "https://euronews.com/2026/12/28/trump-says-he-wont-sign-chips-export-control-bill", secondary]
+  73: ["ABC News, What the chip bill does, 24 Dec 2026", "https://abcnews.com/Politics/trump-hell-sign-chip-export-control-bill-congress/story?id=139175009", secondary]
+  76: ["China NBS, Release calendar 2026", "https://www.stats.gov.cn/english/PressRelease/ReleaseCalendar/202512/t20251226_1962154.html", official]
+  77: ["The Storm Media, Chip curbs and the farm deal, 28 Dec 2026", "https://world.storm.mg/articles/1194894", secondary]
+  84: ["Materials Dispatch, Rare earth rule paused to 10 Jan 2027", "https://www.materialsdispatch.com/en/blog/china-0-1-percent-rare-earth-rule-mofcom-2026", secondary]
+  85: ["investingLive, Bank of Japan opinions, 28 Dec 2026", "https://investinglive.com/central-banks/boj-opinions-weak-yen-bolstered-case-for-december-hike-but-one-view-allows-for-rate-cuts/", secondary]
+  87: ["CTOL Digital, The 7-year Treasury auction, 29 Dec 2026", "https://www.ctol.digital/news/us-treasury-seven-year-auction-4985-yield-dealers-financing-pressure-2027/", secondary]
+  88: ["HDFC Sky, US stocks on 29 Dec 2026", "https://hdfcsky.com/news/nasdaq-falls-154-30-points-as-semiconductor-stocks-slide-and-rising-treasury-yields-pressure-equities-dec-30-2026", secondary]
+  89: ["FXStreet, Gold, yields and the dollar, 30 Dec 2026", "https://www.fxstreet.com/news/gold-slumps-below-3-550-set-for-weakest-year-since-2013-ahead-of-fed-minutes-202612292258", secondary]
+  90: ["Zacks via Yahoo Finance, Stock market news, 30 Dec 2026", "https://finance.yahoo.com/markets/stocks/articles/stock-market-news-dec-30-082200138.html", secondary]
+  91: ["24/7 Wall St., Two death crosses on one day, 30 Dec 2026", "https://247wallst.com/investing/2026/12/30/the-sp-500-and-the-dow-just-flashed-death-crosses-on-the-same-day/", secondary]
+  92: ["The Nation, Brent closes below US$90, 29 Dec 2026", "https://www.nationthailand.com/news/world/40075221", secondary]
+  93: ["Newsquawk, Primer on the Fed minutes, Dec 2026", "https://www.newsquawk.com/headlines/primer-fomc-minutes-due-wednesday-december-30th-at-1900gmt1400est", secondary]
+  94: ["CryptoETF, Daily fund flows to 29 Dec 2026", "https://github.com/zerosix-studio/cryptoetf-plugin", secondary]
+  95: ["Reuters via BNN Bloomberg, China and rare earths, 23 Dec 2026", "https://www.bnnbloomberg.ca/business/international/2026/12/23/china-weighs-broader-rare-earth-export-curbs-in-showdown-over-us-chip-bill-sources-say-reuters-exclusive/", secondary]
+  96: ["Upstox, US futures and oil, 30 Dec 2026", "https://upstox.com/news/market-news/us-stocks/dow-jones-s-and-p-500-nasdaq-futures-indicate-positive-open-on-dec-30-us-fed-minutes-in-focus/article-205838/", secondary]
+  97: ["FXStreet, The yen before the Fed minutes, 30 Dec 2026", "https://www.fxstreet.com/news/japanese-yen-trims-gains-with-fed-meeting-minutes-in-focus-202612301304", secondary]
+  98: ["NBC News, Cuba live updates, 29 Dec 2026", "https://www.nbcnews.com/world/latin-america/live-blog/live-updates-trump-cuba-attack-scrutiny-congress-world-havana-strikes-rcna616873", secondary]
+  99: ["Al Jazeera, US strike on Cuba, 28 Dec 2026", "https://www.aljazeera.com/news/2026/12/28/us-launches-strike-on-cuba-what-we-know", secondary]
+  100: ["Decrypt, The year in crypto funds, 30 Dec 2026", "https://decrypt.co/385785/year-crypto-etfs-2026-wall-street-built-more-doors-investors-head-exits", secondary]
