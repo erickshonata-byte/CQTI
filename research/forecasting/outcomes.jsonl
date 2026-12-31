@@ -81,3 +81,12 @@
 {"actual": 78.23999786376953, "hash": "693fe4538dd187d4239ba61404d86cb91ed9a0a6119443fe8af0653b23409d22", "horizon": 1, "made_on": "2026-12-28", "settled_utc": "2026-12-30T02:29:55Z", "symbol": "CL=F"}
 {"actual": 106.76300048828125, "hash": "a645403043a25e253dcf5276899a5ca3c5768bbe73cfc787af3c18b0862740a7", "horizon": 1, "made_on": "2026-12-28", "settled_utc": "2026-12-30T02:29:55Z", "symbol": "DX-Y.NYB"}
 {"actual": 5.07, "hash": "fc784f455d8225a8390ef1dc497ba18221518bcfefc202acf4ce7eab08a07079", "horizon": 1, "made_on": "2026-12-28", "settled_utc": "2026-12-30T02:29:55Z", "symbol": "US10Y"}
+{"actual": 49999.98, "hash": "b8ef0a502fc810b428a38643d6d34490693ea62183531fb93b4434dc57d2663b", "horizon": 7, "made_on": "2026-12-23", "settled_utc": "2026-12-31T02:15:02Z", "symbol": "BTC-USD"}
+{"actual": 1596.18, "hash": "ec7881ada977c27d9243515d741f8d61f94e9d9303f9b9c598d0b5341a5be2e6", "horizon": 7, "made_on": "2026-12-23", "settled_utc": "2026-12-31T02:15:02Z", "symbol": "ETH-USD"}
+{"actual": 7331.43994140625, "hash": "5e7a863c670dd35624ca9d67eaeba4358686c9c7f1f43babf8181bb52d7ce67b", "horizon": 1, "made_on": "2026-12-29", "settled_utc": "2026-12-31T02:15:02Z", "symbol": "^GSPC"}
+{"actual": 27555.18359375, "hash": "ca95a7e8cb171917f10ccf664d192e5185ff12e334fa79756be0da2a79d83f8a", "horizon": 1, "made_on": "2026-12-29", "settled_utc": "2026-12-31T02:15:02Z", "symbol": "^NDX"}
+{"actual": 49962.51171875, "hash": "d9178a52c946b32530e36f4501be5617a0b2106a37ec929311aedf23162cdf61", "horizon": 1, "made_on": "2026-12-29", "settled_utc": "2026-12-31T02:15:02Z", "symbol": "^DJI"}
+{"actual": 49999.98, "hash": "194bfc4e3396ed117435f2f49d866d784305f2dc7037f4d6e39615977ccd0a36", "horizon": 1, "made_on": "2026-12-29", "settled_utc": "2026-12-31T02:15:02Z", "symbol": "BTC-USD"}
+{"actual": 1596.18, "hash": "c74fd43266c97f953058ab03f62c0b125a8e1eeaadf8aa4d0ff3ef699f8e1972", "horizon": 1, "made_on": "2026-12-29", "settled_utc": "2026-12-31T02:15:02Z", "symbol": "ETH-USD"}
+{"actual": 107.01200103759766, "hash": "3088795a4294a161b168c4bddad790338fc404898b899851efec2188fdf8ce2b", "horizon": 1, "made_on": "2026-12-29", "settled_utc": "2026-12-31T02:15:02Z", "symbol": "DX-Y.NYB"}
+{"actual": 5.06, "hash": "148e03a329b5ce3247820232dd3c01be884ce9d1c5c3081a484b09aee685e03e", "horizon": 1, "made_on": "2026-12-29", "settled_utc": "2026-12-31T02:15:02Z", "symbol": "US10Y"}
